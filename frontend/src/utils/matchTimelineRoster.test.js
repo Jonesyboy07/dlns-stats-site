@@ -143,19 +143,79 @@ describe("buildRoster", () => {
     expect([abl(at(400)).kills, abl(at(400)).deaths]).toEqual([2, 1]);
   });
 
-  it("estimates souls between snapshots, and leaves them out without any", () => {
+  it("reads souls from the last snapshot, never between two, and leaves them out without any", () => {
     const timelinePlayers = {
       101: { snapshots: [{ time_stamp_s: 180, net_worth: 1800 }, { time_stamp_s: 360, net_worth: 5400 }] },
     };
     const roster = buildRoster({ players, kills: [], t: 270, timelinePlayers, durationS: 1800 });
-    expect(roster[0].members[0].souls).toBe(3600);
-    expect(roster[0].members[1].souls).toBeNull();
+    expect(roster[0].members[0]).toMatchObject({ souls: 1800, soulsFrom: "snapshot", soulsAsOfS: 180 });
+    expect(roster[0].members[1]).toMatchObject({ souls: null, soulsFrom: null, soulsAsOfS: null });
+  });
+
+  it("has no souls before the first snapshot", () => {
+    const timelinePlayers = { 101: { snapshots: [{ time_stamp_s: 180, net_worth: 1800 }] } };
+    const roster = buildRoster({ players, kills: [], t: 120, timelinePlayers, durationS: 1800 });
+    expect(roster[0].members[0]).toMatchObject({ souls: null, soulsFrom: null });
   });
 
   it("reads the last souls when the clock is unset", () => {
     const timelinePlayers = { 101: { snapshots: [{ time_stamp_s: 180, net_worth: 1800 }] } };
     const roster = buildRoster({ players, kills: [], t: null, timelinePlayers });
     expect(roster[0].members[0].souls).toBe(1800);
+  });
+
+  it("reads souls and assists for the exact second from a parsed demo", () => {
+    const timelinePlayers = {
+      101: { snapshots: [{ time_stamp_s: 180, net_worth: 1800, assists: 2 }] },
+    };
+    const demo = {
+      available: true,
+      step_s: 1,
+      players: { 101: { souls: [0, 50, 75, 4321], assists: [0, 0, 1, 3] } },
+    };
+    const roster = buildRoster({ players, kills: [], t: 3, timelinePlayers, durationS: 1800, demo });
+    // The demo wins over the snapshots, which would have interpolated a guess.
+    expect(roster[0].members[0]).toMatchObject({ souls: 4321, assists: 3, soulsFrom: "demo", soulsAsOfS: null });
+    // A player the demo has no series for falls back to the snapshots (none here).
+    expect(roster[0].members[1]).toMatchObject({ souls: null, assists: null });
+  });
+
+  it("blanks souls but keeps assists when souls are switched off", () => {
+    const timelinePlayers = {
+      101: { snapshots: [{ time_stamp_s: 180, net_worth: 1800, assists: 2 }] },
+    };
+    const roster = buildRoster({
+      players, kills: [], t: 300, timelinePlayers, durationS: 1800, showSouls: false,
+    });
+    expect(roster[0].members[0]).toMatchObject({ souls: null, assists: 2 });
+  });
+
+  it("reads assists from the last snapshot at or before the clock", () => {
+    const timelinePlayers = {
+      101: {
+        snapshots: [
+          { time_stamp_s: 180, net_worth: 1800, assists: 2 },
+          { time_stamp_s: 480, net_worth: 4200, assists: 5 },
+        ],
+      },
+    };
+    // 300s sits between the snapshots: souls and assists both take the earlier one.
+    const between = buildRoster({ players, kills: [], t: 300, timelinePlayers, durationS: 1800 });
+    expect(between[0].members[0]).toMatchObject({ souls: 1800, assists: 2, soulsAsOfS: 180 });
+
+    const later = buildRoster({ players, kills: [], t: 600, timelinePlayers, durationS: 1800 });
+    expect(later[0].members[0].assists).toBe(5);
+  });
+
+  it("has no assists before the first snapshot, or without snapshots", () => {
+    const timelinePlayers = {
+      101: { snapshots: [{ time_stamp_s: 180, net_worth: 1800, assists: 2 }] },
+    };
+    const early = buildRoster({ players, kills: [], t: 60, timelinePlayers, durationS: 1800 });
+    expect(early[0].members[0].assists).toBeNull();
+
+    const none = buildRoster({ players, kills: [], t: 600, durationS: 1800 });
+    expect(none[0].members[0].assists).toBeNull();
   });
 
   it("handles an empty call", () => {

@@ -15,7 +15,7 @@ export const LANE_AXIS_STEP_S = 300;
 /** A fight band narrower than this is still worth a click. */
 export const LANE_MIN_BAND_PX = 22;
 /** Playback speeds, as multiples of real time: 1 x advances one match second per second. */
-export const PLAYBACK_SPEEDS = [1, 2, 3, 4];
+export const PLAYBACK_SPEEDS = [1, 2, 4];
 /**
  * Playback ticks this often. A quarter second is short enough that a marker glides to
  * its next position instead of stepping a whole match second at a time.
@@ -173,6 +173,8 @@ export function playerLane({ kills = [], keyPurchases = [], accountId = null, du
       if (left === null) return null;
       return {
         key: `kill-${kill.id}`,
+        // So hovering the mark lights the same kill on the map, the feed and the track.
+        killId: kill.id,
         left,
         timeS: kill.timeS,
         team: kill.team === 1 ? 1 : 0,
@@ -203,7 +205,40 @@ export function playerLane({ kills = [], keyPurchases = [], accountId = null, du
 }
 
 /** The soul-lead track's drawing box; the SVG scales it to the lane's real width. */
-export const SOUL_LEAD_VIEW = { width: 1000, height: 48 };
+export const SOUL_LEAD_VIEW = { width: 1000, height: 56 };
+/** The symmetric scale is the match's biggest lead times this, so the peak has headroom. */
+export const SOUL_LEAD_HEADROOM = 1.1;
+
+/**
+ * Turning-point windows as faint bands on the soul-lead track, so the swings the header
+ * names can be found on the chart. `points` come from `turningPoints()`.
+ */
+export function turningPointBands(points = [], durationS = null) {
+  return (points || [])
+    .map((point) => {
+      const span = spanPercent(point?.startS, point?.endS, durationS);
+      if (!span) return null;
+      return {
+        key: `tp-${point.startS}`,
+        left: span.left,
+        width: span.width,
+        team: point.team === 1 ? 1 : 0,
+        startS: point.startS,
+        endS: point.endS,
+      };
+    })
+    .filter(Boolean);
+}
+
+/**
+ * The part of the soul-lead chart spoiler-safe hides: everything after the playhead.
+ * Null when there is nothing left to hide (the clock is at the end) or no clock.
+ */
+export function spoilerMask(t, durationS) {
+  const left = percentOf(t, durationS);
+  if (left === null || left >= 100) return null;
+  return { left, width: 100 - left };
+}
 
 const finiteOrNull = (value) => {
   if (value === null || value === undefined || value === "") return null;
@@ -212,9 +247,13 @@ const finiteOrNull = (value) => {
 };
 
 /**
- * One player's snapshots as `[{ timeS, souls }]` in time order. Snapshots are dated by
- * `time_stamp_s`; when any lacks one they are spread evenly across the match instead,
- * the same fallback the scoreboard's souls chart uses.
+ * One player's snapshots as `[{ timeS, souls, assists }]` in time order. Snapshots are
+ * dated by `time_stamp_s`; when any lacks one they are spread evenly across the match
+ * instead, the same fallback the scoreboard's souls chart uses.
+ *
+ * `assists` rides along because it only exists at snapshot granularity: the timeline
+ * records each death's killer but not who assisted, so the roster can only read
+ * assists between samples, never between events.
  */
 export function datedSouls(snapshots = [], durationS = null) {
   const list = Array.isArray(snapshots) ? snapshots : [];
@@ -228,7 +267,8 @@ export function datedSouls(snapshots = [], durationS = null) {
         timeS = Math.round((index / (list.length - 1)) * duration);
       }
       const souls = finiteOrNull(snapshot?.net_worth);
-      return souls === null ? null : { timeS, souls };
+      if (souls === null) return null;
+      return { timeS, souls, assists: finiteOrNull(snapshot?.assists) };
     })
     .filter(Boolean)
     .sort((a, b) => a.timeS - b.timeS);
@@ -311,48 +351,121 @@ export function soulLeadSeries(timelinePlayers = null, durationS = null) {
 }
 
 /**
- * The lead at `timeS`, interpolated between the snapshots either side so the readout
- * moves smoothly during playback. Before the first snapshot it rises from an even 0:00,
- * matching the drawn line; after the last it holds. Null when there is no series.
+ * The last of time-ordered `points` at or before `timeS`: what was known then. Null
+ * before the first point and without points; `Infinity` reads the last one.
  */
-export function soulLeadAt(series = [], timeS = 0) {
+export function pointAt(points = [], timeS = 0) {
+  if (!points?.length) return null;
+  const t = Number.isNaN(Number(timeS)) ? 0 : Number(timeS);
+  if (t < points[0].timeS) return null;
+  let low = 0;
+  let high = points.length - 1;
+  while (low < high) {
+    const mid = (low + high + 1) >> 1;
+    if (points[mid].timeS <= t) low = mid;
+    else high = mid - 1;
+  }
+  return points[low];
+}
+
+/**
+ * Where a match's souls come from, for the labels that say so:
+ *   "demo"      the parsed replay, every second
+ *   "snapshot"  the stats snapshots only, minutes apart
+ *   null        neither
+ */
+export function soulsSourceOf({ hasDemo = false, snapshotSeries = [] } = {}) {
+  if (hasDemo) return "demo";
+  return snapshotSeries?.length ? "snapshot" : null;
+}
+
+/**
+ * The snapshot behind the reading at `timeS` (`asOfS`, null before the first), when the
+ * first one was taken (`firstS`) and their usual spacing (`intervalS`, the median gap,
+ * null with fewer than two). For "at the 12:00 snapshot" and "every ~3 min".
+ */
+export function snapshotInfo(series = [], timeS = 0) {
+  const points = series || [];
+  const gaps = [];
+  for (let i = 1; i < points.length; i += 1) gaps.push(points[i].timeS - points[i - 1].timeS);
+  gaps.sort((a, b) => a - b);
+  return {
+    asOfS: pointAt(points, timeS)?.timeS ?? null,
+    firstS: points[0]?.timeS ?? null,
+    intervalS: gaps.length ? gaps[Math.floor(gaps.length / 2)] : null,
+  };
+}
+
+/**
+ * The lead at `timeS`. By default interpolated between the points either side, which
+ * for a demo (one point a second) is the exact value. With `stepped` (snapshots, minutes
+ * apart) it is the last snapshot's lead and null before the first, so nothing between
+ * two snapshots is invented. Null when there is no series.
+ */
+export function soulLeadAt(series = [], timeS = 0, { stepped = false } = {}) {
   // Derived from the team totals so the lane's readout and the header's gap can never
   // differ by a rounding step.
-  const souls = teamSoulsAt(series, timeS);
+  const souls = teamSoulsAt(series, timeS, { stepped });
   return souls ? souls[0] - souls[1] : null;
 }
 
 /**
  * Each team's banked souls at `timeS` as `[amber, sapphire]`, interpolated like
  * `soulLeadAt` so the header's totals and the lane's readout always agree. Before the
- * first snapshot both rise from 0 at 0:00; null when there is no series.
+ * first point both rise from 0 at 0:00; null when there is no series. With `stepped`
+ * it is the last snapshot's totals instead, null before the first (see `soulLeadAt`).
  */
-export function teamSoulsAt(series = [], timeS = 0) {
+export function teamSoulsAt(series = [], timeS = 0, { stepped = false } = {}) {
   const totals = (point) => point.souls ?? [Math.max(0, point.lead), Math.max(0, -point.lead)];
+  if (stepped) {
+    const point = pointAt(series, timeS);
+    return point ? [...totals(point)] : null;
+  }
   return interpolateAt(series, timeS, { read: totals, zero: [0, 0] });
 }
 
 /**
  * The soul-lead track's geometry in `SOUL_LEAD_VIEW` units: a polyline for the lead and
  * a closed area path that the component clips into the Amber (above zero) and Sapphire
- * (below zero) halves. The scale is symmetric so neither side's region looks bigger than
- * it is. The line starts at 0:00 with no lead when the first snapshot is later.
+ * (below zero) halves. The scale is symmetric -- `scaleSouls`, the biggest lead times
+ * `SOUL_LEAD_HEADROOM` -- so neither side's region looks bigger than it is, and the
+ * track labels its top and bottom with it. The line starts at 0:00 with no lead when the
+ * first snapshot is later.
+ *
+ * With `stepped` (snapshots, minutes apart) the line holds each snapshot's lead until
+ * the next one rather than sloping between them, since nothing in between was recorded,
+ * and `markers` gives each snapshot's x so the chart can show where they were taken.
+ *
+ * With `holdUntilS` (spoiler-safe: `series` is only the played part, see `playedPart`)
+ * the line holds its last lead out to that second, so it ends at the playhead, and an
+ * empty series still draws the even line from 0:00 rather than "no data".
  */
-export function soulLeadPath(series = [], durationS = null, view = SOUL_LEAD_VIEW) {
+export function soulLeadPath(
+  series = [],
+  durationS = null,
+  view = SOUL_LEAD_VIEW,
+  { stepped = false, holdUntilS = null } = {},
+) {
   const duration = finiteOrNull(durationS);
-  if (!series?.length || duration === null || duration <= 0) return null;
+  const holdUntil = finiteOrNull(holdUntilS);
+  if (duration === null || duration <= 0) return null;
+  if (!series?.length && holdUntil === null) return null;
 
-  const points = series[0].timeS > 0 ? [{ timeS: 0, lead: 0 }, ...series] : series;
+  const played = series || [];
+  const start = played.length && played[0].timeS <= 0 ? played : [{ timeS: 0, lead: 0 }, ...played];
+  const tail = start[start.length - 1];
+  const points =
+    holdUntil !== null && holdUntil > tail.timeS ? [...start, { timeS: holdUntil, lead: tail.lead, hold: true }] : start;
   const maxAbs = Math.max(1, ...points.map((p) => Math.abs(p.lead)));
+  const scaleSouls = maxAbs * SOUL_LEAD_HEADROOM;
   const mid = view.height / 2;
-  // A little headroom so the peak does not touch the lane's border.
-  const scale = (mid - 2) / maxAbs;
+  const scale = mid / scaleSouls;
 
-  const coords = points.map((p) => {
-    const x = (clamp(p.timeS, 0, duration) / duration) * view.width;
-    const y = mid - p.lead * scale;
-    return [Number(x.toFixed(2)), Number(y.toFixed(2))];
-  });
+  const xOf = (timeS) => Number(((clamp(timeS, 0, duration) / duration) * view.width).toFixed(2));
+  const drawn = stepped
+    ? points.flatMap((p, i) => (i === 0 ? [p] : [{ timeS: p.timeS, lead: points[i - 1].lead }, p]))
+    : points;
+  const coords = drawn.map((p) => [xOf(p.timeS), Number((mid - p.lead * scale).toFixed(2))]);
   const line = coords.map(([x, y]) => `${x},${y}`).join(" ");
   const first = coords[0];
   const last = coords[coords.length - 1];
@@ -360,6 +473,7 @@ export function soulLeadPath(series = [], durationS = null, view = SOUL_LEAD_VIE
 
   const peak = points.reduce(
     (acc, p) => {
+      if (p.hold) return acc; // the held tail repeats a reading, it is not a new one
       if (p.lead > acc.amber.lead) acc.amber = p;
       if (p.lead < acc.sapphire.lead) acc.sapphire = p;
       return acc;
@@ -367,13 +481,36 @@ export function soulLeadPath(series = [], durationS = null, view = SOUL_LEAD_VIE
     { amber: { lead: 0, timeS: null }, sapphire: { lead: 0, timeS: null } },
   );
 
-  return { line, area, mid, maxAbs, peak };
+  const markers = stepped ? played.map((p) => xOf(p.timeS)) : null;
+  return { line, area, mid, maxAbs, scaleSouls, peak, markers };
+}
+
+/**
+ * The points of a time-ordered `series` at or before `timeS`: the part of the match
+ * spoiler-safe may draw or scale by. Empty before the first point.
+ */
+export function playedPart(series = [], timeS = 0) {
+  if (!series?.length) return [];
+  const t = Number.isNaN(Number(timeS)) ? 0 : Number(timeS);
+  let low = 0;
+  let high = series.length;
+  while (low < high) {
+    const mid = (low + high) >> 1;
+    if (series[mid].timeS <= t) low = mid + 1;
+    else high = mid;
+  }
+  return low === series.length ? series : series.slice(0, low);
 }
 
 /**
  * Everything the lane strip draws, in one call: the fixed tracks, then one lane per
  * highlighted player. `soulLead` is a precomputed `soulLeadSeries` -- it is built once
- * per match rather than on every playback tick.
+ * per match rather than on every playback tick. `soulsSource` (see `soulsSourceOf`)
+ * says whether it is per second or snapshots; snapshots are drawn stepped.
+ *
+ * `playedUntilS` (spoiler-safe) draws the soul lead only up to that second and scales
+ * it by the biggest lead so far, so neither the line nor its scale says what is coming.
+ * `view.soulLead` stays the whole series: readouts only ever read at the playhead.
  */
 export function buildLaneView({
   kills = [],
@@ -385,6 +522,9 @@ export function buildLaneView({
   durationS = null,
   involves = null,
   soulLead = [],
+  soulsSource = "demo",
+  turningPoints = [],
+  playedUntilS = null,
 } = {}) {
   const byAccount = new Map(
     (players || [])
@@ -397,9 +537,19 @@ export function buildLaneView({
       fights: fightBands(fights, durationS),
       kills: killTicks(kills, durationS, { selection, involves }),
       objectives: objectiveMarks(objectives, durationS),
-      souls: soulLeadPath(soulLead, durationS),
+      souls:
+        playedUntilS == null
+          ? soulLeadPath(soulLead, durationS, SOUL_LEAD_VIEW, { stepped: soulsSource === "snapshot" })
+          : soulLead?.length
+            ? soulLeadPath(playedPart(soulLead, playedUntilS), durationS, SOUL_LEAD_VIEW, {
+                stepped: soulsSource === "snapshot",
+                holdUntilS: playedUntilS,
+              })
+            : null,
+      turningPoints: turningPointBands(turningPoints, durationS),
     },
     soulLead: soulLead || [],
+    soulsSource,
     players: (selection || []).map((accountId) => {
       const player = byAccount.get(accountId) ?? null;
       return {

@@ -15,6 +15,7 @@ from typing import Any, Dict, List, Optional
 
 from flask import Blueprint, render_template, current_app, jsonify, request
 from ..cache import cache
+from ..utils import demo_on_submit
 from ..utils.auth import has_submit_perms, require_admin, get_current_user, get_all_privileged_users, is_admin, require_submit_perms, require_owners, is_owner_or_co_owner
 from ...main import (
     SkipMatchSilent,
@@ -24,6 +25,7 @@ from ...main import (
     fetch_match_metadata,
     ingest_match_extras,
     load_json,
+    match_child_tables,
     parse_time_to_iso,
     recompute_user_stats_bulk,
     resolve_names_with_cache,
@@ -38,18 +40,6 @@ admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
 
 _jobs: Dict[str, Dict[str, Any]] = {}
 _jobs_lock = threading.Lock()
-
-# Tables whose rows hang off matches(match_id). They cascade on DELETE but have
-# no ON UPDATE CASCADE, so changing a match id has to move these rows as well.
-_MATCH_CHILD_TABLES = (
-    "players",
-    "player_snapshots",
-    "player_deaths",
-    "player_gold_sources",
-    "player_damage_sources",
-    "match_bans",
-)
-
 
 def _set_job(job_id: str, **updates: Any) -> None:
     with _jobs_lock:
@@ -163,6 +153,7 @@ def _run_bulk_submit_job(job_id: str, payload: Dict[str, Any], app_obj: Any) -> 
                 account_ids: set[int] = set()
                 matches_for_json: List[Dict[str, Any]] = []
                 timeline_failures: List[int] = []
+                ingested_ids: List[int] = []  # real games saved, for demo parsing
 
                 for set_item in sets:
                     team_a = set_item["team_a"]
@@ -320,6 +311,7 @@ def _run_bulk_submit_job(job_id: str, payload: Dict[str, Any], app_obj: Any) -> 
                                 except Exception:
                                     pass
                             upsert_player(conn, match_id, player, winning_team, name_by_id)
+                        ingested_ids.append(match_id)
 
                         # The timeline, map replay and damage pages read rows that only
                         # this ingest writes; without it a game saved here looks empty
@@ -377,6 +369,21 @@ def _run_bulk_submit_job(job_id: str, payload: Dict[str, Any], app_obj: Any) -> 
                     f" Timeline data failed for {len(timeline_failures)} match(es): {listed}{more}."
                     " Run -timelinebackfill to fill them."
                 )
+            # After the commit, so the parser's own connection sees the new games. It
+            # runs on its own thread: the save is reported done without waiting for it,
+            # and the outcome lands on the job as `demo`.
+            demo_note = None
+            try:
+                demo_note = demo_on_submit.start(
+                    app_obj,
+                    db_path,
+                    ingested_ids,
+                    on_update=lambda result: _set_job(job_id, demo=result),
+                )
+            except Exception:
+                app_obj.logger.exception("Could not start demo parsing after submit")
+            if demo_note:
+                msg += " " + demo_note
             _set_job(job_id, status="done", message=msg)
     except Exception as e:
         app_obj.logger.exception("Bulk match submit failed")
@@ -927,7 +934,8 @@ def admin_match_edit():
                 conn.close()
                 return jsonify({'ok': False, 'error': f'Match ID {match_id} already exists'}), 400
 
-            # Moving a primary key: rows in _MATCH_CHILD_TABLES reference
+            # Moving a primary key: every per-match table (match_child_tables, read
+            # from the schema so a new table cannot be missed) references
             # matches(match_id) with ON DELETE CASCADE but no ON UPDATE CASCADE,
             # and SQLite enforces foreign keys per statement unless they are
             # deferred. Take explicit control of the transaction so
@@ -958,9 +966,9 @@ def admin_match_edit():
         )
 
         if renaming:
-            for table in _MATCH_CHILD_TABLES:
+            for table in match_child_tables(conn):
                 conn.execute(
-                    f'UPDATE {table} SET match_id = ? WHERE match_id = ?',
+                    f'UPDATE "{table}" SET match_id = ? WHERE match_id = ?',
                     (match_id, current_match_id),
                 )
 

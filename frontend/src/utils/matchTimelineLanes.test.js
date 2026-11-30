@@ -6,6 +6,10 @@ import {
   buildLaneView,
   datedSouls,
   interpolateAt,
+  playedPart,
+  pointAt,
+  snapshotInfo,
+  soulsSourceOf,
   fightBands,
   killTicks,
   objectiveMarks,
@@ -17,10 +21,45 @@ import {
   soulLeadPath,
   soulLeadSeries,
   spanPercent,
+  spoilerMask,
   teamSoulsAt,
+  turningPointBands,
 } from "./matchTimelineLanes";
 
 const durationS = 1800;
+
+describe("turningPointBands", () => {
+  it("places each swing window on the track with its beneficiary", () => {
+    const bands = turningPointBands(
+      [
+        { startS: 360, endS: 480, team: 1, swingSouls: 6000 },
+        { startS: 900, endS: 1020, team: 0, swingSouls: 4000 },
+      ],
+      durationS,
+    );
+    expect(bands).toEqual([
+      { key: "tp-360", left: 20, width: expect.closeTo(6.667, 2), team: 1, startS: 360, endS: 480 },
+      { key: "tp-900", left: 50, width: expect.closeTo(6.667, 2), team: 0, startS: 900, endS: 1020 },
+    ]);
+  });
+
+  it("skips what cannot be placed", () => {
+    expect(turningPointBands([{ startS: 10, endS: 20, team: 0 }], null)).toEqual([]);
+    expect(turningPointBands(null, durationS)).toEqual([]);
+  });
+});
+
+describe("spoilerMask", () => {
+  it("covers everything after the playhead", () => {
+    expect(spoilerMask(450, durationS)).toEqual({ left: 25, width: 75 });
+    expect(spoilerMask(0, durationS)).toEqual({ left: 0, width: 100 });
+  });
+
+  it("hides nothing at the end of the match or without a clock", () => {
+    expect(spoilerMask(durationS, durationS)).toBeNull();
+    expect(spoilerMask(null, durationS)).toBeNull();
+  });
+});
 
 describe("percentOf", () => {
   it("maps a match second onto the strip", () => {
@@ -198,6 +237,8 @@ describe("playerLane", () => {
     const { killMarks } = playerLane({ kills, keyPurchases, accountId: 7, durationS });
     expect(killMarks.map((mark) => mark.timeS)).toEqual([600, 1795]);
     expect(killMarks[0]).toMatchObject({ team: 0, victimName: null });
+    // The kill id lets hovering the mark light the same kill everywhere else.
+    expect(killMarks.every((mark) => mark.killId != null)).toBe(true);
   });
 
   it("marks only that player's key items", () => {
@@ -253,7 +294,7 @@ describe("buildLaneView", () => {
 
   it("handles an empty call", () => {
     const view = buildLaneView();
-    expect(view.tracks).toEqual({ fights: [], kills: [], objectives: [], souls: null });
+    expect(view.tracks).toEqual({ fights: [], kills: [], objectives: [], souls: null, turningPoints: [] });
     expect(view.players).toEqual([]);
     expect(view.axis).toEqual([]);
   });
@@ -274,8 +315,8 @@ describe("playback", () => {
     expect(playbackStep(4)).toBe(1);
   });
 
-  it("offers 1 x through 4 x", () => {
-    expect(PLAYBACK_SPEEDS).toEqual([1, 2, 3, 4]);
+  it("offers the handoff's 1 x, 2 x and 4 x", () => {
+    expect(PLAYBACK_SPEEDS).toEqual([1, 2, 4]);
   });
 
   it("advances nothing on a speed or tick that cannot be used", () => {
@@ -358,7 +399,7 @@ describe("soulLeadAt", () => {
 });
 
 describe("soulLeadPath", () => {
-  it("starts at 0:00 on the zero line and uses a symmetric scale", () => {
+  it("starts at 0:00 on the zero line and uses a symmetric scale with headroom", () => {
     const path = soulLeadPath(
       [
         { timeS: 900, lead: 2000 },
@@ -369,10 +410,12 @@ describe("soulLeadPath", () => {
     );
     expect(path.mid).toBe(10);
     expect(path.maxAbs).toBe(2000);
+    // The scale is the biggest lead x 1.1, so the peak stops short of the edge.
+    expect(path.scaleSouls).toBeCloseTo(2200);
     const points = path.line.split(" ").map((pair) => pair.split(",").map(Number));
     expect(points[0]).toEqual([0, 10]);
-    expect(points[1]).toEqual([50, 2]);
-    expect(points[2]).toEqual([100, 14]);
+    expect(points[1]).toEqual([50, 0.91]);
+    expect(points[2]).toEqual([100, 14.55]);
     expect(path.area.startsWith("M0,10")).toBe(true);
     expect(path.area.endsWith("L100,10 Z")).toBe(true);
     expect(path.peak.amber).toEqual({ timeS: 900, lead: 2000 });
@@ -425,9 +468,15 @@ describe("datedSouls", () => {
     expect(
       datedSouls([snap(360, 900), snap(180, 400), { time_stamp_s: 540, net_worth: null }], 1800),
     ).toEqual([
-      { timeS: 180, souls: 400 },
-      { timeS: 360, souls: 900 },
+      { timeS: 180, souls: 400, assists: null },
+      { timeS: 360, souls: 900, assists: null },
     ]);
+  });
+
+  it("carries the snapshot's assists alongside its souls", () => {
+    expect(
+      datedSouls([{ time_stamp_s: 120, net_worth: 900, assists: 3 }], 600),
+    ).toEqual([{ timeS: 120, souls: 900, assists: 3 }]);
   });
 
   it("spreads undated snapshots across the match, or gives up without a duration", () => {
@@ -461,5 +510,126 @@ describe("interpolateAt", () => {
 
   it("is null without points", () => {
     expect(interpolateAt([], 10)).toBeNull();
+  });
+});
+
+describe("snapshot souls", () => {
+  const series = [
+    { timeS: 180, lead: 200, souls: [1200, 1000] },
+    { timeS: 360, lead: -400, souls: [2600, 3000] },
+    { timeS: 540, lead: 900, souls: [4900, 4000] },
+  ];
+
+  it("pointAt is the last point at or before the clock", () => {
+    expect(pointAt(series, 100)).toBeNull();
+    expect(pointAt(series, 180).timeS).toBe(180);
+    expect(pointAt(series, 359).timeS).toBe(180);
+    expect(pointAt(series, 360).timeS).toBe(360);
+    expect(pointAt(series, Infinity).timeS).toBe(540);
+    expect(pointAt([], 60)).toBeNull();
+  });
+
+  it("stepped readings hold the last snapshot instead of interpolating", () => {
+    expect(teamSoulsAt(series, 300, { stepped: true })).toEqual([1200, 1000]);
+    expect(soulLeadAt(series, 300, { stepped: true })).toBe(200);
+    expect(soulLeadAt(series, 300)).not.toBe(200); // the interpolated reading differs
+  });
+
+  it("stepped readings are null before the first snapshot", () => {
+    expect(teamSoulsAt(series, 60, { stepped: true })).toBeNull();
+    expect(soulLeadAt(series, 60, { stepped: true })).toBeNull();
+  });
+
+  it("snapshotInfo names the snapshot behind a reading and the usual spacing", () => {
+    expect(snapshotInfo(series, 400)).toEqual({ asOfS: 360, firstS: 180, intervalS: 180 });
+    expect(snapshotInfo(series, 10)).toEqual({ asOfS: null, firstS: 180, intervalS: 180 });
+    expect(snapshotInfo([], 10)).toEqual({ asOfS: null, firstS: null, intervalS: null });
+  });
+
+  it("soulsSourceOf prefers the demo, then snapshots", () => {
+    expect(soulsSourceOf({ hasDemo: true, snapshotSeries: series })).toBe("demo");
+    expect(soulsSourceOf({ hasDemo: false, snapshotSeries: series })).toBe("snapshot");
+    expect(soulsSourceOf({ hasDemo: false, snapshotSeries: [] })).toBeNull();
+  });
+
+  it("a stepped path holds each lead until the next snapshot and marks each one", () => {
+    const path = soulLeadPath(
+      [
+        { timeS: 900, lead: 1000 },
+        { timeS: 1800, lead: -1000 },
+      ],
+      1800,
+      { width: 100, height: 20 },
+      { stepped: true },
+    );
+    const points = path.line.split(" ").map((pair) => pair.split(",").map(Number));
+    // 0:00 even -> hold to 15:00 -> jump to +1000 -> hold to 30:00 -> jump to -1000.
+    expect(points.map(([x]) => x)).toEqual([0, 50, 50, 100, 100]);
+    expect(points[0][1]).toBe(points[1][1]);
+    expect(points[2][1]).toBe(points[3][1]);
+    expect(path.markers).toEqual([50, 100]);
+    expect(soulLeadPath([{ timeS: 900, lead: 1 }], 1800).markers).toBeNull();
+  });
+
+  it("buildLaneView draws snapshot souls stepped and says so", () => {
+    const view = buildLaneView({ durationS: 1800, soulLead: series, soulsSource: "snapshot" });
+    expect(view.soulsSource).toBe("snapshot");
+    expect(view.tracks.souls.markers).toHaveLength(3);
+    expect(buildLaneView({ durationS: 1800, soulLead: series }).tracks.souls.markers).toBeNull();
+  });
+});
+
+describe("spoiler-safe soul lead", () => {
+  // A close first half, then a stomp: the 30k lead at 30:00 is the spoiler.
+  const series = [
+    { timeS: 0, lead: 0, souls: [0, 0] },
+    { timeS: 600, lead: 1000, souls: [9000, 8000] },
+    { timeS: 900, lead: -2000, souls: [12000, 14000] },
+    { timeS: 1800, lead: 30000, souls: [60000, 30000] },
+  ];
+
+  it("playedPart keeps the points at or before the clock", () => {
+    expect(playedPart(series, 899).map((p) => p.timeS)).toEqual([0, 600]);
+    expect(playedPart(series, 900).map((p) => p.timeS)).toEqual([0, 600, 900]);
+    expect(playedPart(series, 99999)).toBe(series);
+    expect(playedPart([{ timeS: 180, lead: 1 }], 60)).toEqual([]);
+  });
+
+  it("the chart stops at the playhead and is scaled by the lead so far", () => {
+    const view = buildLaneView({ durationS: 1800, soulLead: series, playedUntilS: 1000 });
+    const souls = view.tracks.souls;
+    expect(souls.maxAbs).toBe(2000); // not the 30k still to come
+    const xs = souls.line.split(" ").map((pair) => Number(pair.split(",")[0]));
+    expect(Math.max(...xs)).toBeCloseTo((1000 / 1800) * 1000, 1); // ends at the playhead
+    expect(view.soulLead).toBe(series); // readouts still read the whole series at t
+  });
+
+  it("without spoiler-safe the chart is the whole match", () => {
+    expect(buildLaneView({ durationS: 1800, soulLead: series }).tracks.souls.maxAbs).toBe(30000);
+  });
+
+  it("before the first snapshot it draws the even line rather than 'no data'", () => {
+    const snapshots = [{ timeS: 180, lead: 500 }, { timeS: 360, lead: 900 }];
+    const view = buildLaneView({ durationS: 1800, soulLead: snapshots, soulsSource: "snapshot", playedUntilS: 60 });
+    expect(view.tracks.souls).not.toBeNull();
+    expect(view.tracks.souls.markers).toEqual([]); // no snapshot taken yet
+    expect(view.tracks.souls.peak.amber.timeS).toBeNull();
+  });
+
+  it("a held snapshot line reaches the playhead without inventing a snapshot", () => {
+    const snapshots = [{ timeS: 180, lead: 500 }, { timeS: 360, lead: 900 }];
+    const path = soulLeadPath(playedPart(snapshots, 300), 1800, { width: 1800, height: 20 }, {
+      stepped: true,
+      holdUntilS: 300,
+    });
+    const points = path.line.split(" ").map((pair) => pair.split(",").map(Number));
+    expect(points[points.length - 1][0]).toBe(300);
+    expect(points[points.length - 1][1]).toBe(points[points.length - 2][1]); // held, not sloped
+    expect(path.markers).toEqual([180]);
+    expect(path.peak.amber).toEqual({ timeS: 180, lead: 500 });
+  });
+
+  it("with no series at all there is still nothing to draw", () => {
+    expect(buildLaneView({ durationS: 1800, soulLead: [], playedUntilS: 60 }).tracks.souls).toBeNull();
   });
 });

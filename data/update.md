@@ -26,6 +26,29 @@ Matches now read their replays for second-by-second detail, and the match timeli
 - Games saved in the Brackets admin now have their replays parsed automatically in the background. Saving is no slower.
 - Each game shows whether its replay was parsed, isn't available yet, or failed, and why.
 
+### November 27, 2026 - Item tooltips, team history and map details
+
+**Item tooltips**
+
+- Hovering an item anywhere on the site (builds, timelines, item lists) now shows its in-game item card with its stats and effects.
+
+**Teams**
+
+- Teams that renamed or rebranded are now one team. Their record, history and stats carry across the old and new names, and links to an old name still open the team.
+
+**Teams and players across events**
+
+- Week numbers restart in every event, so Night Shift week 5 and Fight Night week 5 are no longer mixed up. Team and player week charts are kept separate for each event and labelled with it (NS, FN, APAC and so on).
+
+**Match map**
+
+- The match map now shows ziplines and objective markers.
+
+**Behind the scenes**
+
+- Images and other files are now served from a separate CDN, so pages load them faster.
+- Replay download links for new matches show up sooner and more reliably.
+
 ### November 12, 2026 - New navigation, item pages and more
 
 The site has a new header, a new home for items, match timeline improvements, and a handful of quality-of-life fixes.

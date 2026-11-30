@@ -353,18 +353,6 @@ export function buildTimelineModel({
 /** A lead this small reads as level rather than as a lead. */
 export const EVEN_LEAD_SOULS = 500;
 
-/**
- * Souls on the Timeline tab are switched off for now.
- *
- * The only soul data stored is the per-player stats snapshots, which are minutes apart,
- * so every per-second value (team souls, the soul lead and tug bar, turning points, the
- * roster's souls, the soul-lead lane) was an interpolation between samples. Rather than
- * show estimates as if they were exact, those pieces render blank until demo parsing
- * provides per-second souls -- see `.notes/demo-parsing-todo.md`. Flipping this back on
- * restores the snapshot-based versions unchanged.
- */
-export const TIMELINE_SOULS_ENABLED = false;
-
 /** Turning points compare the lead across this span. */
 export const TURNING_POINT_WINDOW_S = 120;
 

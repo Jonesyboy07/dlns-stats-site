@@ -106,9 +106,11 @@ def _slug(text: str) -> str:
 
 
 def _ingested(match_ids: List[int]) -> Dict[int, Dict[str, Any]]:
-    """Ingested matches from the DB: {match_id: {result, duration_s, start_time}}.
+    """Ingested matches from the DB: {match_id: {result, duration_s, start_time, demo}}.
 
     ``result`` is the winning slot (team_a / team_b), or None if sides are unknown.
+    ``demo`` is the latest demo parse attempt ({status, source, error}; see
+    backend/demo_parsing), or None when none has been made yet.
     """
     if not match_ids:
         return {}
@@ -117,18 +119,23 @@ def _ingested(match_ids: List[int]) -> Dict[int, Dict[str, Any]]:
         db_init(conn)
         placeholders = ','.join('?' * len(match_ids))
         rows = conn.execute(
-            f'SELECT match_id, winning_team, event_team_a_ingame_side, duration_s, start_time '
-            f'FROM matches WHERE match_id IN ({placeholders})',
+            f'SELECT m.match_id, m.winning_team, m.event_team_a_ingame_side, m.duration_s, m.start_time, '
+            f'd.status, d.source, d.error '
+            f'FROM matches m LEFT JOIN match_demo_parse d ON d.match_id = m.match_id '
+            f'WHERE m.match_id IN ({placeholders})',
             tuple(match_ids),
         ).fetchall()
     finally:
         conn.close()
     found: Dict[int, Dict[str, Any]] = {}
-    for mid, winning_team, side, duration_s, start_time in rows:
+    for mid, winning_team, side, duration_s, start_time, demo_status, demo_source, demo_error in rows:
         result = None
         if winning_team is not None and side is not None:
             result = 'team_a' if int(winning_team) == int(side) else 'team_b'
-        found[int(mid)] = {'result': result, 'duration_s': duration_s, 'start_time': start_time}
+        demo = None
+        if demo_status:
+            demo = {'status': demo_status, 'source': demo_source, 'error': demo_error}
+        found[int(mid)] = {'result': result, 'duration_s': duration_s, 'start_time': start_time, 'demo': demo}
     return found
 
 

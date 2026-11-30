@@ -192,6 +192,17 @@ written in one transaction; the files are deleted afterwards. Every match gets a
 A 30-minute match takes about 25 seconds including the download and adds about 110 KB to
 the database.
 
+**Games saved through the admin panel.** A bracket save or bulk submit also parses its
+games' demos, in a background thread after the save is reported done, one game at a time
+([`backend/app/utils/demo_on_submit.py`](../backend/app/utils/demo_on_submit.py)). That is
+usually match night, while Valve still hosts the replay, so Valve is always tried when the
+share does not have it yet. Games already parsed `ok` are skipped. The save message says
+how many games are being checked, and the job status (`/admin/match/job/<id>`) gets a
+`demo` entry with the outcome. This needs boon importable by the web server's interpreter
+or `DEMO_PYTHON`; without it nothing is attempted (no `failed` rows) and the message says
+so. Set `DEMO_PARSE_ON_SUBMIT=false` to turn it off. Keep the scheduled sweep as well: it
+picks up games whose replays reach the share later.
+
 ```
 python3 backend/main.py -demoparse 121839019
 python3 backend/main.py -demoparse true -sinceweek 60

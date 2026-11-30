@@ -22,6 +22,7 @@ import {
   LANE_MIN_BAND_PX,
   SOUL_LEAD_VIEW,
   percentOf,
+  pointAt,
   seekTime,
   soulLeadAt,
   spoilerMask,
@@ -134,6 +135,21 @@ function SoulLeadChart({ souls, teamNames, spoilerSafe }) {
         vectorEffect="non-scaling-stroke"
         clipPath={`url(#${id}-sapphire)`}
       />
+      {/* Snapshot-only matches: a faint tick where each snapshot was taken, so the steps
+          read as samples rather than as moments the lead jumped. */}
+      {(souls.markers || []).map((x) => (
+        <line
+          key={x}
+          x1={x}
+          x2={x}
+          y1="0"
+          y2={height}
+          stroke="var(--color-border-lighter)"
+          strokeWidth="1"
+          strokeDasharray="2 3"
+          vectorEffect="non-scaling-stroke"
+        />
+      ))}
     </svg>
   );
 }
@@ -221,7 +237,7 @@ export default function TimelineLanes({
   onHoverKill = null,
   onHoverFight = null,
   spoilerSafe = false,
-  // False while souls are switched off (TIMELINE_SOULS_ENABLED): the row is left out.
+  // False leaves the soul-lead row out.
   showSoulLead = true,
   heroName = () => null,
   teamNames = [],
@@ -231,7 +247,10 @@ export default function TimelineLanes({
   const lanes = view?.players ?? [];
   const axis = view?.axis ?? [];
   const playhead = percentOf(t, durationS);
-  const lead = tracks.souls ? soulLeadAt(view?.soulLead, t) : null;
+  // Snapshot-only matches read the last snapshot, never between two (see the header).
+  const snapshots = view?.soulsSource === "snapshot";
+  const lead = tracks.souls ? soulLeadAt(view?.soulLead, t, { stepped: snapshots }) : null;
+  const snapshotS = snapshots ? pointAt(view?.soulLead, t)?.timeS ?? null : null;
   // "Even" under the same threshold the header uses, so the two readouts agree.
   const leadTeam = lead == null || Math.abs(lead) < EVEN_LEAD_SOULS ? null : lead > 0 ? 0 : 1;
 
@@ -270,15 +289,25 @@ export default function TimelineLanes({
               <span
                 className="truncate pr-2 font-valve-pulp text-xs font-bold tabular-nums"
                 style={{
-                  color: !tracks.souls || leadTeam == null ? "var(--color-muted)" : TEAM_TEXT[leadTeam],
+                  color: !tracks.souls || lead == null || leadTeam == null ? "var(--color-muted)" : TEAM_TEXT[leadTeam],
                 }}
               >
                 {!tracks.souls
                   ? "No data"
-                  : leadTeam == null
-                    ? "Even"
-                    : `${teamLabel(teamNames, leadTeam)} +${formatLead(lead)}`}
+                  : lead == null
+                    ? "No snapshot yet"
+                    : leadTeam == null
+                      ? "Even"
+                      : `${teamLabel(teamNames, leadTeam)} +${formatLead(lead)}`}
               </span>
+              {snapshots && tracks.souls ? (
+                <span
+                  className="truncate pr-2 text-[10px] text-amber-200/80 tabular-nums"
+                  title="No parsed replay for this match: the lead is the latest stats snapshot, not a per-second value."
+                >
+                  {snapshotS != null ? `Snapshot ${clock(snapshotS)}` : "Snapshots only"}
+                </span>
+              ) : null}
             </div>
           )}
           <LaneLabel height={LANE_HEIGHTS.fights}>Fights</LaneLabel>

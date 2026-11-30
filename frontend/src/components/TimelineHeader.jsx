@@ -8,6 +8,12 @@
  * Everything is null-tolerant: a match without soul snapshots loses the souls line,
  * the lead and the tug bar, and the turning-point row explains why.
  *
+ * Souls come from one of two places, and the header always says which (`soulsSource`):
+ * the parsed replay, every second, or -- for a match whose demo has not been parsed --
+ * the stats snapshots, minutes apart. Snapshot readings are the last snapshot at or
+ * before the clock, labelled with its time, and turning points are left out because
+ * they would have to be guessed between snapshots.
+ *
  * Spoiler-safe is the site-wide spoiler setting, not a separate switch: with it on the
  * turning points stay hidden behind a "Show anyway" button, because a chip naming the
  * team that came back is the result.
@@ -30,7 +36,7 @@ const LABEL = "font-valve-oracle text-[11px] font-semibold uppercase tracking-[0
 const MONO = "tabular-nums";
 
 /** One side of the score row: name, souls + alive, and the kill score. */
-function TeamScore({ team, teamName, kills, souls, alive, soulsEnabled = true, align = "left" }) {
+function TeamScore({ team, teamName, kills, souls, alive, align = "left" }) {
   const color = TEAM_TEXT[team];
   const soulsText = souls == null ? "— souls" : `${formatCompact(souls)} souls`;
   return (
@@ -39,7 +45,7 @@ function TeamScore({ team, teamName, kills, souls, alive, soulsEnabled = true, a
         {teamName}
       </span>
       <span className={`text-[12px] text-muted ${MONO}`}>
-        {soulsEnabled ? `${soulsText} · ` : ""}
+        {`${soulsText} · `}
         {alive ?? 0} alive
       </span>
       <span className="flex items-baseline gap-1.5">
@@ -49,6 +55,47 @@ function TeamScore({ team, teamName, kills, souls, alive, soulsEnabled = true, a
         <span className={LABEL}>Kills</span>
       </span>
     </div>
+  );
+}
+
+/**
+ * "5 min apart" from a gap in seconds, or null when the spacing is unknown. No "~": the
+ * site's display font draws it much like a minus sign.
+ */
+export function snapshotSpacing(intervalS) {
+  const seconds = Number(intervalS);
+  if (!Number.isFinite(seconds) || seconds <= 0) return null;
+  return seconds < 90 ? `${Math.round(seconds)}s apart` : `${Math.round(seconds / 60)} min apart`;
+}
+
+/**
+ * Where the souls on this tab come from. Snapshot souls are real values but stale by up
+ * to a gap, so the badge says so -- and the hover text says how to get per-second ones.
+ */
+function SoulsSourceBadge({ source, intervalS }) {
+  if (source === "demo") {
+    return (
+      <span
+        className="rounded border border-border-light px-1.5 py-0.5 text-[11px] text-muted"
+        title="Souls, assists and fight stats are read from the parsed replay, every second."
+      >
+        Souls: every second
+      </span>
+    );
+  }
+  if (source !== "snapshot") return null;
+  const spacing = snapshotSpacing(intervalS);
+  return (
+    <span
+      className="rounded border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[11px] text-amber-200"
+      title={
+        "This match's replay hasn't been parsed, so souls come from the stats snapshots" +
+        (spacing ? `, taken ${spacing}` : "") +
+        ". Each figure is the latest snapshot at or before the playhead, not a per-second value."
+      }
+    >
+      Souls: snapshots{spacing ? `, ${spacing}` : ""}
+    </span>
   );
 }
 
@@ -121,7 +168,10 @@ export default function TimelineHeader({
   onToggleSpoiler = null,
   onSelectTurningPoint = null,
   onHoverTurningPoint = null,
-  soulsEnabled = true,
+  // "demo" (per second), "snapshot" (stats snapshots only) or null (no soul data).
+  soulsSource = "demo",
+  // With snapshots: `snapshotInfo` at the clock -- { asOfS, firstS, intervalS }.
+  snapshot = null,
   className = "",
 }) {
   const [copied, setCopied] = useState(false);
@@ -153,9 +203,9 @@ export default function TimelineHeader({
   const even = lead == null || Math.abs(lead) < EVEN_LEAD_SOULS;
   const leader = even ? null : lead > 0 ? 0 : 1;
   const chipsHidden = spoilerSafe && !chipsRevealed;
-  // With souls switched off (TIMELINE_SOULS_ENABLED) the souls, the lead, the tug bar and
-  // the turning points -- all derived from souls -- are left blank rather than explained.
-  const showTurningPoints = soulsEnabled && (turningPoints.length > 0 || souls == null);
+  const snapshots = soulsSource === "snapshot";
+  // Snapshots get the row too, to say why there are no chips.
+  const showTurningPoints = snapshots || turningPoints.length > 0 || souls == null;
 
   return (
     <div className={`rounded-lg border border-border bg-table px-4 py-3.5 ${className}`}>
@@ -163,6 +213,7 @@ export default function TimelineHeader({
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <span className={LABEL}>Timeline</span>
         {meta ? <span className={`text-[12px] text-muted ${MONO}`}>{meta}</span> : null}
+        <SoulsSourceBadge source={soulsSource} intervalS={snapshot?.intervalS ?? null} />
         <div className="ml-auto flex items-center gap-2">
           {onToggleSpoiler ? (
             <Button
@@ -193,15 +244,18 @@ export default function TimelineHeader({
           kills={scores?.[0]}
           souls={souls?.[0]}
           alive={alive[0]}
-          soulsEnabled={soulsEnabled}
         />
 
         <div className="flex flex-col items-center gap-1.5">
           <span className={`font-valve-oracle text-[13px] font-bold text-secondary ${MONO}`}>
             {clock(t)} / {clock(durationS)}
           </span>
-          {!soulsEnabled ? null : lead == null ? (
-            <span className="text-[12px] text-muted">No soul data for this match</span>
+          {lead == null ? (
+            <span className="text-[12px] text-muted">
+              {snapshots && snapshot?.firstS != null
+                ? `No souls snapshot yet · first at ${clock(snapshot.firstS)}`
+                : "No soul data for this match"}
+            </span>
           ) : (
             <>
               <span
@@ -212,6 +266,7 @@ export default function TimelineHeader({
               </span>
               <span className="text-[11px] text-muted">
                 {even ? "Souls level" : `${teamName(leader)} soul lead`}
+                {snapshots && snapshot?.asOfS != null ? ` · ${clock(snapshot.asOfS)} snapshot` : ""}
               </span>
               <TugBar lead={lead} scale={scale} teamNames={teamNames} />
             </>
@@ -224,7 +279,6 @@ export default function TimelineHeader({
           kills={scores?.[1]}
           souls={souls?.[1]}
           alive={alive[1]}
-          soulsEnabled={soulsEnabled}
           align="right"
         />
       </div>
@@ -233,7 +287,12 @@ export default function TimelineHeader({
       {showTurningPoints ? (
         <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border pt-3">
           <span className={LABEL}>Turning points</span>
-          {souls == null ? (
+          {snapshots ? (
+            <span className="text-[12px] text-muted">
+              Turning points need souls every second, from a parsed replay. This match only has
+              snapshots, minutes apart.
+            </span>
+          ) : souls == null ? (
             <span className="text-[12px] text-muted">
               Turning points need soul snapshots, which weren't recorded for this match.
             </span>

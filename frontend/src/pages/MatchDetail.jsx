@@ -11,7 +11,6 @@ import { heroIconUrl } from "../components/HeroIcon";
 import { SOUL_SOURCE_LABELS } from "../utils/soulSources";
 import { buildTimelineRows, clock, objectiveLabel, parseMatchTime, matchTimeParam } from "../utils/matchTimeline";
 import {
-  TIMELINE_SOULS_ENABLED,
   buildObjectives,
   buildTimelineModel,
   soulLeadScale,
@@ -19,7 +18,7 @@ import {
 } from "../utils/matchTimelineModel";
 import { buildFeedRows, feedCounts } from "../utils/matchTimelineFeed";
 import { demoSoulLeadSeries, hasDemo, withFightDemoStats } from "../utils/matchTimelineDemo";
-import { buildLaneView, soulLeadSeries, teamSoulsAt } from "../utils/matchTimelineLanes";
+import { buildLaneView, snapshotInfo, soulLeadSeries, soulsSourceOf, teamSoulsAt } from "../utils/matchTimelineLanes";
 import ItemTooltip from "../components/items/ItemTooltip";
 import { killInvolves, trailMarkers } from "../utils/matchTimelineMap";
 import { decodeTrail, nextTime } from "../utils/replay";
@@ -353,10 +352,7 @@ function MatchDetail() {
       ? { ...model, fights: withFightDemoStats(model.fights, matchDemo, players) }
       : model;
   }, [matchEvents, matchPositions, players, matchDemo]);
-  // Souls show per match: on for a match with a parsed demo (exact, per second), blank
-  // otherwise. TIMELINE_SOULS_ENABLED still governs the snapshot-based estimates.
   const timelineHasDemo = hasDemo(matchDemo);
-  const timelineSoulsOn = timelineHasDemo || TIMELINE_SOULS_ENABLED;
 
   // Advance by elapsed wall-clock time on each animation frame, like MatchReplay, so
   // trail positions stay smooth and playback speed is independent of the frame rate.
@@ -417,22 +413,28 @@ function MatchDetail() {
     [timelineMapMode, matchPositions],
   );
   // Amber-minus-Sapphire souls over the match, built once per match rather than on
-  // every playback tick: every second from the demo when there is one, else (only with
-  // TIMELINE_SOULS_ENABLED) estimated from the snapshots. Empty otherwise, which also
-  // empties the turning points derived from it.
+  // every playback tick: every second from the demo when there is one, else the stats
+  // snapshots (minutes apart). Without either it is empty and souls show as missing.
   const timelineSoulLead = useMemo(() => {
     if (hasDemo(matchDemo)) return demoSoulLeadSeries(matchDemo);
-    return TIMELINE_SOULS_ENABLED && timeline?.available
-      ? soulLeadSeries(timeline.players, timelineModel.durationS)
-      : [];
+    return timeline?.available ? soulLeadSeries(timeline.players, timelineModel.durationS) : [];
   }, [matchDemo, timeline, timelineModel.durationS]);
-  // The header's tug bar scale and the turning-point chips both come from that series.
-  const timelineTurningPoints = useMemo(() => turningPoints(timelineSoulLead), [timelineSoulLead]);
+  // "demo", "snapshot" or null. Every souls readout is labelled with it, and snapshots
+  // are read as of the last one at or before the clock -- never between two.
+  const timelineSoulsSource = soulsSourceOf({ hasDemo: timelineHasDemo, snapshotSeries: timelineSoulLead });
+  const timelineSoulsStepped = timelineSoulsSource === "snapshot";
+  // Turning points compare the lead two minutes apart, which snapshots minutes apart
+  // cannot answer without guessing, so they need the demo. The tug bar's scale does not.
+  const timelineTurningPoints = useMemo(
+    () => (timelineSoulsSource === "demo" ? turningPoints(timelineSoulLead) : []),
+    [timelineSoulLead, timelineSoulsSource],
+  );
   const timelineMaxLead = useMemo(() => soulLeadScale(timelineSoulLead), [timelineSoulLead]);
   // The header's readouts at the clock, read through the same helper the soul-lead lane
   // uses, so the two can never disagree about the lead.
-  const timelineSoulsNow = teamSoulsAt(timelineSoulLead, timelineT ?? 0);
+  const timelineSoulsNow = teamSoulsAt(timelineSoulLead, timelineT ?? 0, { stepped: timelineSoulsStepped });
   const timelineLeadNow = timelineSoulsNow ? timelineSoulsNow[0] - timelineSoulsNow[1] : null;
+  const timelineSnapshot = timelineSoulsStepped ? snapshotInfo(timelineSoulLead, timelineT ?? 0) : null;
 
   const timelinePlayerMarkers = useMemo(
     () => trailMarkers(timelineTrails, timelineModel.kills, timelineT),
@@ -497,7 +499,7 @@ function MatchDetail() {
   };
 
   // A missing or failed demo is a normal state (most matches have none), so it is not
-  // reported as a fetch error: souls simply stay blank.
+  // reported as a fetch error: souls fall back to the labelled stats snapshots.
   const fetchMatchDemo = async () => {
     setMatchDemo(null);
     try {
@@ -886,7 +888,6 @@ function MatchDetail() {
     t: timelineT,
     timelinePlayers: timeline?.available ? timeline.players : null,
     demo: timelineHasDemo ? matchDemo : null,
-    showSouls: timelineSoulsOn,
     durationS: timelineModel.durationS,
   });
   const timelineScores = teamScores(timelineModel.kills, timelineT);
@@ -901,6 +902,7 @@ function MatchDetail() {
     durationS: timelineModel.durationS,
     involves: (kill) => killInvolves(kill, timelineSelection),
     soulLead: timelineSoulLead,
+    soulsSource: timelineSoulsSource,
     turningPoints: timelineTurningPoints,
   });
   // The hovered fight as an object, for the map (which needs its kill ids).
@@ -1392,7 +1394,8 @@ function MatchDetail() {
             onToggleSpoiler={toggleSpoilerSafe}
             onSelectTurningPoint={focusTimelineTurningPoint}
             onHoverTurningPoint={hoverTimelineTurningPoint}
-            soulsEnabled={timelineSoulsOn}
+            soulsSource={timelineSoulsSource}
+            snapshot={timelineSnapshot}
           />
           {matchEvents == null || matchPositions == null ? (
             <p className="mt-3 text-sm text-dim">Loading…</p>
@@ -1408,6 +1411,8 @@ function MatchDetail() {
                     onToggle={toggleTimelinePlayer}
                     onClear={() => setTimelineSelection([])}
                     heroName={getHeroName}
+                    soulsSource={timelineSoulsSource}
+                    snapshotIntervalS={timelineSnapshot?.intervalS ?? null}
                   />
 
                   <div className="grid gap-5 xl:grid-cols-[520px_1fr]">
@@ -1492,7 +1497,6 @@ function MatchDetail() {
                     onHoverKill={setMapHoverKillId}
                     onHoverFight={setHoveredFightIndex}
                     spoilerSafe={spoilerSafe}
-                    showSoulLead={timelineSoulsOn}
                     heroName={getHeroName}
                     teamNames={[amberTeamName, sapphireTeamName]}
                   />

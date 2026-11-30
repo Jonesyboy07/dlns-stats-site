@@ -6,6 +6,9 @@ import {
   buildLaneView,
   datedSouls,
   interpolateAt,
+  pointAt,
+  snapshotInfo,
+  soulsSourceOf,
   fightBands,
   killTicks,
   objectiveMarks,
@@ -506,5 +509,71 @@ describe("interpolateAt", () => {
 
   it("is null without points", () => {
     expect(interpolateAt([], 10)).toBeNull();
+  });
+});
+
+describe("snapshot souls", () => {
+  const series = [
+    { timeS: 180, lead: 200, souls: [1200, 1000] },
+    { timeS: 360, lead: -400, souls: [2600, 3000] },
+    { timeS: 540, lead: 900, souls: [4900, 4000] },
+  ];
+
+  it("pointAt is the last point at or before the clock", () => {
+    expect(pointAt(series, 100)).toBeNull();
+    expect(pointAt(series, 180).timeS).toBe(180);
+    expect(pointAt(series, 359).timeS).toBe(180);
+    expect(pointAt(series, 360).timeS).toBe(360);
+    expect(pointAt(series, Infinity).timeS).toBe(540);
+    expect(pointAt([], 60)).toBeNull();
+  });
+
+  it("stepped readings hold the last snapshot instead of interpolating", () => {
+    expect(teamSoulsAt(series, 300, { stepped: true })).toEqual([1200, 1000]);
+    expect(soulLeadAt(series, 300, { stepped: true })).toBe(200);
+    expect(soulLeadAt(series, 300)).not.toBe(200); // the interpolated reading differs
+  });
+
+  it("stepped readings are null before the first snapshot", () => {
+    expect(teamSoulsAt(series, 60, { stepped: true })).toBeNull();
+    expect(soulLeadAt(series, 60, { stepped: true })).toBeNull();
+  });
+
+  it("snapshotInfo names the snapshot behind a reading and the usual spacing", () => {
+    expect(snapshotInfo(series, 400)).toEqual({ asOfS: 360, firstS: 180, intervalS: 180 });
+    expect(snapshotInfo(series, 10)).toEqual({ asOfS: null, firstS: 180, intervalS: 180 });
+    expect(snapshotInfo([], 10)).toEqual({ asOfS: null, firstS: null, intervalS: null });
+  });
+
+  it("soulsSourceOf prefers the demo, then snapshots", () => {
+    expect(soulsSourceOf({ hasDemo: true, snapshotSeries: series })).toBe("demo");
+    expect(soulsSourceOf({ hasDemo: false, snapshotSeries: series })).toBe("snapshot");
+    expect(soulsSourceOf({ hasDemo: false, snapshotSeries: [] })).toBeNull();
+  });
+
+  it("a stepped path holds each lead until the next snapshot and marks each one", () => {
+    const path = soulLeadPath(
+      [
+        { timeS: 900, lead: 1000 },
+        { timeS: 1800, lead: -1000 },
+      ],
+      1800,
+      { width: 100, height: 20 },
+      { stepped: true },
+    );
+    const points = path.line.split(" ").map((pair) => pair.split(",").map(Number));
+    // 0:00 even -> hold to 15:00 -> jump to +1000 -> hold to 30:00 -> jump to -1000.
+    expect(points.map(([x]) => x)).toEqual([0, 50, 50, 100, 100]);
+    expect(points[0][1]).toBe(points[1][1]);
+    expect(points[2][1]).toBe(points[3][1]);
+    expect(path.markers).toEqual([50, 100]);
+    expect(soulLeadPath([{ timeS: 900, lead: 1 }], 1800).markers).toBeNull();
+  });
+
+  it("buildLaneView draws snapshot souls stepped and says so", () => {
+    const view = buildLaneView({ durationS: 1800, soulLead: series, soulsSource: "snapshot" });
+    expect(view.soulsSource).toBe("snapshot");
+    expect(view.tracks.souls.markers).toHaveLength(3);
+    expect(buildLaneView({ durationS: 1800, soulLead: series }).tracks.souls.markers).toBeNull();
   });
 });

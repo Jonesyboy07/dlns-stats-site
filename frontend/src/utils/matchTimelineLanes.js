@@ -351,24 +351,76 @@ export function soulLeadSeries(timelinePlayers = null, durationS = null) {
 }
 
 /**
- * The lead at `timeS`, interpolated between the snapshots either side so the readout
- * moves smoothly during playback. Before the first snapshot it rises from an even 0:00,
- * matching the drawn line; after the last it holds. Null when there is no series.
+ * The last of time-ordered `points` at or before `timeS`: what was known then. Null
+ * before the first point and without points; `Infinity` reads the last one.
  */
-export function soulLeadAt(series = [], timeS = 0) {
+export function pointAt(points = [], timeS = 0) {
+  if (!points?.length) return null;
+  const t = Number.isNaN(Number(timeS)) ? 0 : Number(timeS);
+  if (t < points[0].timeS) return null;
+  let low = 0;
+  let high = points.length - 1;
+  while (low < high) {
+    const mid = (low + high + 1) >> 1;
+    if (points[mid].timeS <= t) low = mid;
+    else high = mid - 1;
+  }
+  return points[low];
+}
+
+/**
+ * Where a match's souls come from, for the labels that say so:
+ *   "demo"      the parsed replay, every second
+ *   "snapshot"  the stats snapshots only, minutes apart
+ *   null        neither
+ */
+export function soulsSourceOf({ hasDemo = false, snapshotSeries = [] } = {}) {
+  if (hasDemo) return "demo";
+  return snapshotSeries?.length ? "snapshot" : null;
+}
+
+/**
+ * The snapshot behind the reading at `timeS` (`asOfS`, null before the first), when the
+ * first one was taken (`firstS`) and their usual spacing (`intervalS`, the median gap,
+ * null with fewer than two). For "at the 12:00 snapshot" and "every ~3 min".
+ */
+export function snapshotInfo(series = [], timeS = 0) {
+  const points = series || [];
+  const gaps = [];
+  for (let i = 1; i < points.length; i += 1) gaps.push(points[i].timeS - points[i - 1].timeS);
+  gaps.sort((a, b) => a - b);
+  return {
+    asOfS: pointAt(points, timeS)?.timeS ?? null,
+    firstS: points[0]?.timeS ?? null,
+    intervalS: gaps.length ? gaps[Math.floor(gaps.length / 2)] : null,
+  };
+}
+
+/**
+ * The lead at `timeS`. By default interpolated between the points either side, which
+ * for a demo (one point a second) is the exact value. With `stepped` (snapshots, minutes
+ * apart) it is the last snapshot's lead and null before the first, so nothing between
+ * two snapshots is invented. Null when there is no series.
+ */
+export function soulLeadAt(series = [], timeS = 0, { stepped = false } = {}) {
   // Derived from the team totals so the lane's readout and the header's gap can never
   // differ by a rounding step.
-  const souls = teamSoulsAt(series, timeS);
+  const souls = teamSoulsAt(series, timeS, { stepped });
   return souls ? souls[0] - souls[1] : null;
 }
 
 /**
  * Each team's banked souls at `timeS` as `[amber, sapphire]`, interpolated like
  * `soulLeadAt` so the header's totals and the lane's readout always agree. Before the
- * first snapshot both rise from 0 at 0:00; null when there is no series.
+ * first point both rise from 0 at 0:00; null when there is no series. With `stepped`
+ * it is the last snapshot's totals instead, null before the first (see `soulLeadAt`).
  */
-export function teamSoulsAt(series = [], timeS = 0) {
+export function teamSoulsAt(series = [], timeS = 0, { stepped = false } = {}) {
   const totals = (point) => point.souls ?? [Math.max(0, point.lead), Math.max(0, -point.lead)];
+  if (stepped) {
+    const point = pointAt(series, timeS);
+    return point ? [...totals(point)] : null;
+  }
   return interpolateAt(series, timeS, { read: totals, zero: [0, 0] });
 }
 
@@ -379,8 +431,12 @@ export function teamSoulsAt(series = [], timeS = 0) {
  * `SOUL_LEAD_HEADROOM` -- so neither side's region looks bigger than it is, and the
  * track labels its top and bottom with it. The line starts at 0:00 with no lead when the
  * first snapshot is later.
+ *
+ * With `stepped` (snapshots, minutes apart) the line holds each snapshot's lead until
+ * the next one rather than sloping between them, since nothing in between was recorded,
+ * and `markers` gives each snapshot's x so the chart can show where they were taken.
  */
-export function soulLeadPath(series = [], durationS = null, view = SOUL_LEAD_VIEW) {
+export function soulLeadPath(series = [], durationS = null, view = SOUL_LEAD_VIEW, { stepped = false } = {}) {
   const duration = finiteOrNull(durationS);
   if (!series?.length || duration === null || duration <= 0) return null;
 
@@ -390,11 +446,11 @@ export function soulLeadPath(series = [], durationS = null, view = SOUL_LEAD_VIE
   const mid = view.height / 2;
   const scale = mid / scaleSouls;
 
-  const coords = points.map((p) => {
-    const x = (clamp(p.timeS, 0, duration) / duration) * view.width;
-    const y = mid - p.lead * scale;
-    return [Number(x.toFixed(2)), Number(y.toFixed(2))];
-  });
+  const xOf = (timeS) => Number(((clamp(timeS, 0, duration) / duration) * view.width).toFixed(2));
+  const drawn = stepped
+    ? points.flatMap((p, i) => (i === 0 ? [p] : [{ timeS: p.timeS, lead: points[i - 1].lead }, p]))
+    : points;
+  const coords = drawn.map((p) => [xOf(p.timeS), Number((mid - p.lead * scale).toFixed(2))]);
   const line = coords.map(([x, y]) => `${x},${y}`).join(" ");
   const first = coords[0];
   const last = coords[coords.length - 1];
@@ -409,13 +465,15 @@ export function soulLeadPath(series = [], durationS = null, view = SOUL_LEAD_VIE
     { amber: { lead: 0, timeS: null }, sapphire: { lead: 0, timeS: null } },
   );
 
-  return { line, area, mid, maxAbs, scaleSouls, peak };
+  const markers = stepped ? series.map((p) => xOf(p.timeS)) : null;
+  return { line, area, mid, maxAbs, scaleSouls, peak, markers };
 }
 
 /**
  * Everything the lane strip draws, in one call: the fixed tracks, then one lane per
  * highlighted player. `soulLead` is a precomputed `soulLeadSeries` -- it is built once
- * per match rather than on every playback tick.
+ * per match rather than on every playback tick. `soulsSource` (see `soulsSourceOf`)
+ * says whether it is per second or snapshots; snapshots are drawn stepped.
  */
 export function buildLaneView({
   kills = [],
@@ -427,6 +485,7 @@ export function buildLaneView({
   durationS = null,
   involves = null,
   soulLead = [],
+  soulsSource = "demo",
   turningPoints = [],
 } = {}) {
   const byAccount = new Map(
@@ -440,10 +499,11 @@ export function buildLaneView({
       fights: fightBands(fights, durationS),
       kills: killTicks(kills, durationS, { selection, involves }),
       objectives: objectiveMarks(objectives, durationS),
-      souls: soulLeadPath(soulLead, durationS),
+      souls: soulLeadPath(soulLead, durationS, SOUL_LEAD_VIEW, { stepped: soulsSource === "snapshot" }),
       turningPoints: turningPointBands(turningPoints, durationS),
     },
     soulLead: soulLead || [],
+    soulsSource,
     players: (selection || []).map((accountId) => {
       const player = byAccount.get(accountId) ?? null;
       return {

@@ -4,14 +4,16 @@
  * A chip is the timeline's one selection control -- highlighting a player adds their
  * lane below and narrows the feed and the map, so the roster is where the reader aims
  * the whole panel. Everything on a chip is a value at `t`, not a final stat: K/D come
- * from the kill events, assists and souls from the nearest stats snapshot, and a dead
- * player shows the respawn countdown in place of their souls.
+ * from the kill events; souls and assists from the parsed replay for that second, or,
+ * for a match without one, from the last stats snapshot (minutes apart, and labelled as
+ * such). A dead player shows the respawn countdown in place of their souls.
  */
 
 import Button from "./Button";
 import HeroIcon from "./HeroIcon";
 import { TEAM_STROKE, TEAM_TEXT } from "../utils/matchTimelineMap";
 import { formatCompact } from "../utils/format";
+import { clock } from "../utils/matchTimeline";
 
 /** `12/4/6` -- kills, deaths, assists, or the pair without assists. */
 function kdaText(player) {
@@ -27,8 +29,14 @@ function chipTitle(player, heroName) {
     ? `dead, ${player.remainingS}s${player.killerName ? ` (killed by ${player.killerName})` : ""}`
     : "alive";
   const stats = [`${kdaText(player)} K/D/A`];
-  if (player.souls != null) stats.push(`~${formatCompact(player.souls)} souls (estimated between snapshots)`);
-  if (player.assists != null) stats.push("assists from the last stats snapshot");
+  if (player.souls != null) {
+    stats.push(
+      player.soulsFrom === "snapshot"
+        ? `${formatCompact(player.souls)} souls at the ${clock(player.soulsAsOfS)} snapshot`
+        : `${formatCompact(player.souls)} souls`,
+    );
+  }
+  if (player.assists != null && player.soulsFrom !== "demo") stats.push("assists from the last stats snapshot");
   return `${player.persona_name}${heroName(player.hero_id) ? ` (${heroName(player.hero_id)})` : ""} – ${state}\n${stats.join(" · ")}`;
 }
 
@@ -79,7 +87,7 @@ function PlayerChip({ player, selected, onToggle, heroName }) {
           {player.dead || player.souls != null ? (
             <span
               className={`ml-auto shrink-0 text-[11px] font-bold tabular-nums ${
-                player.dead ? "text-danger-text" : "text-primary"
+                player.dead ? "text-danger-text" : player.soulsFrom === "snapshot" ? "text-muted" : "text-primary"
               }`}
             >
               {player.dead ? "Respawn" : formatCompact(player.souls)}
@@ -121,10 +129,14 @@ export default function TimelineRoster({
   onToggle = () => {},
   onClear = null,
   heroName = () => null,
+  // "demo", "snapshot" or null; with "snapshot" a caption says souls are not per second.
+  soulsSource = "demo",
+  snapshotIntervalS = null,
   className = "",
 }) {
   const [amber, sapphire] = roster;
   const hasSelection = selection.length > 0;
+  const minutes = Number(snapshotIntervalS) >= 90 ? Math.round(Number(snapshotIntervalS) / 60) : null;
 
   return (
     <div className={`flex flex-col gap-2 ${className}`}>
@@ -148,6 +160,12 @@ export default function TimelineRoster({
       ) : null}
 
       <div className="flex flex-wrap items-center gap-3 pl-[102px]">
+        {soulsSource === "snapshot" ? (
+          <span className="text-[11px] text-amber-200/80">
+            Souls are from the last stats snapshot{minutes ? ` (taken about every ${minutes} min)` : ""}, not second by second:
+            this match's replay hasn't been parsed.
+          </span>
+        ) : null}
         <span className="text-[11px] text-muted">
           {hasSelection
             ? "Selected players have their own lane; their item buys are merged into All events."

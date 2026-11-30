@@ -143,13 +143,19 @@ describe("buildRoster", () => {
     expect([abl(at(400)).kills, abl(at(400)).deaths]).toEqual([2, 1]);
   });
 
-  it("estimates souls between snapshots, and leaves them out without any", () => {
+  it("reads souls from the last snapshot, never between two, and leaves them out without any", () => {
     const timelinePlayers = {
       101: { snapshots: [{ time_stamp_s: 180, net_worth: 1800 }, { time_stamp_s: 360, net_worth: 5400 }] },
     };
     const roster = buildRoster({ players, kills: [], t: 270, timelinePlayers, durationS: 1800 });
-    expect(roster[0].members[0].souls).toBe(3600);
-    expect(roster[0].members[1].souls).toBeNull();
+    expect(roster[0].members[0]).toMatchObject({ souls: 1800, soulsFrom: "snapshot", soulsAsOfS: 180 });
+    expect(roster[0].members[1]).toMatchObject({ souls: null, soulsFrom: null, soulsAsOfS: null });
+  });
+
+  it("has no souls before the first snapshot", () => {
+    const timelinePlayers = { 101: { snapshots: [{ time_stamp_s: 180, net_worth: 1800 }] } };
+    const roster = buildRoster({ players, kills: [], t: 120, timelinePlayers, durationS: 1800 });
+    expect(roster[0].members[0]).toMatchObject({ souls: null, soulsFrom: null });
   });
 
   it("reads the last souls when the clock is unset", () => {
@@ -169,7 +175,7 @@ describe("buildRoster", () => {
     };
     const roster = buildRoster({ players, kills: [], t: 3, timelinePlayers, durationS: 1800, demo });
     // The demo wins over the snapshots, which would have interpolated a guess.
-    expect(roster[0].members[0]).toMatchObject({ souls: 4321, assists: 3 });
+    expect(roster[0].members[0]).toMatchObject({ souls: 4321, assists: 3, soulsFrom: "demo", soulsAsOfS: null });
     // A player the demo has no series for falls back to the snapshots (none here).
     expect(roster[0].members[1]).toMatchObject({ souls: null, assists: null });
   });
@@ -193,9 +199,9 @@ describe("buildRoster", () => {
         ],
       },
     };
-    // 300s sits between the snapshots: souls interpolate, assists take the earlier one.
+    // 300s sits between the snapshots: souls and assists both take the earlier one.
     const between = buildRoster({ players, kills: [], t: 300, timelinePlayers, durationS: 1800 });
-    expect(between[0].members[0]).toMatchObject({ souls: 2760, assists: 2 });
+    expect(between[0].members[0]).toMatchObject({ souls: 1800, assists: 2, soulsAsOfS: 180 });
 
     const later = buildRoster({ players, kills: [], t: 600, timelinePlayers, durationS: 1800 });
     expect(later[0].members[0].assists).toBe(5);

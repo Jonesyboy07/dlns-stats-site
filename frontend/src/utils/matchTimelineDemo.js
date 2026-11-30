@@ -5,7 +5,8 @@
  * The demo records every player's souls and assists every second, so unlike the stats
  * snapshots (minutes apart) nothing here interpolates: a value at `t` is the sample for
  * that second. When a match has no parsed demo every function returns its empty value
- * and the tab leaves souls blank, exactly as before demo parsing existed.
+ * and the tab falls back to the stats snapshots, labelled as such (see
+ * `soulsSourceOf` in matchTimelineLanes.js).
  *
  * Pure throughout, so every rule is unit-tested in `matchTimelineDemo.test.js`.
  */

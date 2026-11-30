@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import HeroIcon from '../components/HeroIcon.jsx';
 
 const API = '/admin/brackets/api';
@@ -61,6 +61,77 @@ const pollJob = async (jobId, onUpdate) => {
     await new Promise((r) => setTimeout(r, 1200));
   }
 };
+
+// A save is done before its demos are: the server parses them afterwards, ~25 s a game,
+// and reports on the same job as `demo`. Keep reading it while that runs. `isAlive`
+// stops the loop once the editor has closed; a read error ends it quietly, since the
+// per-game lines show the outcome anyway after the next reload.
+export const followDemo = async (jobId, onUpdate, isAlive = () => true, delayMs = 3000) => {
+  let data = null;
+  while (isAlive()) {
+    try {
+      const res = await fetch(`/admin/match/job/${jobId}`, { credentials: 'include', headers: { Accept: 'application/json' } });
+      data = await readJson(res, 'Failed to read job status');
+    } catch {
+      return data;
+    }
+    if (!isAlive()) return data;
+    onUpdate(data);
+    if (data.demo?.status !== 'running') return data;
+    await new Promise((r) => setTimeout(r, delayMs));
+  }
+  return data;
+};
+
+const SOURCE_LABEL = { cdn: 'the replay share', valve: 'Valve' };
+
+// What a saved game's demo parse (match_demo_parse) means for the admin, or null when
+// no attempt has been made yet.
+export const demoStatusLine = (demo, matchId) => {
+  if (!demo?.status) return null;
+  if (demo.status === 'ok') {
+    const from = SOURCE_LABEL[demo.source];
+    return { tone: 'ok', text: `Demo parsed${from ? ` from ${from}` : ''}. Souls, assists and fight stats are on the timeline.` };
+  }
+  if (demo.status === 'no_demo') {
+    return {
+      tone: 'warn',
+      text: 'No demo found yet: not on the replay share, and Valve has none. The -demoparse sweep checks again, so it fills in if the replay is uploaded later.',
+    };
+  }
+  return {
+    tone: 'error',
+    text: `Demo parse failed${demo.error ? `: ${demo.error}` : ''}. Retry with -demoparse ${matchId ?? '<match id>'} -demoreparse true.`,
+  };
+};
+
+const DEMO_TONE = {
+  ok: 'border-emerald-500 bg-emerald-900/20 text-emerald-100',
+  warn: 'border-amber-400 bg-amber-900/20 text-amber-100',
+  error: 'border-red-500 bg-red-900/20 text-red-200',
+};
+
+function DemoLine({ demo, matchId }) {
+  const line = demoStatusLine(demo, matchId);
+  if (!line) return <div className="text-xs text-gray-500">Demo not parsed yet.</div>;
+  return <div className={`text-xs rounded border-l-2 px-2 py-1 ${DEMO_TONE[line.tone]}`}>{line.text}</div>;
+}
+
+// The save message plus, once the server has started on the demos, a line for them.
+function JobStatus({ job }) {
+  if (!job) return null;
+  const demo = job.demo;
+  return (
+    <div className={`text-xs rounded border px-3 py-2 space-y-1 ${job.status === 'error' ? 'border-red-500/50 text-red-200' : 'border-gray-700/60 text-gray-200'}`}>
+      <div>{job.status}: {job.message}</div>
+      {demo && (
+        <div className={demo.status === 'error' ? 'text-red-200' : demo.status === 'running' ? 'text-gray-400' : 'text-emerald-200'}>
+          {demo.status === 'running' ? `Demos: ${demo.message} This can take ~25 s a game; you can leave this page.` : demo.message}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export const formatDuration = (s) => {
   const n = Number(s);
@@ -642,13 +713,28 @@ function SeriesEditor({ event, series, onSaved }) {
   const [error, setError] = useState('');
   const [weekWarning, setWeekWarning] = useState('');
 
+  // Which series a demo follow-up belongs to: switching series (or closing the editor)
+  // ends it, so a late answer never lands on another series' job box.
+  const demoFollow = useRef(0);
+  useEffect(() => () => { demoFollow.current += 1; }, []);
+
   useEffect(() => {
+    demoFollow.current += 1;
     setForm(toForm(series, event.ban_pattern, perTeam));
     setChecks({});
     setJob(null);
     setError('');
     setWeekWarning('');
   }, [series.id, event.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The latest demo parse per saved game, from the event as last loaded.
+  const demoByMatch = useMemo(() => {
+    const out = {};
+    for (const sg of series.games || []) {
+      if (sg.ingested && sg.match_id != null && sg.match_id > 0) out[String(sg.match_id)] = sg.demo || null;
+    }
+    return out;
+  }, [series.games]);
 
   const teamA = form.team_a || series.team_a;
   const teamB = form.team_b || series.team_b;
@@ -711,6 +797,14 @@ function SeriesEditor({ event, series, onSaved }) {
       const final = await pollJob(data.job_id, setJob);
       if (final.status === 'error') setError(final.message);
       await onSaved();
+      if (final.demo?.status === 'running') {
+        const token = demoFollow.current;
+        const alive = () => demoFollow.current === token;
+        // Not awaited: the editor is usable again while the demos parse.
+        followDemo(data.job_id, setJob, alive).then((last) => {
+          if (alive() && last?.demo && last.demo.status !== 'running') onSaved();
+        });
+      }
     } catch (err) {
       if (err.payload?.needs_confirm) setWeekWarning(err.message);
       else setError(err.message);
@@ -828,6 +922,9 @@ function SeriesEditor({ event, series, onSaved }) {
                 {g.ingested && !checks[i] && !g.unavailable && !g.forfeit && (
                   <div className="text-xs text-gray-500">In stats. Change the ID to replace it; the old match is removed on save.</div>
                 )}
+                {g.match_id && g.match_id in demoByMatch && !g.unavailable && !g.forfeit && (
+                  <DemoLine demo={demoByMatch[g.match_id]} matchId={g.match_id} />
+                )}
                 <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label={`Game ${i + 1} winner`}>
                   <span className="text-xs text-gray-400">{g.forfeit ? 'Who won the forfeit?' : g.unavailable ? 'Who won? (required for N/A)' : 'Who won?'}</span>
                   {[
@@ -930,11 +1027,7 @@ function SeriesEditor({ event, series, onSaved }) {
         />
       )}
       {error && <div className="text-sm text-red-300 whitespace-pre-wrap">{error}</div>}
-      {job && (
-        <div className={`text-xs rounded border px-3 py-2 ${job.status === 'error' ? 'border-red-500/50 text-red-200' : 'border-gray-700/60 text-gray-200'}`}>
-          {job.status}: {job.message}
-        </div>
-      )}
+      <JobStatus job={job} />
 
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={() => save()} disabled={saving} className={btnPrimary}>
@@ -997,6 +1090,10 @@ function EventEditor({ event, onChanged, onClose }) {
     setWeekWarning('');
   }, [event]);
 
+  // Ends a demo follow-up when the editor closes.
+  const demoFollow = useRef(0);
+  useEffect(() => () => { demoFollow.current += 1; }, []);
+
   const roundName = (n) => form.rounds.find((r) => r.round === n)?.name || `Round ${n}`;
   const firstSeries = event.series?.find((s) => s.round === 1);
   const firstPlayed = Boolean(firstSeries?.games?.length);
@@ -1051,6 +1148,10 @@ function EventEditor({ event, onChanged, onClose }) {
       if (data.job_id) {
         const final = await pollJob(data.job_id, setJob);
         if (final.status === 'error') setError(final.message);
+        if (final.demo?.status === 'running') {
+          const token = demoFollow.current;
+          followDemo(data.job_id, setJob, () => demoFollow.current === token);
+        }
       } else {
         setJob({ status: 'done', message: 'Saved. No games to re-import.' });
       }
@@ -1180,15 +1281,7 @@ function EventEditor({ event, onChanged, onClose }) {
         />
       )}
       {error && <div className="text-sm text-red-300 whitespace-pre-wrap">{error}</div>}
-      {job && (
-        <div
-          className={`text-xs rounded border px-3 py-2 ${
-            job.status === 'error' ? 'border-red-500/50 text-red-200' : 'border-gray-700/60 text-gray-200'
-          }`}
-        >
-          {job.status}: {job.message}
-        </div>
-      )}
+      <JobStatus job={job} />
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" onClick={() => save()} disabled={busy} className={btnPrimary}>
           {busy ? 'Saving…' : 'Save and re-import'}

@@ -6,7 +6,7 @@
  * Pure: the clock comes in as an argument.
  */
 
-import { datedSouls, interpolateAt } from "./matchTimelineLanes";
+import { datedSouls, pointAt } from "./matchTimelineLanes";
 import { demoValueAt } from "./matchTimelineDemo";
 
 /** A kill counts toward the scoreline once its second has passed. */
@@ -48,12 +48,15 @@ export function assistsAt(points = [], at = Infinity) {
  * `kills` and `deaths` count the kill events up to `t`, so they are exact. Assists come
  * from the last stats snapshot at or before `t`, so they lag by up to a snapshot gap
  * (minutes) and are null without snapshots -- a death records only its killer.
- * `souls` is estimated between the player's stats snapshots and is null without them;
- * `timelinePlayers` is the `/timeline` response's `players`, keyed by account id.
+ * `souls` is the player's last stats snapshot at or before `t` -- never a value guessed
+ * between two snapshots -- and null before the first or without any; `soulsAsOfS` is
+ * that snapshot's second. `timelinePlayers` is the `/timeline` response's `players`,
+ * keyed by account id.
  *
  * With `demo` (the `/demo` response) a player's souls and assists are read for the exact
  * second instead -- the demo records both every second -- and the snapshots are only a
- * fallback for a player the demo has no series for.
+ * fallback for a player the demo has no series for. `soulsFrom` says which it was:
+ * "demo", "snapshot", or null with no souls.
  */
 export function playerStates(
   players = [],
@@ -75,16 +78,10 @@ export function playerStates(
     const points = datedSouls(snapshots, durationS);
     const demoSouls = demo ? demoValueAt(demo, player.account_id, "souls", soulsClock) : null;
     const demoAssists = demo ? demoValueAt(demo, player.account_id, "assists", soulsClock) : null;
+    const snapshot = pointAt(points, soulsClock);
     // `showSouls: false` blanks souls while keeping the assists.
-    const souls = !showSouls
-      ? null
-      : demoSouls != null
-        ? demoSouls
-        : Number.isFinite(soulsClock)
-          ? interpolateAt(points, soulsClock, { read: (p) => p.souls })
-          : points.length
-            ? points[points.length - 1].souls
-            : null;
+    const soulsFrom = !showSouls ? null : demoSouls != null ? "demo" : snapshot ? "snapshot" : null;
+    const souls = soulsFrom === "demo" ? demoSouls : soulsFrom === "snapshot" ? snapshot.souls : null;
     const assists = demoAssists != null ? demoAssists : assistsAt(points, soulsClock);
 
     const death = (kills || []).find((kill) => {
@@ -102,6 +99,8 @@ export function playerStates(
       deaths: deathCount,
       assists,
       souls,
+      soulsFrom,
+      soulsAsOfS: soulsFrom === "snapshot" ? snapshot.timeS : null,
     };
   });
 }

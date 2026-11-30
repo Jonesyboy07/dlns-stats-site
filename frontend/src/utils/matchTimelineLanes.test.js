@@ -6,6 +6,7 @@ import {
   buildLaneView,
   datedSouls,
   interpolateAt,
+  playedPart,
   pointAt,
   snapshotInfo,
   soulsSourceOf,
@@ -575,5 +576,60 @@ describe("snapshot souls", () => {
     expect(view.soulsSource).toBe("snapshot");
     expect(view.tracks.souls.markers).toHaveLength(3);
     expect(buildLaneView({ durationS: 1800, soulLead: series }).tracks.souls.markers).toBeNull();
+  });
+});
+
+describe("spoiler-safe soul lead", () => {
+  // A close first half, then a stomp: the 30k lead at 30:00 is the spoiler.
+  const series = [
+    { timeS: 0, lead: 0, souls: [0, 0] },
+    { timeS: 600, lead: 1000, souls: [9000, 8000] },
+    { timeS: 900, lead: -2000, souls: [12000, 14000] },
+    { timeS: 1800, lead: 30000, souls: [60000, 30000] },
+  ];
+
+  it("playedPart keeps the points at or before the clock", () => {
+    expect(playedPart(series, 899).map((p) => p.timeS)).toEqual([0, 600]);
+    expect(playedPart(series, 900).map((p) => p.timeS)).toEqual([0, 600, 900]);
+    expect(playedPart(series, 99999)).toBe(series);
+    expect(playedPart([{ timeS: 180, lead: 1 }], 60)).toEqual([]);
+  });
+
+  it("the chart stops at the playhead and is scaled by the lead so far", () => {
+    const view = buildLaneView({ durationS: 1800, soulLead: series, playedUntilS: 1000 });
+    const souls = view.tracks.souls;
+    expect(souls.maxAbs).toBe(2000); // not the 30k still to come
+    const xs = souls.line.split(" ").map((pair) => Number(pair.split(",")[0]));
+    expect(Math.max(...xs)).toBeCloseTo((1000 / 1800) * 1000, 1); // ends at the playhead
+    expect(view.soulLead).toBe(series); // readouts still read the whole series at t
+  });
+
+  it("without spoiler-safe the chart is the whole match", () => {
+    expect(buildLaneView({ durationS: 1800, soulLead: series }).tracks.souls.maxAbs).toBe(30000);
+  });
+
+  it("before the first snapshot it draws the even line rather than 'no data'", () => {
+    const snapshots = [{ timeS: 180, lead: 500 }, { timeS: 360, lead: 900 }];
+    const view = buildLaneView({ durationS: 1800, soulLead: snapshots, soulsSource: "snapshot", playedUntilS: 60 });
+    expect(view.tracks.souls).not.toBeNull();
+    expect(view.tracks.souls.markers).toEqual([]); // no snapshot taken yet
+    expect(view.tracks.souls.peak.amber.timeS).toBeNull();
+  });
+
+  it("a held snapshot line reaches the playhead without inventing a snapshot", () => {
+    const snapshots = [{ timeS: 180, lead: 500 }, { timeS: 360, lead: 900 }];
+    const path = soulLeadPath(playedPart(snapshots, 300), 1800, { width: 1800, height: 20 }, {
+      stepped: true,
+      holdUntilS: 300,
+    });
+    const points = path.line.split(" ").map((pair) => pair.split(",").map(Number));
+    expect(points[points.length - 1][0]).toBe(300);
+    expect(points[points.length - 1][1]).toBe(points[points.length - 2][1]); // held, not sloped
+    expect(path.markers).toEqual([180]);
+    expect(path.peak.amber).toEqual({ timeS: 180, lead: 500 });
+  });
+
+  it("with no series at all there is still nothing to draw", () => {
+    expect(buildLaneView({ durationS: 1800, soulLead: [], playedUntilS: 60 }).tracks.souls).toBeNull();
   });
 });

@@ -435,12 +435,27 @@ export function teamSoulsAt(series = [], timeS = 0, { stepped = false } = {}) {
  * With `stepped` (snapshots, minutes apart) the line holds each snapshot's lead until
  * the next one rather than sloping between them, since nothing in between was recorded,
  * and `markers` gives each snapshot's x so the chart can show where they were taken.
+ *
+ * With `holdUntilS` (spoiler-safe: `series` is only the played part, see `playedPart`)
+ * the line holds its last lead out to that second, so it ends at the playhead, and an
+ * empty series still draws the even line from 0:00 rather than "no data".
  */
-export function soulLeadPath(series = [], durationS = null, view = SOUL_LEAD_VIEW, { stepped = false } = {}) {
+export function soulLeadPath(
+  series = [],
+  durationS = null,
+  view = SOUL_LEAD_VIEW,
+  { stepped = false, holdUntilS = null } = {},
+) {
   const duration = finiteOrNull(durationS);
-  if (!series?.length || duration === null || duration <= 0) return null;
+  const holdUntil = finiteOrNull(holdUntilS);
+  if (duration === null || duration <= 0) return null;
+  if (!series?.length && holdUntil === null) return null;
 
-  const points = series[0].timeS > 0 ? [{ timeS: 0, lead: 0 }, ...series] : series;
+  const played = series || [];
+  const start = played.length && played[0].timeS <= 0 ? played : [{ timeS: 0, lead: 0 }, ...played];
+  const tail = start[start.length - 1];
+  const points =
+    holdUntil !== null && holdUntil > tail.timeS ? [...start, { timeS: holdUntil, lead: tail.lead, hold: true }] : start;
   const maxAbs = Math.max(1, ...points.map((p) => Math.abs(p.lead)));
   const scaleSouls = maxAbs * SOUL_LEAD_HEADROOM;
   const mid = view.height / 2;
@@ -458,6 +473,7 @@ export function soulLeadPath(series = [], durationS = null, view = SOUL_LEAD_VIE
 
   const peak = points.reduce(
     (acc, p) => {
+      if (p.hold) return acc; // the held tail repeats a reading, it is not a new one
       if (p.lead > acc.amber.lead) acc.amber = p;
       if (p.lead < acc.sapphire.lead) acc.sapphire = p;
       return acc;
@@ -465,8 +481,25 @@ export function soulLeadPath(series = [], durationS = null, view = SOUL_LEAD_VIE
     { amber: { lead: 0, timeS: null }, sapphire: { lead: 0, timeS: null } },
   );
 
-  const markers = stepped ? series.map((p) => xOf(p.timeS)) : null;
+  const markers = stepped ? played.map((p) => xOf(p.timeS)) : null;
   return { line, area, mid, maxAbs, scaleSouls, peak, markers };
+}
+
+/**
+ * The points of a time-ordered `series` at or before `timeS`: the part of the match
+ * spoiler-safe may draw or scale by. Empty before the first point.
+ */
+export function playedPart(series = [], timeS = 0) {
+  if (!series?.length) return [];
+  const t = Number.isNaN(Number(timeS)) ? 0 : Number(timeS);
+  let low = 0;
+  let high = series.length;
+  while (low < high) {
+    const mid = (low + high) >> 1;
+    if (series[mid].timeS <= t) low = mid + 1;
+    else high = mid;
+  }
+  return low === series.length ? series : series.slice(0, low);
 }
 
 /**
@@ -474,6 +507,10 @@ export function soulLeadPath(series = [], durationS = null, view = SOUL_LEAD_VIE
  * highlighted player. `soulLead` is a precomputed `soulLeadSeries` -- it is built once
  * per match rather than on every playback tick. `soulsSource` (see `soulsSourceOf`)
  * says whether it is per second or snapshots; snapshots are drawn stepped.
+ *
+ * `playedUntilS` (spoiler-safe) draws the soul lead only up to that second and scales
+ * it by the biggest lead so far, so neither the line nor its scale says what is coming.
+ * `view.soulLead` stays the whole series: readouts only ever read at the playhead.
  */
 export function buildLaneView({
   kills = [],
@@ -487,6 +524,7 @@ export function buildLaneView({
   soulLead = [],
   soulsSource = "demo",
   turningPoints = [],
+  playedUntilS = null,
 } = {}) {
   const byAccount = new Map(
     (players || [])
@@ -499,7 +537,15 @@ export function buildLaneView({
       fights: fightBands(fights, durationS),
       kills: killTicks(kills, durationS, { selection, involves }),
       objectives: objectiveMarks(objectives, durationS),
-      souls: soulLeadPath(soulLead, durationS, SOUL_LEAD_VIEW, { stepped: soulsSource === "snapshot" }),
+      souls:
+        playedUntilS == null
+          ? soulLeadPath(soulLead, durationS, SOUL_LEAD_VIEW, { stepped: soulsSource === "snapshot" })
+          : soulLead?.length
+            ? soulLeadPath(playedPart(soulLead, playedUntilS), durationS, SOUL_LEAD_VIEW, {
+                stepped: soulsSource === "snapshot",
+                holdUntilS: playedUntilS,
+              })
+            : null,
       turningPoints: turningPointBands(turningPoints, durationS),
     },
     soulLead: soulLead || [],

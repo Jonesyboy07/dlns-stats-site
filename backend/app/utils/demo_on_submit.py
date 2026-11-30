@@ -23,8 +23,9 @@ import os
 import subprocess
 import tempfile
 import threading
+import time
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterable, List, Optional
+from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
 from ...demo_parsing import ingest as demo_ingest
 from ...demo_parsing import parse as demo_parse
@@ -35,8 +36,17 @@ from ...main import db_connect
 # quick saves in a row should queue rather than download in parallel.
 _parse_lock = threading.Lock()
 
-_parser_checks: Dict[str, bool] = {}
+# interpreter -> (boon importable?, when checked on the monotonic clock)
+_parser_checks: Dict[str, Tuple[bool, float]] = {}
 _parser_checks_lock = threading.Lock()
+
+# How long a failed check is trusted before the next save checks again. A success is
+# kept for the life of the process; a failure may be passing (a cold start slower than
+# the timeout, DEMO_PYTHON missing mid-deploy), and trusting it forever would switch
+# demo parsing off until a restart -- while Valve deletes the replays it was meant to
+# catch. Five minutes keeps a server that really has no boon from spawning a check on
+# every save.
+PARSER_RECHECK_AFTER_S = 300
 
 
 def _setting(app_obj: Any, name: str) -> Optional[str]:
@@ -51,18 +61,30 @@ def enabled(app_obj: Any) -> bool:
     return value not in {"0", "false", "no", "off"}
 
 
-def parser_available(python: Optional[str] = None, *, run: Callable[..., Any] = subprocess.run) -> bool:
-    """Whether the parsing interpreter can import boon. Cached per interpreter."""
+def parser_available(
+    python: Optional[str] = None,
+    *,
+    run: Callable[..., Any] = subprocess.run,
+    clock: Callable[[], float] = time.monotonic,
+) -> bool:
+    """Whether the parsing interpreter can import boon.
+
+    Cached per interpreter: a yes for good, a no for PARSER_RECHECK_AFTER_S.
+    """
     interpreter = demo_parse.demo_python(python)
+    now = clock()
     with _parser_checks_lock:
-        if interpreter in _parser_checks:
-            return _parser_checks[interpreter]
+        cached = _parser_checks.get(interpreter)
+    if cached is not None:
+        ok, checked_at = cached
+        if ok or now - checked_at < PARSER_RECHECK_AFTER_S:
+            return ok
     try:
         ok = run([interpreter, "-c", "import boon"], capture_output=True, timeout=60).returncode == 0
     except (OSError, subprocess.SubprocessError):
         ok = False
     with _parser_checks_lock:
-        _parser_checks[interpreter] = ok
+        _parser_checks[interpreter] = (ok, now)
     return ok
 
 
@@ -74,31 +96,53 @@ def _replay_index_path(app_obj: Any) -> Path:
     return Path(app_obj.root_path).parent.parent / "_cache" / "replay_index.json"
 
 
-def _pending(conn, match_ids: Iterable[int]) -> List[int]:
-    """Real match ids (placeholders are negative) not already parsed, in submit order."""
-    wanted = list(dict.fromkeys(int(m) for m in match_ids if m is not None and int(m) > 0))
+# Outcomes of an earlier attempt that a save does not repeat, and the count they go in.
+# 'failed' is a demo that was found but could not be downloaded or parsed: a corrupt
+# file or a format boon cannot read fails the same way every time, and each retry is a
+# ~300 MB download holding the lock. Like the sweep, retry it with -demoreparse.
+_SKIPPED_STATUSES = {"ok": "already", "failed": "failed_before"}
+
+
+def _pending(conn, wanted: List[int]) -> Tuple[List[int], Dict[str, int]]:
+    """Split `wanted` into the games to parse (in submit order) and counts of the rest.
+
+    The counts are "already" (parsed ok), "failed_before" (see _SKIPPED_STATUSES) and
+    "gone": no longer in `matches` -- replaced by another save while this one waited
+    for the lock -- so there is no row to record a status against. 'no_demo' games are
+    parsed again: the replay may have been uploaded, or Valve may have it by now.
+    """
+    skipped = {"already": 0, "failed_before": 0, "gone": 0}
     if not wanted:
-        return []
+        return [], skipped
     marks = ",".join("?" * len(wanted))
-    done = {
-        row[0]
-        for row in conn.execute(
-            f"SELECT match_id FROM match_demo_parse WHERE status = 'ok' AND match_id IN ({marks})", wanted
-        )
-    }
-    return [m for m in wanted if m not in done]
+    status_of = dict(
+        conn.execute(
+            f"SELECT m.match_id, d.status FROM matches m "
+            f"LEFT JOIN match_demo_parse d ON d.match_id = m.match_id WHERE m.match_id IN ({marks})",
+            wanted,
+        ).fetchall()
+    )
+    pending = []
+    for match_id in wanted:
+        if match_id not in status_of:
+            skipped["gone"] += 1
+        elif status_of[match_id] in _SKIPPED_STATUSES:
+            skipped[_SKIPPED_STATUSES[status_of[match_id]]] += 1
+        else:
+            pending.append(match_id)
+    return pending, skipped
 
 
 def parse_matches(app_obj: Any, db_path: Path, match_ids: Iterable[int]) -> Dict[str, int]:
     """Parse `match_ids` one after another (blocking). Returns counts per status."""
-    stats = {"ok": 0, "no_demo": 0, "failed": 0, "already": 0}
+    stats = {"ok": 0, "no_demo": 0, "failed": 0, "gone": 0, "already": 0, "failed_before": 0}
     log = app_obj.logger.info
     wanted = list(dict.fromkeys(int(m) for m in match_ids if m is not None and int(m) > 0))
     with _parse_lock:
         conn = db_connect(db_path)
         try:
-            pending = _pending(conn, wanted)
-            stats["already"] = len(wanted) - len(pending)
+            pending, skipped = _pending(conn, wanted)
+            stats.update(skipped)
             if not pending:
                 return stats
             replay_index = demo_source.load_replay_index(_replay_index_path(app_obj))
@@ -123,16 +167,23 @@ def parse_matches(app_obj: Any, db_path: Path, match_ids: Iterable[int]) -> Dict
 
 
 def _summary(stats: Dict[str, int]) -> str:
-    """E.g. "Demos: 2 parsed, 1 not available yet, 4 already parsed."."""
-    if stats.get("already") and not (stats["ok"] or stats["no_demo"] or stats["failed"]):
-        return f"Demos: all {stats['already']} already parsed."
-    parts = [f"{stats['ok']} parsed"]
-    if stats.get("already"):
-        parts.append(f"{stats['already']} already parsed")
+    """E.g. "Demos: 2 parsed, 4 already parsed, 1 not available yet."."""
+    attempted = stats["ok"] + stats["no_demo"] + stats["failed"]
+    already = stats.get("already", 0)
+    if already and not attempted and not stats.get("gone") and not stats.get("failed_before"):
+        return f"Demos: all {already} already parsed."
+    # "0 parsed" only when something was tried, or nothing else would be said.
+    parts = [f"{stats['ok']} parsed"] if attempted or not (already or stats.get("gone") or stats.get("failed_before")) else []
+    if already:
+        parts.append(f"{already} already parsed")
     if stats["no_demo"]:
         parts.append(f"{stats['no_demo']} not available yet")
     if stats["failed"]:
         parts.append(f"{stats['failed']} failed")
+    if stats.get("failed_before"):
+        parts.append(f"{stats['failed_before']} failed before (not retried; use -demoreparse)")
+    if stats.get("gone"):
+        parts.append(f"{stats['gone']} removed before parsing")
     return "Demos: " + ", ".join(parts) + "."
 
 
@@ -155,7 +206,10 @@ def start(
         return None
     if not parser_available(_setting(app_obj, "DEMO_PYTHON")):
         app_obj.logger.info("Demo parser (boon) not available; leaving %d game(s) to -demoparse", len(ids))
-        return "Demos not parsed here (no parser installed); the -demoparse sweep will do them."
+        return (
+            "Demos not parsed here (parser not available: boon could not be loaded). "
+            "A save after a few minutes checks again, and the -demoparse sweep will do them."
+        )
 
     def run() -> None:
         try:

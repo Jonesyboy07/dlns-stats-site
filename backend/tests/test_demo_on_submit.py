@@ -101,7 +101,7 @@ class SubmitHookTests(_AppTestCase):
         kwargs = calls[0][1]
         self.assertTrue(kwargs["try_valve"], "a just-played game should be looked up at Valve")
         self.assertEqual(kwargs["work_root"], self.tmpdir / "work")
-        self.assertEqual(demo, {"status": "done", "message": "Demos: 1 parsed.", "ok": 1, "no_demo": 0, "failed": 0, "already": 0})
+        self.assertEqual(demo, {"status": "done", "message": "Demos: 1 parsed.", "ok": 1, "no_demo": 0, "failed": 0, "gone": 0, "already": 0, "failed_before": 0})
 
     def test_a_missing_demo_is_reported_as_not_available_yet(self):
         with mock.patch.object(demo_on_submit, "parser_available", return_value=True), \
@@ -133,7 +133,7 @@ class SubmitHookTests(_AppTestCase):
 
         job = admin_mod._jobs["demo-4"]
         self.assertEqual(job["status"], "done")
-        self.assertIn("no parser installed", job["message"])
+        self.assertIn("parser not available", job["message"])
         self.assertNotIn("demo", job)
         parse.assert_not_called()
         conn = sqlite3.connect(self.db_path)
@@ -174,14 +174,45 @@ class ParseMatchesTests(_AppTestCase):
         with mock.patch.object(demo_on_submit.demo_ingest, "parse_match", parse):
             stats = demo_on_submit.parse_matches(self.app, self.db_path, [101, 102, 102, -5])
         self.assertEqual([c.args[1] for c in parse.call_args_list], [102])
-        self.assertEqual(stats, {"ok": 1, "no_demo": 0, "failed": 0, "already": 1})
+        self.assertEqual(stats, {"ok": 1, "no_demo": 0, "failed": 0, "gone": 0, "already": 1, "failed_before": 0})
+
+    def test_a_game_deleted_before_its_turn_is_skipped_and_the_rest_still_run(self):
+        parse = mock.Mock(return_value="ok")
+        with mock.patch.object(demo_on_submit.demo_ingest, "parse_match", parse):
+            stats = demo_on_submit.parse_matches(self.app, self.db_path, [999, 102])
+        self.assertEqual([c.args[1] for c in parse.call_args_list], [102])
+        self.assertEqual(stats["gone"], 1)
+        self.assertEqual(stats["ok"], 1)
+        self.assertEqual(demo_on_submit._summary(stats), "Demos: 1 parsed, 1 removed before parsing.")
+
+    def test_a_game_that_failed_before_is_not_downloaded_again(self):
+        conn = db_connect(self.db_path)
+        try:
+            conn.execute("INSERT INTO matches (match_id) VALUES (103), (104)")
+            conn.execute(
+                "INSERT INTO match_demo_parse (match_id, status, error) VALUES "
+                "(103, 'failed', 'DemoFormatError: not a demo'), (104, 'no_demo', NULL)"
+            )
+            conn.commit()
+        finally:
+            conn.close()
+        parse = mock.Mock(return_value="no_demo")
+        with mock.patch.object(demo_on_submit.demo_ingest, "parse_match", parse):
+            stats = demo_on_submit.parse_matches(self.app, self.db_path, [103, 104])
+        # 'failed' is left for -demoreparse; 'no_demo' is worth asking again.
+        self.assertEqual([c.args[1] for c in parse.call_args_list], [104])
+        self.assertEqual((stats["failed_before"], stats["no_demo"]), (1, 1))
+        self.assertEqual(
+            demo_on_submit._summary(stats),
+            "Demos: 0 parsed, 1 not available yet, 1 failed before (not retried; use -demoreparse).",
+        )
 
     def test_nothing_pending_does_not_touch_the_replay_index(self):
         load = mock.Mock()
         with mock.patch.object(demo_on_submit.demo_source, "load_replay_index", load):
             stats = demo_on_submit.parse_matches(self.app, self.db_path, [101])
         load.assert_not_called()
-        self.assertEqual(stats, {"ok": 0, "no_demo": 0, "failed": 0, "already": 1})
+        self.assertEqual(stats, {"ok": 0, "no_demo": 0, "failed": 0, "gone": 0, "already": 1, "failed_before": 0})
 
 
 class BracketDemoStatusTests(_AppTestCase):
@@ -219,6 +250,15 @@ class SummaryTests(unittest.TestCase):
         )
 
 
+class SkippedOnlySummaryTests(unittest.TestCase):
+    def test_a_resave_that_tries_nothing_says_why(self):
+        stats = {"ok": 0, "no_demo": 0, "failed": 0, "gone": 0, "already": 2, "failed_before": 1}
+        self.assertEqual(
+            demo_on_submit._summary(stats),
+            "Demos: 2 already parsed, 1 failed before (not retried; use -demoreparse).",
+        )
+
+
 class ParserAvailableTests(unittest.TestCase):
     def setUp(self):
         demo_on_submit._parser_checks.clear()
@@ -234,6 +274,29 @@ class ParserAvailableTests(unittest.TestCase):
     def test_a_failed_import_or_missing_interpreter_means_unavailable(self):
         self.assertFalse(demo_on_submit.parser_available("py-b", run=mock.Mock(return_value=subprocess.CompletedProcess([], 1))))
         self.assertFalse(demo_on_submit.parser_available("py-c", run=mock.Mock(side_effect=FileNotFoundError)))
+
+    def test_a_failed_check_is_retried_after_a_while(self):
+        # The first check times out (cold start); boon is fine by the next save.
+        now = [1000.0]
+        run = mock.Mock(side_effect=[subprocess.TimeoutExpired("py-d", 60), subprocess.CompletedProcess([], 0)])
+        check = lambda: demo_on_submit.parser_available("py-d", run=run, clock=lambda: now[0])
+
+        self.assertFalse(check())
+        now[0] += demo_on_submit.PARSER_RECHECK_AFTER_S - 1
+        self.assertFalse(check(), "a recent failure is trusted, so saves do not each spawn a check")
+        self.assertEqual(run.call_count, 1)
+
+        now[0] += 2
+        self.assertTrue(check(), "an old failure is checked again")
+        self.assertEqual(run.call_count, 2)
+
+    def test_a_success_is_kept_for_good(self):
+        now = [0.0]
+        run = mock.Mock(return_value=subprocess.CompletedProcess([], 0))
+        self.assertTrue(demo_on_submit.parser_available("py-e", run=run, clock=lambda: now[0]))
+        now[0] += 10 * demo_on_submit.PARSER_RECHECK_AFTER_S
+        self.assertTrue(demo_on_submit.parser_available("py-e", run=run, clock=lambda: now[0]))
+        self.assertEqual(run.call_count, 1)
 
 
 if __name__ == "__main__":

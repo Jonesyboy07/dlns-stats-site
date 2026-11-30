@@ -71,15 +71,24 @@ def mark_status(
     """Record an attempt that produced no data ('no_demo' / 'failed').
 
     Earlier good rows are left alone: a failed re-parse should not wipe a working result.
+    An 'ok' row keeps its status and its `source` (where its data came from); only
+    `attempted_at`, `error` and `attempted_parser_version` move, so the row still says
+    why the latest try failed and with which boon. `parser_version` is the version of
+    the attempt (None when unknown); it is never written to `parser_version`, which
+    names the version behind the stored rows -- and there are none from this attempt.
     """
     conn.execute(
         """
-        INSERT INTO match_demo_parse (match_id, status, source, parser_version, attempted_at, error)
+        INSERT INTO match_demo_parse (match_id, status, source, attempted_parser_version, attempted_at, error)
         VALUES (?, ?, ?, ?, ?, ?)
         ON CONFLICT(match_id) DO UPDATE SET
           status = CASE WHEN match_demo_parse.status = 'ok' THEN 'ok' ELSE excluded.status END,
-          source = COALESCE(excluded.source, match_demo_parse.source),
+          -- On an ok row, source is where the stored data came from; a failed attempt
+          -- elsewhere (say a 404 at Valve) must not relabel it.
+          source = CASE WHEN match_demo_parse.status = 'ok' THEN match_demo_parse.source
+                        ELSE COALESCE(excluded.source, match_demo_parse.source) END,
           attempted_at = excluded.attempted_at,
+          attempted_parser_version = excluded.attempted_parser_version,
           error = excluded.error
         """,
         (match_id, status, source, parser_version, _now(), (error or "")[:2000] or None),
@@ -144,16 +153,17 @@ def write_result(conn: sqlite3.Connection, match_id: int, result: dict, *, sourc
         conn.execute(
             """
             INSERT INTO match_demo_parse (match_id, status, source, parser, parser_version, demo_build,
-                                          duration_s, attempted_at, parsed_at, error)
-            VALUES (?, 'ok', ?, ?, ?, ?, ?, ?, ?, NULL)
+                                          duration_s, attempted_at, parsed_at, error, attempted_parser_version)
+            VALUES (?, 'ok', ?, ?, ?, ?, ?, ?, ?, NULL, ?)
             ON CONFLICT(match_id) DO UPDATE SET
               status = 'ok', source = excluded.source, parser = excluded.parser,
               parser_version = excluded.parser_version, demo_build = excluded.demo_build,
               duration_s = excluded.duration_s, attempted_at = excluded.attempted_at,
-              parsed_at = excluded.parsed_at, error = NULL
+              parsed_at = excluded.parsed_at, error = NULL,
+              attempted_parser_version = excluded.attempted_parser_version
             """,
             (match_id, source, result.get("parser"), result.get("parser_version"), result.get("demo_build"),
-             result.get("duration_s"), now, now),
+             result.get("duration_s"), now, now, result.get("parser_version")),
         )
 
     return {

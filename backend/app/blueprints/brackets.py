@@ -28,6 +28,7 @@ from ...main import (
     db_connect,
     db_init,
     fetch_match_metadata,
+    match_child_tables,
     parse_time_to_iso,
     recompute_user_stats_bulk,
     team_from_slot,
@@ -368,8 +369,14 @@ def _check_match(conn: sqlite3.Connection, match_id: int, team_a: str, team_b: s
 
 
 def _remove_match(conn: sqlite3.Connection, match_id: int) -> List[int]:
-    """Delete one match (child rows cascade) and return the affected account IDs."""
+    """Delete one match and return the affected account IDs.
+
+    Most child rows cascade; the per-match tables that declare no cascading foreign key
+    (match_hero_damage) are cleared here, or they would outlive the match.
+    """
     rows = conn.execute('SELECT DISTINCT account_id FROM players WHERE match_id = ?', (match_id,)).fetchall()
+    for table in match_child_tables(conn, without_cascade=True):
+        conn.execute(f'DELETE FROM "{table}" WHERE match_id = ?', (match_id,))
     conn.execute('DELETE FROM matches WHERE match_id = ?', (match_id,))
     return [int(r[0]) for r in rows if r[0] is not None]
 

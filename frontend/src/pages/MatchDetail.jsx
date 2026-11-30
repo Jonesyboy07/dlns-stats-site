@@ -17,8 +17,9 @@ import {
   turningPoints,
 } from "../utils/matchTimelineModel";
 import { buildFeedRows, feedCounts } from "../utils/matchTimelineFeed";
+import { fetchForMatch, isAbortError } from "../utils/matchFetch";
 import { demoSoulLeadSeries, hasDemo, withFightDemoStats } from "../utils/matchTimelineDemo";
-import { buildLaneView, snapshotInfo, soulLeadSeries, soulsSourceOf, teamSoulsAt } from "../utils/matchTimelineLanes";
+import { buildLaneView, playedPart, snapshotInfo, soulLeadSeries, soulsSourceOf, teamSoulsAt } from "../utils/matchTimelineLanes";
 import ItemTooltip from "../components/items/ItemTooltip";
 import { killInvolves, trailMarkers } from "../utils/matchTimelineMap";
 import { decodeTrail, nextTime } from "../utils/replay";
@@ -429,11 +430,17 @@ function MatchDetail() {
     () => (timelineSoulsSource === "demo" ? turningPoints(timelineSoulLead) : []),
     [timelineSoulLead, timelineSoulsSource],
   );
-  const timelineMaxLead = useMemo(() => soulLeadScale(timelineSoulLead), [timelineSoulLead]);
+  const timelineMatchMaxLead = useMemo(() => soulLeadScale(timelineSoulLead), [timelineSoulLead]);
   // The header's readouts at the clock, read through the same helper the soul-lead lane
   // uses, so the two can never disagree about the lead.
   const timelineSoulsNow = teamSoulsAt(timelineSoulLead, timelineT ?? 0, { stepped: timelineSoulsStepped });
   const timelineLeadNow = timelineSoulsNow ? timelineSoulsNow[0] - timelineSoulsNow[1] : null;
+  // The tug bar's scale. The whole match's biggest lead says how lopsided the game gets
+  // -- a stomp makes early leads look tiny -- so spoiler-safe scales by the biggest lead
+  // played so far instead (the soul-lead chart does the same, see buildLaneView).
+  const timelineMaxLead = spoilerSafe
+    ? Math.max(soulLeadScale(playedPart(timelineSoulLead, timelineT ?? 0)), Math.abs(timelineLeadNow ?? 0))
+    : timelineMatchMaxLead;
   const timelineSnapshot = timelineSoulsStepped ? snapshotInfo(timelineSoulLead, timelineT ?? 0) : null;
 
   const timelinePlayerMarkers = useMemo(
@@ -442,18 +449,22 @@ function MatchDetail() {
   );
 
   useEffect(() => {
+    // Everything below is for this match only. Leaving it (next game) aborts whatever
+    // is still in flight, so a late response can never land on the new match.
+    const controller = new AbortController();
+    const { signal } = controller;
     fetchHeroes();
     fetchItemNames();
-    fetchMatchPlayers();
-    fetchAdjacentMatches();
-    fetchBans();
-    fetchMatchBuild();
-    fetchWeekMeta();
-    fetchTimeline();
-    fetchMatchDemo();
-    fetchMatchEvents();
-    fetchMatchPositions();
-    fetchSeriesGames();
+    fetchMatchPlayers(signal);
+    fetchAdjacentMatches(signal);
+    fetchBans(signal);
+    fetchMatchBuild(signal);
+    fetchWeekMeta(signal);
+    fetchTimeline(signal);
+    fetchMatchDemo(signal);
+    fetchMatchEvents(signal);
+    fetchMatchPositions(signal);
+    fetchSeriesGames(signal);
     // The timeline's clock, focus and highlight are all per-match, and this component
     // is reused when only the match id in the URL changes. The clock re-reads `?t=`
     // rather than resetting to null, or a shared link would lose its timestamp the
@@ -465,13 +476,13 @@ function MatchDetail() {
     setMapHoverKillId(null);
     setTimelineSelection([]);
     setTimelinePlaying(false);
+    return () => controller.abort();
   }, [matchId]);
 
-  const fetchSeriesGames = async () => {
+  const fetchSeriesGames = async (signal) => {
     try {
-      const res = await fetch(`/db/series/${matchId}`);
-      if (res.ok) {
-        const data = await res.json();
+      const { ok, data } = await fetchForMatch(`/db/series/${matchId}`, signal);
+      if (ok) {
         const matches = data?.matches;
         setSeriesTitle(data?.series_title || "");
         if (Array.isArray(matches) && matches.length > 0) {
@@ -486,50 +497,46 @@ function MatchDetail() {
     }
   };
 
-  const fetchTimeline = async () => {
+  // The stats snapshots, which are also the timeline's souls when there is no demo, so
+  // the previous match's are cleared rather than shown until these arrive.
+  const fetchTimeline = async (signal) => {
+    setTimeline(null);
     try {
-      const response = await fetch(`/db/matches/${matchId}/timeline`);
-      if (response.ok) {
-        const data = await response.json();
-        setTimeline(data);
-      }
+      const { ok, data } = await fetchForMatch(`/db/matches/${matchId}/timeline`, signal);
+      if (ok) setTimeline(data);
     } catch (err) {
-      setFetchErrors((prev) => [...prev, "timeline"]);
+      if (!isAbortError(err)) setFetchErrors((prev) => [...prev, "timeline"]);
     }
   };
 
   // A missing or failed demo is a normal state (most matches have none), so it is not
   // reported as a fetch error: souls fall back to the labelled stats snapshots.
-  const fetchMatchDemo = async () => {
+  const fetchMatchDemo = async (signal) => {
     setMatchDemo(null);
     try {
-      const response = await fetch(`/db/matches/${matchId}/demo`);
-      if (response.ok) setMatchDemo(await response.json());
+      const { ok, data } = await fetchForMatch(`/db/matches/${matchId}/demo`, signal);
+      if (ok) setMatchDemo(data);
     } catch {
-      // leave it null
+      // leave it null (an abort included: the next match has its own request)
     }
   };
 
   // What happened, in order: objectives, mid boss and kills.
-  const fetchMatchEvents = async () => {
+  const fetchMatchEvents = async (signal) => {
     try {
-      const response = await fetch(`/db/matches/${matchId}/events`);
-      if (response.ok) {
-        setMatchEvents(await response.json());
-      }
+      const { ok, data } = await fetchForMatch(`/db/matches/${matchId}/events`, signal);
+      if (ok) setMatchEvents(data);
     } catch (err) {
-      setFetchErrors((prev) => [...prev, "match events"]);
+      if (!isAbortError(err)) setFetchErrors((prev) => [...prev, "match events"]);
     }
   };
 
-  const fetchMatchPositions = async () => {
+  const fetchMatchPositions = async (signal) => {
     try {
-      const response = await fetch(`/db/matches/${matchId}/positions`);
-      if (response.ok) {
-        setMatchPositions(await response.json());
-      }
+      const { ok, data } = await fetchForMatch(`/db/matches/${matchId}/positions`, signal);
+      if (ok) setMatchPositions(data);
     } catch (err) {
-      setFetchErrors((prev) => [...prev, "match positions"]);
+      if (!isAbortError(err)) setFetchErrors((prev) => [...prev, "match positions"]);
     }
   };
 
@@ -557,56 +564,48 @@ function MatchDetail() {
     }
   };
 
-  const fetchMatchPlayers = async () => {
+  const fetchMatchPlayers = async (signal) => {
     try {
       setLoading(true);
-      const response = await fetch(`/db/matches/${matchId}/players`);
-      if (!response.ok) {
+      const { ok, data } = await fetchForMatch(`/db/matches/${matchId}/players`, signal);
+      if (!ok) {
         throw new Error("Failed to fetch match details");
       }
-      const data = await response.json();
       setPlayers(data.players || []);
+      setLoading(false);
     } catch (err) {
+      // An abort means the next match's request now owns `loading`; leave it alone.
+      if (isAbortError(err)) return;
       setError(err.message);
-    } finally {
       setLoading(false);
     }
   };
 
-  const fetchAdjacentMatches = async () => {
+  const fetchAdjacentMatches = async (signal) => {
     try {
-      const response = await fetch(`/db/matches/${matchId}/adjacent`);
-      if (response.ok) {
-        const data = await response.json();
-        setAdjacentMatches(data);
-      }
+      const { ok, data } = await fetchForMatch(`/db/matches/${matchId}/adjacent`, signal);
+      if (ok) setAdjacentMatches(data);
     } catch (err) {
-      setFetchErrors((prev) => [...prev, "adjacent matches"]);
+      if (!isAbortError(err)) setFetchErrors((prev) => [...prev, "adjacent matches"]);
     }
   };
 
   // Hero bans entered in the bracket editor; most matches have none.
-  const fetchBans = async () => {
+  const fetchBans = async (signal) => {
     try {
-      const response = await fetch(`/db/matches/${matchId}/bans`);
-      if (response.ok) {
-        const data = await response.json();
-        setBans(Array.isArray(data.bans) ? data.bans : []);
-      }
-    } catch {
-      setBans([]);
+      const { ok, data } = await fetchForMatch(`/db/matches/${matchId}/bans`, signal);
+      if (ok) setBans(Array.isArray(data.bans) ? data.bans : []);
+    } catch (err) {
+      if (!isAbortError(err)) setBans([]);
     }
   };
 
-  const fetchMatchBuild = async () => {
+  const fetchMatchBuild = async (signal) => {
     try {
-      const response = await fetch(`/db/matches/${matchId}/build`);
-      if (response.ok) {
-        const data = await response.json();
-        setBuildByPlayer(data);
-      }
+      const { ok, data } = await fetchForMatch(`/db/matches/${matchId}/build`, signal);
+      if (ok) setBuildByPlayer(data);
     } catch (err) {
-      setFetchErrors((prev) => [...prev, "build"]);
+      if (!isAbortError(err)) setFetchErrors((prev) => [...prev, "build"]);
     }
   };
 
@@ -617,11 +616,11 @@ function MatchDetail() {
     return `${m}:${String(sec).padStart(2, "0")}`;
   };
 
-  const fetchWeekMeta = async () => {
+  // Per match too: it picks this match's entry out of the week list.
+  const fetchWeekMeta = async (signal) => {
     try {
-      const response = await fetch('/db/weeks');
-      if (!response.ok) return;
-      const data = await response.json();
+      const { ok, data } = await fetchForMatch('/db/weeks', signal);
+      if (!ok) return;
       const key = String(matchId);
       const details = data?.details?.[key] || null;
       const week = details?.week ?? data?.weeks?.[key] ?? null;
@@ -631,7 +630,7 @@ function MatchDetail() {
         week,
       });
     } catch (err) {
-      setFetchErrors((prev) => [...prev, "week metadata"]);
+      if (!isAbortError(err)) setFetchErrors((prev) => [...prev, "week metadata"]);
     }
   };
 
@@ -903,7 +902,12 @@ function MatchDetail() {
     involves: (kill) => killInvolves(kill, timelineSelection),
     soulLead: timelineSoulLead,
     soulsSource: timelineSoulsSource,
-    turningPoints: timelineTurningPoints,
+    // Spoiler-safe: a turning point's band says who comes back, so only ones already
+    // played are drawn, and the chart stops at the playhead.
+    turningPoints: spoilerSafe
+      ? timelineTurningPoints.filter((point) => point.endS <= (timelineT ?? 0))
+      : timelineTurningPoints,
+    playedUntilS: spoilerSafe ? timelineT ?? 0 : null,
   });
   // The hovered fight as an object, for the map (which needs its kill ids).
   const timelineHoveredFight =

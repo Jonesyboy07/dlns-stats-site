@@ -178,6 +178,26 @@ class StoreTests(DbTestCase):
         self.assertEqual(self.conn.execute("SELECT status, error FROM match_demo_parse").fetchone(), ("ok", "boom"))
         self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM match_player_series").fetchone()[0], 2)
 
+    def test_a_failed_reparse_elsewhere_keeps_where_the_data_came_from(self):
+        # Parsed from the share; a re-parse then tries Valve and gets a 404.
+        self.add_match(9001)
+        store.write_result(self.conn, 9001, sample_result(), source="cdn")
+        store.mark_status(self.conn, 9001, "no_demo", source="valve", error="404 for https://valve.example/9001")
+        status, source_, error, parsed_at, attempted_at = self.conn.execute(
+            "SELECT status, source, error, parsed_at, attempted_at FROM match_demo_parse"
+        ).fetchone()
+        self.assertEqual((status, source_), ("ok", "cdn"))
+        self.assertIn("404", error)  # the latest attempt's failure is still on record
+        self.assertGreaterEqual(attempted_at, parsed_at)
+
+    def test_a_row_without_data_still_takes_the_latest_source(self):
+        self.add_match(9001)
+        store.mark_status(self.conn, 9001, "no_demo")
+        store.mark_status(self.conn, 9001, "failed", source="valve", error="bad zip")
+        self.assertEqual(
+            self.conn.execute("SELECT status, source FROM match_demo_parse").fetchone(), ("failed", "valve")
+        )
+
 
 # ---------------------------------------------------------------------------- source
 
@@ -312,6 +332,25 @@ class SelectMatchesTests(DbTestCase):
         self.assertEqual(ingest.select_matches(self.conn, parser_version="0.19.0"), [])
         self.assertEqual(ingest.select_matches(self.conn, parser_version="0.20.0"), [1])
 
+    def test_a_failed_reparse_with_the_new_version_is_not_retried_every_sweep(self):
+        self.add_match(1)
+        store.write_result(self.conn, 1, sample_result(1), source="cdn")  # made by 0.19.0
+        # boon upgraded to 0.20.0, which cannot read this demo.
+        store.mark_status(self.conn, 1, "failed", error="unsupported build", parser_version="0.20.0")
+        row = self.conn.execute(
+            "SELECT status, parser_version, attempted_parser_version FROM match_demo_parse"
+        ).fetchone()
+        self.assertEqual(row, ("ok", "0.19.0", "0.20.0"))  # the old data stays, and says so
+        self.assertEqual(ingest.select_matches(self.conn, parser_version="0.20.0"), [])
+        self.assertEqual(ingest.select_matches(self.conn, parser_version="0.21.0"), [1])
+
+    def test_a_successful_parse_records_its_version_as_the_attempt(self):
+        self.add_match(1)
+        store.write_result(self.conn, 1, sample_result(1), source="cdn")
+        self.assertEqual(
+            self.conn.execute("SELECT attempted_parser_version FROM match_demo_parse").fetchone()[0], "0.19.0"
+        )
+
     def test_week_and_single_match_filters(self):
         self.add_match(1, week=3)
         self.add_match(2, week=8)
@@ -356,6 +395,24 @@ class ParseMatchTests(DbTestCase):
         self.assertEqual(self._run(replay_index={}), "no_demo")
         self.assertEqual(self.conn.execute("SELECT status FROM match_demo_parse").fetchone()[0], "no_demo")
 
+    def test_a_missing_demo_records_whether_valve_was_asked(self):
+        # Old match, sweep: only the share's index is checked.
+        self.add_match(9001)
+        self.assertEqual(self._run(replay_index={}, try_valve=False), "no_demo")
+        source_, error = self.conn.execute("SELECT source, error FROM match_demo_parse").fetchone()
+        self.assertEqual(source_, "cdn")
+        self.assertIn("Valve not asked", error)
+
+        # Recent match (or a bracket save): Valve is asked too, and has nothing. find_demo
+        # is replaced outright: its Valve lookup is a default argument, bound at import,
+        # so patching valve_demo_url would still reach the real API.
+        with mock.patch.object(source, "find_demo", side_effect=source.DemoNotFound("none")) as find:
+            self.assertEqual(self._run(replay_index={}, try_valve=True), "no_demo")
+        self.assertTrue(find.call_args.kwargs["try_valve"])
+        source_, error = self.conn.execute("SELECT source, error FROM match_demo_parse").fetchone()
+        self.assertEqual(source_, "valve")
+        self.assertIn("Valve has no replay", error)
+
     def test_a_deleted_valve_demo_is_no_demo(self):
         self.add_match(9001)
         with mock.patch.object(source, "download", side_effect=source.DemoNotFound("404")):
@@ -387,6 +444,180 @@ class ParseMatchTests(DbTestCase):
              mock.patch.object(parse, "run_worker", return_value=sample_result(match_id=5555)):
             self.assertEqual(self._run(), "failed")
         self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM match_player_series").fetchone()[0], 0)
+
+
+class ParseMatchSurvivesDeletionTests(DbTestCase):
+    """A match removed before or during its parse must not stop the sweep.
+
+    The status row references matches(match_id), so recording anything for a deleted
+    match fails on the foreign key; that used to escape parse_match and end the sweep.
+    """
+
+    _run = ParseMatchTests._run
+    _fake_download = ParseMatchTests._fake_download
+
+    def _delete_match(self, match_id):
+        self.conn.execute("DELETE FROM matches WHERE match_id = ?", (match_id,))
+        self.conn.commit()
+
+    def test_an_unknown_match_is_skipped_without_a_lookup(self):
+        lookup = mock.Mock()
+        with mock.patch.object(source, "find_demo", lookup):
+            self.assertEqual(self._run(), "gone")
+        lookup.assert_not_called()
+        self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM match_demo_parse").fetchone()[0], 0)
+
+    def test_a_match_deleted_while_parsing_is_gone_not_a_crash(self):
+        self.add_match(9001)
+
+        def worker(*_args, **_kwargs):
+            self._delete_match(9001)  # an admin replaced the game's ID meanwhile
+            return sample_result()
+
+        with mock.patch.object(source, "download", side_effect=self._fake_download),              mock.patch.object(parse, "run_worker", side_effect=worker):
+            self.assertEqual(self._run(), "gone")
+        for table in ("match_demo_parse", "match_player_series", "match_kill_assists"):
+            self.assertEqual(self.conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0], 0, table)
+
+    def test_a_match_deleted_before_its_demo_was_found_missing_is_gone(self):
+        self.add_match(9001)
+
+        def not_found(*_args, **_kwargs):
+            self._delete_match(9001)
+            raise source.DemoNotFound("404")
+
+        with mock.patch.object(source, "download", side_effect=not_found):
+            self.assertEqual(self._run(), "gone")
+
+    def test_a_status_that_cannot_be_written_is_logged_not_raised(self):
+        self.add_match(9001)
+        lines = []
+        with mock.patch.object(store, "mark_status", side_effect=sqlite3.OperationalError("database is locked")):
+            self.assertEqual(self._run(replay_index={}, log=lines.append), "no_demo")
+        self.assertTrue(any("could not record 'no_demo'" in line for line in lines), lines)
+
+    def test_a_sweep_carries_on_past_a_deleted_match(self):
+        self.add_match(9001)
+        self.add_match(9002)
+        index_path = self.root / "replay_index.json"
+        index_path.write_text(json.dumps({"replays": {
+            "9001": {"path": "/x/9001_1.zip"}, "9002": {"path": "/x/9002_1.zip"},
+        }}), encoding="utf-8")
+        calls = []
+
+        def worker(demo_path, *_args, **_kwargs):
+            match_id = int(Path(demo_path).stem)
+            calls.append(match_id)
+            if len(calls) == 1:
+                self._delete_match(match_id)
+            return sample_result(match_id=match_id)
+
+        with mock.patch.object(source, "download", side_effect=self._fake_download),              mock.patch.object(parse, "run_worker", side_effect=worker):
+            stats = ingest.run_demo_parse(
+                self.conn,
+                replay_index_path=index_path,
+                download_base_url="https://cdn.example/dl",
+                work_root=self.root,
+                log=lambda _msg: None,
+            )
+        self.assertEqual(len(calls), 2, "the second match must still be parsed")
+        self.assertEqual(stats, {"ok": 1, "no_demo": 0, "failed": 0, "gone": 1})
+        survivor = ({9001, 9002} - {calls[0]}).pop()
+        self.assertEqual(
+            self.conn.execute("SELECT status FROM match_demo_parse WHERE match_id = ?", (survivor,)).fetchone()[0],
+            "ok",
+        )
+
+    def test_naming_an_unknown_match_on_the_command_line_does_not_crash(self):
+        stats = ingest.run_demo_parse(
+            self.conn, only_match_id=123, replay_index_path=self.root / "none.json",
+            download_base_url=None, work_root=self.root, log=lambda _msg: None,
+        )
+        self.assertEqual(stats["gone"], 1)
+
+
+class ParserUpgradeTests(DbTestCase):
+    """`-demoparse true` re-runs what an older boon produced, using the installed version."""
+
+    _fake_download = ParseMatchTests._fake_download
+
+    def _sweep(self, **kwargs):
+        index_path = self.root / "replay_index.json"
+        index_path.write_text(json.dumps({"replays": {"9001": {"path": "/x/9001_1.zip"}}}), encoding="utf-8")
+        upgraded = sample_result()
+        upgraded["parser_version"] = "0.20.0"
+        with mock.patch.object(source, "download", side_effect=self._fake_download),              mock.patch.object(parse, "run_worker", return_value=upgraded) as worker_call:
+            stats = ingest.run_demo_parse(
+                self.conn, replay_index_path=index_path, download_base_url="https://cdn.example/dl",
+                work_root=self.root, log=lambda _msg: None, **kwargs,
+            )
+        return stats, worker_call
+
+    def setUp(self):
+        super().setUp()
+        self.add_match(9001)
+        store.write_result(self.conn, 9001, sample_result(), source="cdn")  # 0.19.0
+
+    def test_the_installed_version_is_read_and_older_parses_rerun(self):
+        with mock.patch.object(parse, "parser_version", return_value="0.20.0") as probe:
+            stats, worker_call = self._sweep()
+        probe.assert_called_once()
+        self.assertEqual(worker_call.call_count, 1)
+        self.assertEqual(stats["ok"], 1)
+        self.assertEqual(
+            self.conn.execute("SELECT parser_version FROM match_demo_parse").fetchone()[0], "0.20.0"
+        )
+
+    def test_the_same_version_leaves_finished_work_alone(self):
+        with mock.patch.object(parse, "parser_version", return_value="0.19.0"):
+            stats, worker_call = self._sweep()
+        worker_call.assert_not_called()
+
+    def test_an_unreadable_version_reruns_nothing(self):
+        with mock.patch.object(parse, "parser_version", return_value=None):
+            _stats, worker_call = self._sweep()
+        worker_call.assert_not_called()
+
+
+class ParserVersionProbeTests(unittest.TestCase):
+    def test_the_worker_prints_its_version(self):
+        with mock.patch.object(worker, "_parser_version", return_value="0.19.0"),              mock.patch("sys.stdout") as stdout:
+            self.assertEqual(worker.main(["worker.py", "--version"]), 0)
+        self.assertIn("0.19.0", "".join(call.args[0] for call in stdout.write.call_args_list))
+
+    def test_no_boon_is_a_failure(self):
+        with mock.patch.object(worker, "_parser_version", return_value="unknown"), mock.patch("sys.stdout"):
+            self.assertEqual(worker.main(["worker.py", "--version"]), 1)
+
+    def test_the_probe_reads_the_workers_answer(self):
+        done = mock.Mock(returncode=0, stdout="0.20.0\n")
+        with mock.patch.object(parse.subprocess, "run", return_value=done) as run:
+            self.assertEqual(parse.parser_version("py-x"), "0.20.0")
+        self.assertEqual(run.call_args.args[0][:2], ["py-x", "-I"])
+        self.assertEqual(run.call_args.args[0][-1], "--version")
+
+    def test_the_probe_is_none_when_it_cannot_tell(self):
+        self.assertIsNone(parse.parser_version("definitely-not-a-python-interpreter"))
+        with mock.patch.object(parse.subprocess, "run", return_value=mock.Mock(returncode=1, stdout="unknown")):
+            self.assertIsNone(parse.parser_version("py-x"))
+
+
+class AttemptedVersionMigrationTests(unittest.TestCase):
+    def test_an_existing_status_table_gains_the_column(self):
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            conn = sqlite3.connect(Path(tmp) / "old.sqlite3")
+            try:
+                conn.execute(
+                    "CREATE TABLE match_demo_parse (match_id INTEGER PRIMARY KEY, status TEXT NOT NULL, "
+                    "source TEXT, parser TEXT, parser_version TEXT, demo_build INTEGER, duration_s REAL, "
+                    "attempted_at TEXT, parsed_at TEXT, error TEXT)"
+                )
+                conn.commit()
+                db_init(conn)
+                columns = {row[1] for row in conn.execute("PRAGMA table_info(match_demo_parse)")}
+            finally:
+                conn.close()
+        self.assertIn("attempted_parser_version", columns)
 
 
 # --------------------------------------------------------------------------- endpoint

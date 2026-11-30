@@ -25,6 +25,7 @@ from ...main import (
     fetch_match_metadata,
     ingest_match_extras,
     load_json,
+    match_child_tables,
     parse_time_to_iso,
     recompute_user_stats_bulk,
     resolve_names_with_cache,
@@ -39,18 +40,6 @@ admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
 
 _jobs: Dict[str, Dict[str, Any]] = {}
 _jobs_lock = threading.Lock()
-
-# Tables whose rows hang off matches(match_id). They cascade on DELETE but have
-# no ON UPDATE CASCADE, so changing a match id has to move these rows as well.
-_MATCH_CHILD_TABLES = (
-    "players",
-    "player_snapshots",
-    "player_deaths",
-    "player_gold_sources",
-    "player_damage_sources",
-    "match_bans",
-)
-
 
 def _set_job(job_id: str, **updates: Any) -> None:
     with _jobs_lock:
@@ -945,7 +934,8 @@ def admin_match_edit():
                 conn.close()
                 return jsonify({'ok': False, 'error': f'Match ID {match_id} already exists'}), 400
 
-            # Moving a primary key: rows in _MATCH_CHILD_TABLES reference
+            # Moving a primary key: every per-match table (match_child_tables, read
+            # from the schema so a new table cannot be missed) references
             # matches(match_id) with ON DELETE CASCADE but no ON UPDATE CASCADE,
             # and SQLite enforces foreign keys per statement unless they are
             # deferred. Take explicit control of the transaction so
@@ -976,9 +966,9 @@ def admin_match_edit():
         )
 
         if renaming:
-            for table in _MATCH_CHILD_TABLES:
+            for table in match_child_tables(conn):
                 conn.execute(
-                    f'UPDATE {table} SET match_id = ? WHERE match_id = ?',
+                    f'UPDATE "{table}" SET match_id = ? WHERE match_id = ?',
                     (match_id, current_match_id),
                 )
 

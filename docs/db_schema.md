@@ -300,16 +300,17 @@ One row per match that has been attempted, whatever happened.
 | --- | --- | --- | --- |
 | `match_id` | INTEGER | No | Primary key; FK -> `matches.match_id` |
 | `status` | TEXT | No | `ok`, `no_demo` or `failed` |
-| `source` | TEXT | Yes | `cdn` (the replay share) or `valve` |
+| `source` | TEXT | Yes | `cdn` (the replay share) or `valve`. On an `ok` row, where the stored data came from; otherwise where the latest attempt looked |
 | `parser` | TEXT | Yes | `boon` |
 | `parser_version` | TEXT | Yes | The boon version that produced the rows |
+| `attempted_parser_version` | TEXT | Yes | The boon version behind the latest attempt, whatever its outcome. A sweep re-runs an `ok` row whose `parser_version` differs from the installed boon, unless this already equals it |
 | `demo_build` | INTEGER | Yes | Game build the demo was recorded on |
 | `duration_s` | REAL | Yes | Regulation length read from the demo |
 | `attempted_at` | TEXT | Yes | ISO-8601 UTC of the latest attempt |
 | `parsed_at` | TEXT | Yes | ISO-8601 UTC of the latest successful parse |
 | `error` | TEXT | Yes | Why the latest attempt failed |
 
-A failed re-parse keeps an earlier `ok` (and its data) and only records the error.
+A failed re-parse keeps an earlier `ok`, its data and its `source`, and only updates `attempted_at` and `error`.
 
 ### Table: `match_player_series`
 

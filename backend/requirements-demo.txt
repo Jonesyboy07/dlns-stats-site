@@ -1,5 +1,7 @@
-# Demo parsing (optional). Only the machine that runs `backend/main.py -demoparse`
-# needs these; the web server does not import them.
+# Demo parsing (optional). Install these into the web server's Python too: games saved
+# through the admin panel are parsed by the web app (backend/app/utils/demo_on_submit.py),
+# as well as by `backend/main.py -demoparse`. Without them the site works as before and
+# simply skips demo parsing.
 #
 # boon parses Deadlock demos (Rust core, Python bindings, Polars DataFrames). MIT.
 # https://github.com/pnxenopoulos/boon
@@ -10,3 +12,8 @@
 # City Never Sleeps update (2026-09-29) onwards; older demos need boon <= 0.10 in a
 # separate environment, pointed at with DEMO_PYTHON.
 boon-deadlock==0.19.0
+
+# The replay share stores demos zstd-compressed. Python 3.14+ decompresses them itself;
+# older versions need this package. It is needed by the web app's / main.py's Python
+# (which unpacks the demo), even when boon lives in a separate DEMO_PYTHON environment.
+zstandard; python_version < "3.14"

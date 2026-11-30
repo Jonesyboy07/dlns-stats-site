@@ -160,8 +160,9 @@ timed events (breakables, the mid boss kill and Rejuvenator pickups). The code i
 [`backend/demo_parsing/`](../backend/demo_parsing/); the tables are described in
 [the database schema](db_schema.md#demo-parsing).
 
-**Setup.** The parser, [boon](https://github.com/pnxenopoulos/boon), is optional and only
-needed where this command runs, not on the web server:
+**Setup.** The parser, [boon](https://github.com/pnxenopoulos/boon), is optional. Install
+it wherever this command runs, and into the web server's Python as well if games saved
+through the admin panel should be parsed (see below):
 
 ```
 python -m pip install -r backend/requirements-demo.txt
@@ -171,12 +172,15 @@ Or install it into a separate virtualenv and set `DEMO_PYTHON` to that interpret
 boon 0.11+ reads demos recorded from the City Never Sleeps update (2026-09-29) onwards;
 older demos fail with the pinned version and are recorded as `failed`.
 
+**Upgrading boon.** Each sweep reads the installed boon version first (`worker.py --version`, through `DEMO_PYTHON` if set) and re-runs every `ok` match an older version parsed. If the new version cannot read one, its old data stays and it is not retried until the version changes again; `attempted_parser_version` records which version tried last.
+
 **Where demos come from.** First the replay share, through the index the web app keeps
 (`_cache/replay_index.json`, or `REPLAY_INDEX_FILE_CACHE_PATH`) and
 `REPLAY_DOWNLOAD_BASE_URL`. For matches from the last 30 days that are not on the share,
 Valve's replay host is tried as well, but Valve deletes demos within weeks. The share
 stores each demo as a zstd-compressed `.dem` inside a zip; the command decompresses it
-(Python 3.14+, or the `zstandard` package).
+(Python 3.14+, or the `zstandard` package, which `requirements-demo.txt` installs on older
+versions).
 
 **What a run does.** Each match is downloaded to a temporary folder (`DEMO_WORK_DIR`,
 default the system temp directory), parsed in a separate process with a time limit, and
@@ -185,7 +189,7 @@ written in one transaction; the files are deleted afterwards. Every match gets a
 
 | Status | Meaning | Next sweep |
 | --- | --- | --- |
-| `ok` | Parsed | Skipped (re-run with `-demoreparse true`) |
+| `ok` | Parsed | Skipped, unless the installed boon is a different version from the one that parsed it: then it is re-run once (or re-run everything with `-demoreparse true`) |
 | `no_demo` | Not on the share or at Valve | Checked again: a replay may be uploaded later |
 | `failed` | Found, but download or parse failed; `error` says why | Skipped (re-run with `-demoreparse true`) |
 
@@ -196,7 +200,7 @@ the database.
 games' demos, in a background thread after the save is reported done, one game at a time
 ([`backend/app/utils/demo_on_submit.py`](../backend/app/utils/demo_on_submit.py)). That is
 usually match night, while Valve still hosts the replay, so Valve is always tried when the
-share does not have it yet. Games already parsed `ok` are skipped. The save message says
+share does not have it yet. Games already parsed `ok` are skipped, and so are games that `failed` before (a demo that could not be read usually fails again, and each try is a full download): retry those with `-demoparse <match id> -demoreparse true`. `no_demo` games are tried again. The save message says
 how many games are being checked, and the job status (`/admin/match/job/<id>`) gets a
 `demo` entry with the outcome. This needs boon importable by the web server's interpreter
 or `DEMO_PYTHON`; without it nothing is attempted (no `failed` rows) and the message says

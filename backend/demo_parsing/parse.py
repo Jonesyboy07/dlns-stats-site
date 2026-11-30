@@ -33,6 +33,21 @@ def demo_python(explicit: Optional[str] = None) -> str:
     return explicit or os.environ.get("DEMO_PYTHON") or sys.executable
 
 
+def parser_version(python: Optional[str] = None, *, timeout_s: float = 60) -> Optional[str]:
+    """The boon version the worker would parse with, or None when it cannot be read.
+
+    Asked of the same interpreter the worker runs under (DEMO_PYTHON, else this one), so
+    it names the version that will actually produce the rows.
+    """
+    command = [demo_python(python), "-I", str(WORKER), "--version"]
+    try:
+        completed = subprocess.run(command, capture_output=True, text=True, timeout=timeout_s)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    version = (completed.stdout or "").strip()
+    return version if completed.returncode == 0 and version and version != "unknown" else None
+
+
 def run_worker(
     demo_path: Path,
     out_path: Path,

@@ -645,12 +645,15 @@ CREATE TABLE IF NOT EXISTS match_demo_parse (
   -- 'cdn' (the replay share) or 'valve' (Valve's replay host)
   source TEXT,
   parser TEXT,
+  -- the boon version that produced the stored rows
   parser_version TEXT,
   demo_build INTEGER,
   duration_s REAL,
   attempted_at TEXT,
   parsed_at TEXT,
   error TEXT,
+  -- the boon version behind the latest attempt, whatever its outcome
+  attempted_parser_version TEXT,
   FOREIGN KEY (match_id) REFERENCES matches(match_id) ON DELETE CASCADE
 );
 
@@ -754,6 +757,38 @@ def db_connect(db_path: Path) -> sqlite3.Connection:
 	conn.execute("PRAGMA foreign_keys=ON;")
 	conn.execute("PRAGMA busy_timeout=5000;")
 	return conn
+
+
+def match_child_tables(conn: sqlite3.Connection, *, without_cascade: bool = False) -> List[str]:
+	"""Every table holding per-match rows, read from the schema rather than listed by hand.
+
+	That is any table other than `matches` with a `match_id` column -- whether or not it
+	declares a foreign key, because `match_hero_damage` (and possibly future tables)
+	does not. A hand-kept list drifts the moment a table is added: an admin rename then
+	leaves the new table's rows behind and fails the deferred foreign-key check.
+
+	With `without_cascade`, only the tables a DELETE on `matches` does not clean up
+	(no `REFERENCES matches ... ON DELETE CASCADE`), which a delete must clear itself.
+	"""
+	tables: List[str] = []
+	names = [row[0] for row in conn.execute(
+		"SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
+	)]
+	for name in names:
+		if name == "matches":
+			continue
+		quoted = '"' + name.replace('"', '""') + '"'
+		if "match_id" not in {row[1] for row in conn.execute(f"PRAGMA table_info({quoted})")}:
+			continue
+		if without_cascade:
+			cascades = any(
+				fk[2] == "matches" and fk[3] == "match_id" and str(fk[6]).upper() == "CASCADE"
+				for fk in conn.execute(f"PRAGMA foreign_key_list({quoted})")
+			)
+			if cascades:
+				continue
+		tables.append(name)
+	return tables
 
 
 def db_connect_readonly(db_path: Path) -> sqlite3.Connection:
@@ -894,6 +929,15 @@ def db_init(conn: sqlite3.Connection) -> bool:
 		snap_cols = {r[1] for r in cur.fetchall()}
 		if "time_stamp_s" not in snap_cols:
 			conn.execute("ALTER TABLE player_snapshots ADD COLUMN time_stamp_s INTEGER")
+			conn.commit()
+	except Exception:
+		pass
+	try:
+		# The boon version behind the latest attempt, so a failed re-parse after an
+		# upgrade is not retried by every sweep (see demo_parsing/ingest.select_matches).
+		cur = conn.execute("PRAGMA table_info(match_demo_parse)")
+		if "attempted_parser_version" not in {r[1] for r in cur.fetchall()}:
+			conn.execute("ALTER TABLE match_demo_parse ADD COLUMN attempted_parser_version TEXT")
 			conn.commit()
 	except Exception:
 		pass

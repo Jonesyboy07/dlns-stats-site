@@ -1,6 +1,7 @@
 """Parse one Deadlock demo with boon and write the result as JSON.
 
     python -I worker.py <match.dem> <out.json>
+    python -I worker.py --version     (prints the installed boon version; loads no boon)
 
 Runs in its own process (see parse.py): a 300 MB demo that crashes, hangs or runs out of
 memory must not take the ingester down with it. It is deliberately self-contained --
@@ -221,8 +222,13 @@ def parse(path: str) -> dict:
 
 
 def main(argv: Sequence[str]) -> int:
+    if len(argv) == 2 and argv[1] == "--version":
+        # Read from package metadata, so a sweep can learn the version in milliseconds.
+        version = _parser_version()
+        print(version)
+        return 0 if version != "unknown" else 1
     if len(argv) != 3:
-        print("usage: worker.py <match.dem> <out.json>", file=sys.stderr)
+        print("usage: worker.py <match.dem> <out.json> | worker.py --version", file=sys.stderr)
         return 2
     result = parse(argv[1])
     with open(argv[2], "w", encoding="utf-8") as handle:

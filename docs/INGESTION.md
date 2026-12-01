@@ -207,6 +207,15 @@ or `DEMO_PYTHON`; without it nothing is attempted (no `failed` rows) and the mes
 so. Set `DEMO_PARSE_ON_SUBMIT=false` to turn it off. Keep the scheduled sweep as well: it
 picks up games whose replays reach the share later.
 
+**Waiting for demos.** The admin's *View submitted data* page (`/admin/brackets/view`)
+lists every saved game whose demo is not parsed yet (never tried, not found or failed),
+across all events. Games whose replay the share index now lists come first, marked
+*Replay on share*, each with a **Parse now** button (and **Parse all**, up to 50 at a time).
+Parse now runs the same background parse as a save, retries `failed` games, and works even
+with `DEMO_PARSE_ON_SUBMIT=false`. The page reads the share index the site keeps, which is
+rebuilt every `REPLAY_INDEX_REFRESH_HOURS`; **Check the share now** rebuilds it straight away
+(at most once a minute). Each event's games table has the same Demo column.
+
 ```
 python3 backend/main.py -demoparse 121839019
 python3 backend/main.py -demoparse true -sinceweek 60

@@ -258,8 +258,20 @@ def _save_replay_index(payload: Dict[str, Any]) -> None:
         tmp_path.replace(path)
 
 
-def _schedule_index_refresh(*, missing_match: bool = False) -> bool:
-    """Kick off a background rebuild when the index is stale or a miss needs refreshing."""
+# An admin's "Check the share now" may rebuild the index this often, however fresh it is.
+FORCED_INDEX_REFRESH_INTERVAL_S = 60
+
+
+def replay_index_refreshing() -> bool:
+    """Whether a background rebuild of the replay index is running now."""
+    return _replay_index_refresh_lock.locked()
+
+
+def _schedule_index_refresh(*, missing_match: bool = False, force: bool = False) -> bool:
+    """Kick off a background rebuild when the index is stale or a miss needs refreshing.
+
+    `force` rebuilds however fresh the index is (an admin asked), at most once a minute.
+    """
     global _replay_index_last_attempt
     if not _replay_index_refresh_lock.acquire(blocking=False):
         return False  # a rebuild is already running
@@ -272,6 +284,9 @@ def _schedule_index_refresh(*, missing_match: bool = False) -> bool:
         )
         if missing_match:
             refresh_hours = min(refresh_hours, retry_interval / 3600)
+        if force:
+            refresh_hours = 0
+            retry_interval = FORCED_INDEX_REFRESH_INTERVAL_S
         logger = current_app.logger
         payload = _load_replay_index()
         age_hours = (time.time() - int(payload.get("built_at") or 0)) / 3600.0

@@ -133,7 +133,7 @@ export const demoStatusLine = (demo, matchId) => {
           : 'not on the replay share.';
     return {
       tone: 'warn',
-      text: `No demo found yet: ${where} The -demoparse sweep checks again, so it fills in if the replay is uploaded later.`,
+      text: `No demo found yet: ${where} If the replay is uploaded to the share later, it shows under Waiting for demos on View submitted data, with Parse now.`,
     };
   }
   return {

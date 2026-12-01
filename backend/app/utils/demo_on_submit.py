@@ -103,14 +103,16 @@ def _replay_index_path(app_obj: Any) -> Path:
 _SKIPPED_STATUSES = {"ok": "already", "failed": "failed_before"}
 
 
-def _pending(conn, wanted: List[int]) -> Tuple[List[int], Dict[str, int]]:
+def _pending(conn, wanted: List[int], *, retry_failed: bool = False) -> Tuple[List[int], Dict[str, int]]:
     """Split `wanted` into the games to parse (in submit order) and counts of the rest.
 
     The counts are "already" (parsed ok), "failed_before" (see _SKIPPED_STATUSES) and
     "gone": no longer in `matches` -- replaced by another save while this one waited
     for the lock -- so there is no row to record a status against. 'no_demo' games are
     parsed again: the replay may have been uploaded, or Valve may have it by now.
+    `retry_failed` parses 'failed' games too: an admin asking for one by name.
     """
+    skipped_statuses = {"ok": "already"} if retry_failed else _SKIPPED_STATUSES
     skipped = {"already": 0, "failed_before": 0, "gone": 0}
     if not wanted:
         return [], skipped
@@ -126,14 +128,16 @@ def _pending(conn, wanted: List[int]) -> Tuple[List[int], Dict[str, int]]:
     for match_id in wanted:
         if match_id not in status_of:
             skipped["gone"] += 1
-        elif status_of[match_id] in _SKIPPED_STATUSES:
-            skipped[_SKIPPED_STATUSES[status_of[match_id]]] += 1
+        elif status_of[match_id] in skipped_statuses:
+            skipped[skipped_statuses[status_of[match_id]]] += 1
         else:
             pending.append(match_id)
     return pending, skipped
 
 
-def parse_matches(app_obj: Any, db_path: Path, match_ids: Iterable[int]) -> Dict[str, int]:
+def parse_matches(
+    app_obj: Any, db_path: Path, match_ids: Iterable[int], *, retry_failed: bool = False,
+) -> Dict[str, int]:
     """Parse `match_ids` one after another (blocking). Returns counts per status."""
     stats = {"ok": 0, "no_demo": 0, "failed": 0, "gone": 0, "already": 0, "failed_before": 0}
     log = app_obj.logger.info
@@ -141,7 +145,7 @@ def parse_matches(app_obj: Any, db_path: Path, match_ids: Iterable[int]) -> Dict
     with _parse_lock:
         conn = db_connect(db_path)
         try:
-            pending, skipped = _pending(conn, wanted)
+            pending, skipped = _pending(conn, wanted, retry_failed=retry_failed)
             stats.update(skipped)
             if not pending:
                 return stats
@@ -193,6 +197,8 @@ def start(
     match_ids: Iterable[int],
     *,
     on_update: Optional[Callable[[Dict[str, Any]], None]] = None,
+    retry_failed: bool = False,
+    requested: bool = False,
 ) -> Optional[str]:
     """Parse `match_ids` in a background thread. Returns a note for the job message.
 
@@ -200,9 +206,13 @@ def start(
     final `{"status", "message", ...counts}` when it ends, so the caller can put both on
     the submit job in that order. None is returned (and nothing started) when the hook is
     off or there is nothing to do.
+
+    `requested` is an admin's Parse now (the submitted-data page) rather than a save: it
+    runs even with DEMO_PARSE_ON_SUBMIT off, which only governs saves. `retry_failed`
+    see `_pending`.
     """
     ids = [int(m) for m in match_ids if m is not None and int(m) > 0]
-    if not ids or not enabled(app_obj):
+    if not ids or not (requested or enabled(app_obj)):
         return None
     if not parser_available(_setting(app_obj, "DEMO_PYTHON")):
         app_obj.logger.info("Demo parser (boon) not available; leaving %d game(s) to -demoparse", len(ids))
@@ -213,7 +223,7 @@ def start(
 
     def run() -> None:
         try:
-            stats = parse_matches(app_obj, db_path, ids)
+            stats = parse_matches(app_obj, db_path, ids, retry_failed=retry_failed)
             result: Dict[str, Any] = {"status": "done", "message": _summary(stats), **stats}
         except Exception as exc:  # noqa: BLE001 - never let a demo take the server thread down
             app_obj.logger.exception("Demo parsing after submit failed")

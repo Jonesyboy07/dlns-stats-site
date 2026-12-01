@@ -116,7 +116,7 @@ costs Steam a lookup for the two posts it displays rather than the whole feed.
 ## Route: `/db/weeks`
 
 Returns match-to-week mapping plus event metadata. Entries come from the authored
-schedule ([`data/brackets.json`](../data/brackets.json), plus legacy [`data/matches.json`](../data/matches.json) weeks it does not
+schedule (`data/brackets.json`, plus legacy [`data/matches.json`](../data/matches.json) weeks it does not
 cover); matches already in the database but missing from that schedule are filled
 in from the `matches` table, so a newly ingested week still groups on the home
 page.

@@ -172,7 +172,7 @@ Operational checklist after deploying these SEO changes:
 - Only files matching `dlns.auto_*.sqlite3` are pruned, so hand-made copies such as `dlns.backup_before_<label>.sqlite3` are never deleted.
 - To make it automatic on Windows, schedule the batch file daily (Task Scheduler → run `scripts\backup_db.bat`, or `schtasks /create /tn "DLNS DB backup" /tr "<repo>\scripts\backup_db.bat --keep 7" /sc daily /st 05:30`). On Linux use the same script from cron.
 
-[`data/brackets.json`](../data/brackets.json) has its own protection: every admin save keeps the file it replaced as `brackets.json.bak-<utc stamp>` (the last 10 are kept).
+`data/brackets.json` (the brackets and schedule the admin panel edits) is also ignored by git, so a deploy's `git pull` or `git reset` can never replace it with an older copy; it exists only on the server, and the site starts with no events when it is missing. Every admin save keeps the file it replaced as `brackets.json.bak-<utc stamp>` (the last 10 are kept). Copy it off the server along with the database.
 
 ## Cache and replay behavior
 

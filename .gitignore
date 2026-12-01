@@ -93,5 +93,10 @@ docs/stats-redesign/README-design.md
 docs/stats-redesign/README.md
 scripts/seed_mock_event.py
 
+# Live bracket data: written by the admin panel on the server and never committed, so a
+# deploy (git pull / reset) can never replace it with an older copy. The site starts with
+# no events when it is missing. Every save keeps backups beside it (.bak-*).
+data/brackets.json
+data/brackets.json.tmp
 data/brackets.json.bak-*
 data/guesstherank.json

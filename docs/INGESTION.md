@@ -46,9 +46,9 @@ write to the runtime files beside `DB_PATH` (`dlns.sqlite3` and `brackets.json`)
   `POST /admin/match/bulk-submit`, implemented in [`backend/app/blueprints/admin.py`](../backend/app/blueprints/admin.py). The background job fetches each match from the
   match API, writes the match and player rows, commits, then calls
   [`record_items()`](../backend/app/blueprints/brackets.py) to add the games to
-  [`data/brackets.json`](../data/brackets.json).
+  `data/brackets.json`.
 - **BracketAdmin** (`/admin/brackets`) saves the event and each series to
-  [`data/brackets.json`](../data/brackets.json) first, then runs the same ingest job with `bracket_saved` set so
+  `data/brackets.json` first, then runs the same ingest job with `bracket_saved` set so
   the bracket is not rewritten.
 
 Both jobs also write the rows derived from the match metadata — objectives, mid boss
@@ -58,10 +58,10 @@ it: the metadata the job already holds is enough. If that step fails for a game,
 job still saves the submission and names the affected match IDs in its message, and
 `-timelinebackfill` fills them afterwards.
 
-[`data/brackets.json`](../data/brackets.json) is the schedule the home page and `/db/weeks` read, so a submission
+`data/brackets.json` is the schedule the home page and `/db/weeks` read, so a submission
 that only reaches the database (for example because the bracket write failed) shows
 on `/matches` but not in the home page's week groups. Keep `data/brackets.json`
-writable by the service user and avoid resetting it to the Git version on deploys.
+writable by the service user. It is not in Git (see `.gitignore`), so deploys leave it alone.
 
 ## Common commands
 

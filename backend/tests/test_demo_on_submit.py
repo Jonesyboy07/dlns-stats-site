@@ -236,8 +236,8 @@ class BracketDemoStatusTests(_AppTestCase):
 
         with self.app.app_context():
             found = brackets_mod._ingested([201, 202, 203])
-        self.assertEqual(found[201]["demo"], {"status": "ok", "source": "valve", "error": None})
-        self.assertEqual(found[202]["demo"], {"status": "failed", "source": "cdn", "error": "DemoParseError: timed out"})
+        self.assertEqual(found[201]["demo"], {"status": "ok", "source": "valve", "error": None, "attempted_at": None})
+        self.assertEqual(found[202]["demo"], {"status": "failed", "source": "cdn", "error": "DemoParseError: timed out", "attempted_at": None})
         self.assertIsNone(found[203]["demo"], "no attempt yet")
 
 

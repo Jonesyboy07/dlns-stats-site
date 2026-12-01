@@ -19,8 +19,8 @@ describe('demoStatusLine', () => {
     expect(demoStatusLine({ status: 'ok', source: 'cdn' }).text).toContain('from the replay share');
   });
 
-  it('explains that a missing demo is checked again', () => {
-    expect(demoStatusLine({ status: 'no_demo' })).toMatchObject({ tone: 'warn', text: expect.stringContaining('checks again') });
+  it('points a missing demo to where a later upload shows up', () => {
+    expect(demoStatusLine({ status: 'no_demo' })).toMatchObject({ tone: 'warn', text: expect.stringContaining('Waiting for demos') });
   });
 
   it('says Valve has none only when Valve was asked', () => {

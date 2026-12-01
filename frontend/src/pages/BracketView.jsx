@@ -1,9 +1,31 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { api, Board, formatDuration, formatStart, useHeroes } from './BracketAdmin.jsx';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { api, Board, followDemo, formatDuration, formatStart, useHeroes } from './BracketAdmin.jsx';
 import HeroIcon from '../components/HeroIcon.jsx';
+import {
+  MAX_PARSE_NOW,
+  demoCell,
+  eventLabel,
+  indexAge,
+  overviewSummary,
+  parseAllIds,
+  splitWaiting,
+} from '../utils/demoTracking.js';
 
 const sectionCls = 'rounded-xl border border-gray-700/60 bg-gray-800/20 p-4 md:p-5 space-y-4';
-const btnGhost = 'text-xs px-3 py-2 rounded border border-gray-600 text-gray-200 hover:bg-gray-700/40';
+const btnGhost = 'text-xs px-3 py-2 rounded border border-gray-600 text-gray-200 hover:bg-gray-700/40 disabled:opacity-50';
+const btnPrimary = 'text-xs px-3 py-2 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold disabled:opacity-50';
+const btnSmall = 'text-[11px] px-2 py-0.5 rounded border border-sky-500/60 text-sky-200 hover:bg-sky-900/40 disabled:opacity-50';
+
+const DEMO_TONES = {
+  ok: 'text-emerald-300',
+  arrived: 'text-sky-300 font-semibold',
+  warn: 'text-amber-300',
+  error: 'text-red-300',
+  muted: 'text-gray-500',
+};
+
+// The rest of the waiting list (no replay anywhere yet) can run to hundreds of old games.
+const REST_PREVIEW = 20;
 
 const STATUS_STYLES = {
   done: 'bg-emerald-900/50 text-emerald-200',
@@ -59,7 +81,26 @@ function BanLine({ bans, series, heroes, roundBased }) {
   );
 }
 
-function GamesTable({ series, heroes, roundBased }) {
+// One game's demo state, with Parse now when its replay is on the share.
+function DemoCell({ game, parsing, onParse }) {
+  const cell = demoCell(game);
+  if (!cell) return <span className="text-gray-500">-</span>;
+  const busy = parsing?.has(game.match_id);
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className={DEMO_TONES[cell.tone]} title={cell.detail || undefined}>
+        {cell.label}
+      </span>
+      {cell.canParse && onParse && (
+        <button type="button" disabled={busy} onClick={() => onParse([game.match_id])} className={btnSmall}>
+          {busy ? 'Parsing…' : cell.tone === 'error' ? 'Retry' : 'Parse now'}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function GamesTable({ series, heroes, roundBased, parsing, onParse }) {
   const games = series.games || [];
   if (!games.length) return <p className="text-xs text-gray-500">No games entered yet.</p>;
   return (
@@ -73,6 +114,7 @@ function GamesTable({ series, heroes, roundBased }) {
             <th className="py-1 pr-3 font-normal">In stats</th>
             <th className="py-1 pr-3 font-normal">Length</th>
             <th className="py-1 pr-3 font-normal">Played</th>
+            <th className="py-1 pr-3 font-normal">Demo</th>
             <th className="py-1 font-normal">VOD</th>
           </tr>
         </thead>
@@ -118,6 +160,9 @@ function GamesTable({ series, heroes, roundBased }) {
                 </td>
                 <td className="py-1.5 pr-3 font-mono text-gray-300">{formatDuration(g.duration_s) || '-'}</td>
                 <td className="py-1.5 pr-3 text-gray-300 whitespace-nowrap">{(!g.forfeit && !g.unavailable && formatStart(g.start_time)) || '-'}</td>
+                <td className="py-1.5 pr-3 whitespace-nowrap">
+                  <DemoCell game={g} parsing={parsing} onParse={onParse} />
+                </td>
                 <td className="py-1.5">
                   {g.vod ? (
                     <a href={g.vod} target="_blank" rel="noreferrer" className="text-emerald-300 hover:underline">
@@ -131,7 +176,7 @@ function GamesTable({ series, heroes, roundBased }) {
               {g.bans?.length > 0 && (
                 <tr className={voided ? 'opacity-50' : ''}>
                   <td />
-                  <td colSpan={6} className="pb-1.5">
+                  <td colSpan={7} className="pb-1.5">
                     <BanLine bans={g.bans} series={series} heroes={heroes} roundBased={roundBased} />
                   </td>
                 </tr>
@@ -145,7 +190,7 @@ function GamesTable({ series, heroes, roundBased }) {
   );
 }
 
-function SeriesDetail({ series, roundName, heroes, roundBased }) {
+function SeriesDetail({ series, roundName, heroes, roundBased, parsing, onParse }) {
   const dq = series.outcome?.type === 'dq' ? series.outcome : null;
   const scoreless = series.status === 'pending' || series.status === 'bye';
   return (
@@ -185,7 +230,135 @@ function SeriesDetail({ series, roundName, heroes, roundBased }) {
         </div>
       )}
 
-      <GamesTable series={series} heroes={heroes} roundBased={roundBased} />
+      <GamesTable series={series} heroes={heroes} roundBased={roundBased} parsing={parsing} onParse={onParse} />
+    </section>
+  );
+}
+
+function WaitingTable({ games, parsing, onParse, onPickEvent }) {
+  return (
+    <div className="scroll-thin overflow-x-auto">
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="text-left text-xs uppercase tracking-wider text-gray-500">
+            <th className="py-1 pr-3 font-normal">Match ID</th>
+            <th className="py-1 pr-3 font-normal">Event</th>
+            <th className="py-1 pr-3 font-normal">Series</th>
+            <th className="py-1 pr-3 font-normal">Played</th>
+            <th className="py-1 font-normal">Demo</th>
+          </tr>
+        </thead>
+        <tbody>
+          {games.map((g) => (
+            <tr key={g.match_id} className="border-t border-gray-700/50">
+              <td className="py-1.5 pr-3 font-mono">
+                <a href={`/match/${g.match_id}`} className="text-emerald-300 hover:underline">
+                  {g.match_id}
+                </a>
+              </td>
+              <td className="py-1.5 pr-3">
+                <button type="button" onClick={() => onPickEvent(g.event_id)} className="text-left text-gray-200 hover:underline">
+                  {eventLabel(g)}
+                </button>
+              </td>
+              <td className="py-1.5 pr-3 text-gray-300">
+                {g.team_a || 'TBD'} vs {g.team_b || 'TBD'}
+                <span className="text-xs text-gray-500">
+                  {' · '}
+                  {g.round_name ? `${g.round_name}, ` : ''}game {g.game}
+                </span>
+              </td>
+              <td className="py-1.5 pr-3 text-gray-300 whitespace-nowrap">{formatStart(g.start_time) || '-'}</td>
+              <td className="py-1.5 whitespace-nowrap">
+                <DemoCell game={{ ...g, ingested: true }} parsing={parsing} onParse={onParse} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+// The Parse now job: what the server said it is doing, then how it went.
+function ParseJobLine({ job }) {
+  if (!job) return null;
+  const demo = job.demo;
+  if (job.status === 'error' || demo?.status === 'error') {
+    return <div className="text-xs rounded border border-red-500/50 px-3 py-2 text-red-200">{demo?.message || job.message}</div>;
+  }
+  if (!demo || demo.status === 'running') {
+    return (
+      <div className="text-xs rounded border border-gray-700/60 px-3 py-2 text-gray-300">
+        {demo?.message || job.message || 'Starting…'} About 25 seconds a game; you can leave this page.
+      </div>
+    );
+  }
+  return <div className="text-xs rounded border border-emerald-500/40 px-3 py-2 text-emerald-200">{demo.message}</div>;
+}
+
+function WaitingDemos({ overview, error, job, parsing, onParse, onCheckShare, checkNote, onPickEvent }) {
+  const [showAll, setShowAll] = useState(false);
+  if (error) {
+    return <section className={`${sectionCls} text-sm text-red-300`}>Could not load demo status: {error}</section>;
+  }
+  if (!overview) return <section className={`${sectionCls} text-sm text-gray-400`}>Loading demo status…</section>;
+
+  const { arrived, rest } = splitWaiting(overview.waiting);
+  const restShown = showAll ? rest : rest.slice(0, REST_PREVIEW);
+  const index = overview.index || {};
+  const busy = parsing.size > 0;
+  return (
+    <section className={sectionCls} aria-labelledby="demos-heading">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 id="demos-heading" className="text-lg font-semibold text-white">Waiting for demos</h2>
+          <p className="text-xs text-gray-400 mt-1">{overviewSummary(overview)}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs text-gray-400">
+            Share checked {indexAge(index.built_at)}
+            {index.refreshing ? ' · checking now…' : ''}
+          </span>
+          <button type="button" onClick={onCheckShare} disabled={index.refreshing} className={btnGhost}>
+            Check the share now
+          </button>
+        </div>
+      </div>
+      {checkNote && <p className="text-xs text-gray-300">{checkNote}</p>}
+      <ParseJobLine job={job} />
+
+      {arrived.length > 0 ? (
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold text-sky-200">Replay on the share ({arrived.length})</h3>
+            <button type="button" disabled={busy} onClick={() => onParse(parseAllIds(overview.waiting))} className={btnPrimary}>
+              {busy ? 'Parsing…' : `Parse all${arrived.length > MAX_PARSE_NOW ? ` (first ${MAX_PARSE_NOW})` : ` ${arrived.length}`}`}
+            </button>
+          </div>
+          <WaitingTable games={arrived} parsing={parsing} onParse={onParse} onPickEvent={onPickEvent} />
+        </div>
+      ) : (
+        <p className="text-sm text-gray-400">
+          No new replays on the share. When one is uploaded for a game below, it moves here with a Parse now button.
+        </p>
+      )}
+
+      {rest.length > 0 && (
+        <details className="space-y-2">
+          <summary className="cursor-pointer text-sm text-gray-300">Still without a demo ({rest.length})</summary>
+          <p className="text-xs text-gray-400">
+            Not on the replay share yet. Valve deletes its copies within weeks, so these keep their 5-minute snapshot
+            souls unless the replay is uploaded to the share.
+          </p>
+          <WaitingTable games={restShown} parsing={parsing} onParse={onParse} onPickEvent={onPickEvent} />
+          {rest.length > restShown.length && (
+            <button type="button" onClick={() => setShowAll(true)} className={btnGhost}>
+              Show all {rest.length}
+            </button>
+          )}
+        </details>
+      )}
     </section>
   );
 }
@@ -197,6 +370,77 @@ export function BracketView() {
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [overview, setOverview] = useState(null);
+  const [overviewError, setOverviewError] = useState('');
+  const [job, setJob] = useState(null);
+  const [parsing, setParsing] = useState(() => new Set());
+  const [checkNote, setCheckNote] = useState('');
+  const mounted = useRef(true);
+  useEffect(() => () => { mounted.current = false; }, []);
+  const eventIdRef = useRef(eventId);
+  eventIdRef.current = eventId;
+
+  const loadOverview = useCallback(() => {
+    api('/demos', {}, 'Failed to load demo status')
+      .then((data) => {
+        if (!mounted.current) return;
+        setOverview(data);
+        setOverviewError('');
+      })
+      .catch((err) => mounted.current && setOverviewError(err.message));
+  }, []);
+  useEffect(() => { loadOverview(); }, [loadOverview]);
+  // While the share is being re-read, look again every 15 s so new arrivals show up.
+  useEffect(() => {
+    if (!overview?.index?.refreshing) return undefined;
+    const timer = setTimeout(loadOverview, 15000);
+    return () => clearTimeout(timer);
+  }, [overview, loadOverview]);
+
+  const reloadEvent = useCallback(() => {
+    const id = eventIdRef.current;
+    if (!id) return;
+    api(`/events/${encodeURIComponent(id)}`, {}, 'Failed to load event')
+      .then((data) => mounted.current && id === eventIdRef.current && setEvent(data.event))
+      .catch(() => {});
+  }, []);
+
+  const parseNow = useCallback(async (ids) => {
+    if (!ids?.length) return;
+    setParsing((prev) => new Set([...prev, ...ids]));
+    setJob({ status: 'running', message: `Starting ${ids.length} game${ids.length === 1 ? '' : 's'}.` });
+    try {
+      const data = await api('/demos/parse', { method: 'POST', body: JSON.stringify({ match_ids: ids }) }, 'Could not start parsing');
+      await followDemo(data.job_id, (update) => mounted.current && setJob(update), () => mounted.current);
+    } catch (err) {
+      if (mounted.current) setJob({ status: 'error', message: err.message });
+    } finally {
+      if (mounted.current) {
+        setParsing((prev) => {
+          const next = new Set(prev);
+          ids.forEach((id) => next.delete(id));
+          return next;
+        });
+        loadOverview();
+        reloadEvent();
+      }
+    }
+  }, [loadOverview, reloadEvent]);
+
+  const checkShare = useCallback(async () => {
+    try {
+      const data = await api('/demos/check-share', { method: 'POST' }, 'Could not check the share');
+      setCheckNote(data.message);
+      loadOverview();
+    } catch (err) {
+      setCheckNote(err.message);
+    }
+  }, [loadOverview]);
+
+  const pickEvent = (id) => {
+    setEventId(id);
+    document.getElementById('event-view')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   useEffect(() => {
     api('/events', {}, 'Failed to load events')
@@ -243,7 +487,9 @@ export function BracketView() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-white">Submitted brackets</h1>
-          <p className="text-sm text-gray-400 mt-1">Read-only view of each event, its series and the games saved to them.</p>
+          <p className="text-sm text-gray-400 mt-1">
+            Each event, its series and the games saved to them, and which games still need their replay demo parsed.
+          </p>
         </div>
         <a href="/admin/brackets/" className={btnGhost}>
           Edit brackets
@@ -251,6 +497,17 @@ export function BracketView() {
       </div>
 
       {error && <div className="text-sm text-red-300 rounded border border-red-500/40 px-3 py-2">{error}</div>}
+
+      <WaitingDemos
+        overview={overview}
+        error={overviewError}
+        job={job}
+        parsing={parsing}
+        onParse={parseNow}
+        onCheckShare={checkShare}
+        checkNote={checkNote}
+        onPickEvent={pickEvent}
+      />
 
       {loading ? (
         <p className="text-sm text-gray-400">Loading…</p>
@@ -277,7 +534,7 @@ export function BracketView() {
 
       {event && (
         <>
-          <section className={sectionCls}>
+          <section id="event-view" className={`${sectionCls} scroll-mt-4`}>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="text-lg font-semibold text-white">
                 {event.title}
@@ -303,6 +560,8 @@ export function BracketView() {
                 heroes={heroes}
                 roundBased={(s.ban_pattern || event.ban_pattern) === 'ROUND'}
                 roundName={roundNames[s.round] || `Round ${s.round}`}
+                parsing={parsing}
+                onParse={parseNow}
               />
             ))}
           </div>

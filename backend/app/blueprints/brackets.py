@@ -21,8 +21,10 @@ from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 from flask import Blueprint, current_app, jsonify, render_template, request
 
 from ..utils import brackets as bk
+from ..utils import demo_on_submit
 from ..utils.auth import require_admin
 from . import admin as admin_mod
+from .db.matches import _load_replay_index, _schedule_index_refresh, replay_index_refreshing
 from ...main import (
     SkipMatchSilent,
     db_connect,
@@ -37,6 +39,9 @@ from ...main import (
 brackets_bp = Blueprint('brackets', __name__, url_prefix='/admin/brackets')
 
 _brackets_lock = threading.Lock()
+
+# Parse now takes ~25 s a game, one at a time; a bigger batch belongs to -demoparse.
+MAX_PARSE_NOW = 50
 
 
 def _db_path() -> Path:
@@ -121,7 +126,7 @@ def _ingested(match_ids: List[int]) -> Dict[int, Dict[str, Any]]:
         placeholders = ','.join('?' * len(match_ids))
         rows = conn.execute(
             f'SELECT m.match_id, m.winning_team, m.event_team_a_ingame_side, m.duration_s, m.start_time, '
-            f'd.status, d.source, d.error '
+            f'd.status, d.source, d.error, d.attempted_at '
             f'FROM matches m LEFT JOIN match_demo_parse d ON d.match_id = m.match_id '
             f'WHERE m.match_id IN ({placeholders})',
             tuple(match_ids),
@@ -129,13 +134,13 @@ def _ingested(match_ids: List[int]) -> Dict[int, Dict[str, Any]]:
     finally:
         conn.close()
     found: Dict[int, Dict[str, Any]] = {}
-    for mid, winning_team, side, duration_s, start_time, demo_status, demo_source, demo_error in rows:
+    for mid, winning_team, side, duration_s, start_time, demo_status, demo_source, demo_error, attempted_at in rows:
         result = None
         if winning_team is not None and side is not None:
             result = 'team_a' if int(winning_team) == int(side) else 'team_b'
         demo = None
         if demo_status:
-            demo = {'status': demo_status, 'source': demo_source, 'error': demo_error}
+            demo = {'status': demo_status, 'source': demo_source, 'error': demo_error, 'attempted_at': attempted_at}
         found[int(mid)] = {'result': result, 'duration_s': duration_s, 'start_time': start_time, 'demo': demo}
     return found
 
@@ -285,13 +290,26 @@ def _computed(event: Dict[str, Any]) -> Dict[str, Any]:
     out = bk.compute(event, {mid: m['result'] for mid, m in found.items() if m['result']})
     out['ban_pattern'] = bk.ban_pattern(event)
     out['bans_per_team'] = bk.bans_per_team(event)
+    replays = None
     for s in out.get('series') or []:
         for g in s.get('games') or []:
             row = found.get(bk.stats_id(g))
             g['ingested'] = row is not None
             if row:
                 g.update({k: v for k, v in row.items() if v is not None})
+                if _demo_wanted(g, row):
+                    if replays is None:
+                        replays = _load_replay_index().get('replays') or {}
+                    g['on_share'] = str(bk.stats_id(g)) in replays
     return out
+
+
+def _demo_wanted(game: Dict[str, Any], row: Dict[str, Any]) -> bool:
+    """A real, ingested game whose demo is not parsed yet (never tried, missing or failed)."""
+    if game.get('forfeit') or game.get('unavailable'):
+        return False
+    mid = bk.stats_id(game)
+    return isinstance(mid, int) and mid > 0 and (row.get('demo') or {}).get('status') != 'ok'
 
 
 def _known_roster(conn: sqlite3.Connection, team: str) -> Set[int]:
@@ -642,6 +660,125 @@ def get_event(event_id: str):
     if not event:
         return jsonify({'ok': False, 'error': 'Event not found.'}), 404
     return jsonify({'ok': True, 'event': _computed(event)})
+
+
+# --- Demo tracking (the submitted-data page's "Waiting for demos") ---
+
+def _demo_overview(events: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Every saved game's demo state, and the ones still without a demo.
+
+    A game is "waiting" while its demo is not parsed: never tried (saved before parsing
+    existed, or older than any sweep), not found, or failed. ``on_share`` marks the ones
+    whose replay the share index now lists, which Parse now can fetch. A match saved in
+    two events (a mistaken duplicate) is listed once, under the newest event.
+    """
+    games: Dict[int, Dict[str, Any]] = {}
+    for event in sorted(events, key=lambda e: e.get('created_at') or 0, reverse=True):
+        rounds = {r.get('round'): r.get('name') for r in event.get('rounds') or []}
+        for series in bk.compute(event, {}).get('series') or []:
+            for number, game in enumerate(series.get('games') or [], start=1):
+                mid = bk.stats_id(game)
+                if game.get('forfeit') or game.get('unavailable') or not isinstance(mid, int) or mid <= 0:
+                    continue
+                games.setdefault(mid, {
+                    'match_id': mid,
+                    'event_id': event.get('id'),
+                    'event_title': event.get('title'),
+                    'week': event.get('week'),
+                    'region': event.get('region') or '',
+                    'round_name': rounds.get(series.get('round')) or '',
+                    'team_a': series.get('team_a'),
+                    'team_b': series.get('team_b'),
+                    'game': number,
+                })
+    found = _ingested(list(games))
+    index = _load_replay_index()
+    replays = index.get('replays') or {}
+    parsed, waiting = 0, []
+    for mid, info in games.items():
+        row = found.get(mid)
+        if row is None:
+            continue  # not in stats yet: there is no match to parse a demo for
+        demo = row.get('demo')
+        if (demo or {}).get('status') == 'ok':
+            parsed += 1
+            continue
+        waiting.append(dict(info, start_time=row.get('start_time'), demo=demo, on_share=str(mid) in replays))
+    # Arrived replays first (they are what the list is for), then newest first.
+    waiting.sort(key=lambda g: g.get('start_time') or '', reverse=True)
+    waiting.sort(key=lambda g: not g['on_share'])
+    return {
+        'parsed': parsed,
+        'waiting': waiting,
+        'arrived': sum(1 for g in waiting if g['on_share']),
+        'index': {
+            'built_at': index.get('built_at') or None,
+            'count': len(replays),
+            'refreshing': replay_index_refreshing(),
+        },
+    }
+
+
+@brackets_bp.route('/api/demos')
+@require_admin
+def demo_overview():
+    """The "Waiting for demos" list. Also refreshes a stale share index in the background."""
+    try:
+        _schedule_index_refresh()
+    except Exception:  # noqa: BLE001 - share not configured: the list still works from the index
+        current_app.logger.debug('Replay index refresh not scheduled', exc_info=True)
+    with _brackets_lock:
+        data = _load()
+    return jsonify({'ok': True, **_demo_overview(data['events'])})
+
+
+@brackets_bp.route('/api/demos/check-share', methods=['POST'])
+@require_admin
+def demo_check_share():
+    """Rebuild the share index now, so a replay uploaded since the last build shows up."""
+    try:
+        started = _schedule_index_refresh(force=True)
+    except ValueError as exc:
+        return jsonify({'ok': False, 'error': str(exc)}), 503
+    if started or replay_index_refreshing():
+        return jsonify({'ok': True, 'refreshing': True,
+                        'message': 'Checking the replay share. This takes a minute or two.'})
+    return jsonify({'ok': True, 'refreshing': False,
+                    'message': 'The share was checked less than a minute ago. Try again shortly.'})
+
+
+@brackets_bp.route('/api/demos/parse', methods=['POST'])
+@require_admin
+def demo_parse_now():
+    """Parse the given games' demos in the background (Parse now); poll /admin/match/job/<id>.
+
+    Failed games are retried too: unlike a save, this is an admin asking for these games.
+    """
+    payload = request.get_json(silent=True) or {}
+    try:
+        ids = sorted({int(m) for m in payload.get('match_ids') or []} - {0})
+    except (TypeError, ValueError):
+        return jsonify({'ok': False, 'error': 'match_ids must be match ID numbers.'}), 400
+    ids = [m for m in ids if m > 0]
+    if not ids:
+        return jsonify({'ok': False, 'error': 'No games to parse.'}), 400
+    if len(ids) > MAX_PARSE_NOW:
+        return jsonify({'ok': False, 'error': f'At most {MAX_PARSE_NOW} games at a time.'}), 400
+
+    job_id = str(uuid.uuid4())
+    count = len(ids)
+    admin_mod._set_job(job_id, status='done', message=f"Parse now: {count} game{'s' if count != 1 else ''}")
+    note = demo_on_submit.start(
+        current_app._get_current_object(), _db_path(), ids,
+        on_update=lambda result: admin_mod._set_job(job_id, demo=result),
+        retry_failed=True, requested=True,
+    )
+    with admin_mod._jobs_lock:
+        started = bool((admin_mod._jobs.get(job_id) or {}).get('demo'))
+    if not started:
+        # Nothing started (the parser is not available): that is the outcome.
+        admin_mod._set_job(job_id, demo={'status': 'error', 'message': note or 'Nothing to parse.'})
+    return jsonify({'ok': True, 'job_id': job_id})
 
 
 @brackets_bp.route('/api/events/<event_id>', methods=['DELETE'])

@@ -19,6 +19,7 @@ import {
 import { buildFeedRows, feedCounts } from "../utils/matchTimelineFeed";
 import { fetchForMatch, isAbortError } from "../utils/matchFetch";
 import { demoSoulLeadSeries, hasDemo, withFightDemoStats } from "../utils/matchTimelineDemo";
+import { diffCaption, diffPoints, diffSourceNote, formatClock, withZeroCrossings } from "../utils/soulsDifference";
 import { buildLaneView, playedPart, snapshotInfo, soulLeadSeries, soulsSourceOf, teamSoulsAt } from "../utils/matchTimelineLanes";
 import ItemTooltip from "../components/items/ItemTooltip";
 import { killInvolves, trailMarkers } from "../utils/matchTimelineMap";
@@ -730,54 +731,6 @@ function MatchDetail() {
   const metricAxisTicks = Array.from({ length: 5 }, (_, i) =>
     formatSouls(Math.round((maxMetricValue * i) / 4))
   );
-
-  // Summarises lead swings for the Souls Difference panel, e.g.
-  // "Bird led until 17:20; largest swing 26:00–31:00".
-  const buildDiffCaption = (diff, labels, amberName, sapphireName) => {
-    if (diff.length < 2) return null;
-
-    // Find the last time the lead changed hands.
-    let lastCross = -1;
-    for (let i = 1; i < diff.length; i += 1) {
-      const a = diff[i - 1];
-      const b = diff[i];
-      if ((a < 0 && b >= 0) || (a >= 0 && b < 0)) lastCross = i;
-    }
-
-    const parts = [];
-    if (lastCross > 0) {
-      const before = diff[lastCross - 1];
-      const time = labels[lastCross];
-      if (before < 0 && sapphireName) parts.push(`${sapphireName} led until ${time}`);
-      else if (before >= 0 && amberName) parts.push(`${amberName} led until ${time}`);
-    }
-
-    // Find the largest single-direction swing (biggest monotonic run).
-    const findRun = (sign) => {
-      let best = { start: 0, end: 0, sum: 0 };
-      let curStart = 0;
-      let curSum = 0;
-      for (let i = 1; i < diff.length; i += 1) {
-        const d = (diff[i] - diff[i - 1]) * sign;
-        if (d > 0) {
-          curSum += d;
-          if (curSum > best.sum) best = { start: curStart, end: i, sum: curSum };
-        } else {
-          curSum = 0;
-          curStart = i;
-        }
-      }
-      return best;
-    };
-    const rise = findRun(1);
-    const fall = findRun(-1);
-    const swing = rise.sum >= fall.sum ? rise : fall;
-    if (swing.sum > 0 && swing.end > swing.start) {
-      parts.push(`largest swing ${labels[swing.start]}–${labels[swing.end]}`);
-    }
-
-    return parts.length ? parts.join("; ") : null;
-  };
 
   // Resolve winning side from match metadata first; fallback to player results if needed.
   const winnerPlayer = players.find((p) => p.result === "Win");
@@ -1771,92 +1724,82 @@ function MatchDetail() {
           </div>
 
           {/* ---- Souls Difference ---- */}
-          {timeline?.available ? (() => {
-            const playerList = Object.values(timeline.players);
-            const maxSnaps = Math.max(...playerList.map((p) => p.snapshots.length));
-            const durationS = adjacentMatches.duration_s;
-            // Try to build labels from real per-snapshot timestamps.
-            // Use the player with the most snapshots as the timestamp source.
-            const anchorPlayer = playerList.find((p) => p.snapshots.length === maxSnaps);
-            const hasRealTimestamps = anchorPlayer?.snapshots.every((s) => s.time_stamp_s != null);
-            const labels = Array.from({ length: maxSnaps }, (_, i) => {
-              let secs;
-              if (hasRealTimestamps) {
-                secs = anchorPlayer.snapshots[i].time_stamp_s;
-              } else if (durationS && maxSnaps > 1) {
-                secs = Math.round((i / (maxSnaps - 1)) * durationS);
-              } else {
-                return `#${i + 1}`;
-              }
-              const m = Math.floor(secs / 60);
-              const s = String(secs % 60).padStart(2, "0");
-              return `${m}:${s}`;
-            });
-
-            // Amber souls minus Sapphire souls at each snapshot.
-            const diff = Array.from({ length: maxSnaps }, (_, i) =>
-              playerList
-                .filter((p) => p.team === 0)
-                .reduce((sum, p) => sum + (p.snapshots[i]?.net_worth ?? 0), 0) -
-                playerList
-                  .filter((p) => p.team === 1)
-                  .reduce((sum, p) => sum + (p.snapshots[i]?.net_worth ?? 0), 0)
-            );
-            const finalDiff = diff[diff.length - 1] ?? 0;
-            const caption = buildDiffCaption(diff, labels, amberTeamName, sapphireTeamName);
+          {timelineSoulLead.length > 1 ? (() => {
+            // The timeline's souls: every second from the parsed replay, else the stats
+            // snapshots minutes apart. Drawn straight between readings (no smoothing that
+            // would invent values), with a zero point wherever the lead changes hands so
+            // the team fills meet the line exactly.
+            const source = timelineSoulsSource;
+            const points = withZeroCrossings(diffPoints(timelineSoulLead, source));
+            const xy = (value) => points.map((p) => ({ x: p.timeS, y: value(p.lead) }));
+            const finalDiff = timelineSoulLead[timelineSoulLead.length - 1].lead;
+            const caption = diffCaption(diffPoints(timelineSoulLead, source), amberTeamName, sapphireTeamName, source);
+            const sourceNote = diffSourceNote(timelineSoulLead, source);
+            const endS = points[points.length - 1].timeS;
 
             // Symmetric y-axis: give both sides of the zero line the same extent,
             // so the negative region is never taller than the positive one.
-            const yMaxAbs = Math.max(...diff.map((v) => Math.abs(v)), 1);
+            const yMaxAbs = Math.max(...points.map((p) => Math.abs(p.lead)), 1);
+            const ahead = (y0, y1) => y0 > 0 || (y0 === 0 && y1 >= 0);
 
             // Amber minus Sapphire — the chart can dip below zero, but the axis
             // tick labels are formatted as magnitudes (no minus sign).
             const diffDatasets = [
               {
                 label: "Souls difference",
-                data: diff,
+                data: xy((v) => v),
                 order: 2,
                 borderColor: CHART_AMBER,
                 segment: {
                   borderColor: (ctx) =>
-                    ctx.p0.parsed.y >= 0 ? CHART_AMBER : CHART_SAPPHIRE,
+                    ahead(ctx.p0.parsed.y, ctx.p1.parsed.y) ? CHART_AMBER : CHART_SAPPHIRE,
                 },
                 borderWidth: 2,
                 hoverBorderWidth: 2,
-                pointRadius: 0,
-                tension: 0.3,
+                // Snapshots show a dot per reading, so it is clear where the data is.
+                pointRadius: (ctx) =>
+                  source === "snapshot" && !points[ctx.dataIndex]?.crossing ? 3 : 0,
+                pointHoverRadius: (ctx) => (points[ctx.dataIndex]?.crossing ? 0 : 4),
+                pointBackgroundColor: (ctx) =>
+                  (points[ctx.dataIndex]?.lead ?? 0) >= 0 ? CHART_AMBER : CHART_SAPPHIRE,
+                pointHoverBackgroundColor: (ctx) =>
+                  (points[ctx.dataIndex]?.lead ?? 0) >= 0 ? CHART_AMBER : CHART_SAPPHIRE,
+                pointHoverBorderColor: (ctx) =>
+                  (points[ctx.dataIndex]?.lead ?? 0) >= 0 ? CHART_AMBER : CHART_SAPPHIRE,
+                pointBorderWidth: 0,
+                tension: 0,
                 fill: false,
               },
               {
                 // Amber-ahead fill (above the zero line). Keep the same look on
                 // hover so the fill doesn't vanish while the tooltip is active.
-                data: diff.map((v) => Math.max(0, v)),
+                data: xy((v) => Math.max(0, v)),
                 backgroundColor: CHART_AMBER_FILL,
                 hoverBackgroundColor: CHART_AMBER_FILL,
                 borderWidth: 0,
                 hoverBorderWidth: 0,
                 pointRadius: 0,
+                pointHoverRadius: 0,
                 fill: "origin",
               },
               {
                 // Sapphire-ahead fill (below the zero line). Keep the same look on
                 // hover so the fill doesn't vanish while the tooltip is active.
-                data: diff.map((v) => Math.min(0, v)),
+                data: xy((v) => Math.min(0, v)),
                 backgroundColor: CHART_SAPPHIRE_FILL,
                 hoverBackgroundColor: CHART_SAPPHIRE_FILL,
                 borderWidth: 0,
                 hoverBorderWidth: 0,
                 pointRadius: 0,
+                pointHoverRadius: 0,
                 fill: "origin",
               },
             ];
 
             // Tooltip colour follows whichever team is ahead (amber/blue).
-            const leaderOf = (idx) => (diff[idx] ?? 0) >= 0;
-            const leaderNameOf = (idx) =>
-              (diff[idx] ?? 0) >= 0
-                ? amberTeamName || "Amber"
-                : sapphireTeamName || "Sapphire";
+            const leadOf = (ctx) => ctx.tooltip?.dataPoints?.[0]?.parsed?.y ?? 0;
+            const leaderNameOf = (lead) =>
+              lead >= 0 ? amberTeamName || "Amber" : sapphireTeamName || "Sapphire";
 
             return (
               <div className="flex flex-col gap-3">
@@ -1873,13 +1816,18 @@ function MatchDetail() {
                 </div>
 
                 {caption && <p className="text-[13px] text-dim">{caption}.</p>}
+                {sourceNote && (
+                  <p className={`text-[12px] ${source === "snapshot" ? "text-amber-200/80" : "text-dim"}`}>
+                    {sourceNote}
+                  </p>
+                )}
 
                 <div
                   className="rounded-lg bg-table"
                   style={{ height: "220px", position: "relative" }}
                 >
                   <Line
-                    data={{ labels, datasets: diffDatasets }}
+                    data={{ datasets: diffDatasets }}
                     plugins={[verticalHoverLine]}
                     options={{
                       responsive: true,
@@ -1887,39 +1835,49 @@ function MatchDetail() {
                       // Only the main line participates in hover — the fill datasets
                       // stay out of interaction so the shaded fill never flickers away.
                       interaction: {
-                        mode: "index",
+                        mode: "nearest",
+                        axis: "x",
                         intersect: false,
-                        filter: (item) => item.datasetIndex === 0,
                       },
                       plugins: {
                         legend: { display: false },
                         tooltip: {
-                          mode: "index",
+                          mode: "nearest",
+                          axis: "x",
                           intersect: false,
-                          backgroundColor: (ctx) => {
-                            const idx = ctx.tooltip?.dataPoints?.[0]?.dataIndex ?? 0;
-                            return withAlpha(leaderOf(idx) ? CHART_AMBER : CHART_SAPPHIRE, 0.95);
-                          },
-                          borderColor: (ctx) => {
-                            const idx = ctx.tooltip?.dataPoints?.[0]?.dataIndex ?? 0;
-                            return leaderOf(idx) ? CHART_AMBER : CHART_SAPPHIRE;
-                          },
+                          // Only the line answers; the fills and lead-change points don't.
+                          filter: (item) => item.datasetIndex === 0 && !points[item.dataIndex]?.crossing,
+                          backgroundColor: (ctx) =>
+                            withAlpha(leadOf(ctx) >= 0 ? CHART_AMBER : CHART_SAPPHIRE, 0.95),
+                          borderColor: (ctx) => (leadOf(ctx) >= 0 ? CHART_AMBER : CHART_SAPPHIRE),
                           callbacks: {
-                            title: (items) => (items.length ? labels[items[0].dataIndex] : ""),
+                            title: (items) =>
+                              items.length
+                                ? `${formatClock(items[0].parsed.x)}${source === "snapshot" ? " (snapshot)" : ""}`
+                                : "",
                             label: (ctx) => {
-                              const v = diff[ctx.dataIndex] ?? 0;
-                              return ` ${leaderNameOf(ctx.dataIndex)} +${Math.abs(v).toLocaleString()} souls`;
+                              const v = ctx.parsed.y ?? 0;
+                              return ` ${leaderNameOf(v)} +${Math.abs(v).toLocaleString()} souls`;
+                            },
+                            labelColor: (ctx) => {
+                              const color = (ctx.parsed.y ?? 0) >= 0 ? CHART_AMBER : CHART_SAPPHIRE;
+                              return { borderColor: color, backgroundColor: color };
                             },
                           },
                         },
                       },
                       scales: {
                         x: {
+                          type: "linear",
+                          min: 0,
+                          max: endS,
                           grid: { color: "rgba(255,255,255,0.06)" },
                           ticks: {
                             color: "rgba(255,255,255,0.45)",
                             font: { size: 11 },
-                            maxTicksLimit: 5,
+                            stepSize: 300,
+                            maxTicksLimit: 9,
+                            callback: (v) => formatClock(v),
                           },
                         },
                         y: {

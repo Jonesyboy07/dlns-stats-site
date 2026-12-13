@@ -1538,6 +1538,7 @@ def upsert_match(
 	match_vod: Optional[str] = None,
 	event_region: Optional[str] = None,
 	event_subtitle: Optional[str] = None,
+	only_fill_missing: bool = False,
 ) -> None:
 	# Normalize team names to title case so casing variants are treated as the same team
 	event_team_a = event_team_a.strip().title() if event_team_a else None
@@ -1554,10 +1555,17 @@ def upsert_match(
 	start_iso = parsed_start or now_iso()
 	# A missing API start time falls back to now, which says nothing about the version.
 	game_version = resolve_game_version(parsed_start) if parsed_start else None
+	updates = "duration_s, winning_team, match_outcome, game_mode, match_mode, event_title, event_week, event_team_a, event_team_b, event_game, event_team_a_ingame_side, match_vod, event_region, event_subtitle, start_time".split(", ")
+	if only_fill_missing:
+		update_sql = ", ".join(f"{col}=COALESCE({col}, excluded.{col})" for col in updates)
+		update_sql += ", game_version=COALESCE(game_version, excluded.game_version)"
+	else:
+		update_sql = ", ".join(f"{col}=excluded.{col}" for col in updates)
+		update_sql += ", game_version=COALESCE(excluded.game_version, game_version)"
 	conn.execute(
 		"INSERT INTO matches(match_id, duration_s, winning_team, match_outcome, game_mode, match_mode, event_title, event_week, event_team_a, event_team_b, event_game, event_team_a_ingame_side, match_vod, event_region, event_subtitle, start_time, game_version, created_at) "
 		"VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
-		"ON CONFLICT(match_id) DO UPDATE SET duration_s=excluded.duration_s, winning_team=excluded.winning_team, match_outcome=excluded.match_outcome, game_mode=excluded.game_mode, match_mode=excluded.match_mode, event_title=excluded.event_title, event_week=excluded.event_week, event_team_a=excluded.event_team_a, event_team_b=excluded.event_team_b, event_game=excluded.event_game, event_team_a_ingame_side=excluded.event_team_a_ingame_side, match_vod=excluded.match_vod, event_region=excluded.event_region, event_subtitle=excluded.event_subtitle, start_time=excluded.start_time, game_version=COALESCE(excluded.game_version, game_version)",
+		"ON CONFLICT(match_id) DO UPDATE SET " + update_sql,
 		(
 			mi.get("match_id"),
 			extract_int(mi.get("duration_s")),

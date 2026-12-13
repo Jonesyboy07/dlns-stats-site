@@ -399,7 +399,8 @@ def _remove_match(conn: sqlite3.Connection, match_id: int) -> List[int]:
     return [int(r[0]) for r in rows if r[0] is not None]
 
 
-def _write_bans(db_path: Path, series: Dict[str, Any], games: List[Tuple[int, List[Dict[str, Any]]]]) -> int:
+def _write_bans(db_path: Path, series: Dict[str, Any], games: List[Tuple[int, List[Dict[str, Any]]]],
+                *, only_fill_missing: bool = False) -> int:
     """Replace the match_bans rows of each (stats ID, bans) pair; return games skipped.
 
     A game is skipped when it has no row in matches (an N/A game saved under a real,
@@ -409,7 +410,11 @@ def _write_bans(db_path: Path, series: Dict[str, Any], games: List[Tuple[int, Li
     conn = db_connect(db_path)
     try:
         db_init(conn)
+        if only_fill_missing:
+            conn.execute('BEGIN IMMEDIATE')
         for mid, bans in games:
+            if only_fill_missing and conn.execute('SELECT 1 FROM match_bans WHERE match_id = ? LIMIT 1', (mid,)).fetchone():
+                continue
             conn.execute('DELETE FROM match_bans WHERE match_id = ?', (mid,))
             if not bans:
                 continue
@@ -424,6 +429,19 @@ def _write_bans(db_path: Path, series: Dict[str, Any], games: List[Tuple[int, Li
     finally:
         conn.close()
     return skipped
+
+
+def fill_missing_bans(match_id: int) -> None:
+    with _brackets_lock:
+        data = _load()
+        for event in data['events']:
+            if match_id not in bk.match_ids(event):
+                continue
+            for series in bk.compute(event, {}).get('series') or []:
+                for game in series.get('games') or []:
+                    if bk.stats_id(game) == match_id and game.get('bans'):
+                        _write_bans(_db_path(), series, [(match_id, game['bans'])], only_fill_missing=True)
+                        return
 
 
 def _series_set(event: Dict[str, Any], series: Dict[str, Any]) -> Tuple[Optional[Dict[str, Any]], List[Tuple[int, List[Dict[str, Any]]]]]:
@@ -1166,7 +1184,8 @@ def _find_series(event: Dict[str, Any], team_a: str, team_b: str) -> Tuple[Optio
 
 def place_game(data: Dict[str, Any], *, title: str, week: Optional[int], region: str, set_title: str,
                team_a: str, team_b: str, vod: str, game: Dict[str, Any],
-               old_id: Optional[int] = None) -> Dict[str, Any]:
+               old_id: Optional[int] = None, series_game_number: Optional[int] = None,
+               preserve_series: bool = False) -> Dict[str, Any]:
     """Put one game into the matching event/series of ``data``, creating either if needed.
 
     ``game`` is a bracket game dict whose ``winner`` is relative to ``team_a``/``team_b``.
@@ -1213,10 +1232,19 @@ def place_game(data: Dict[str, Any], *, title: str, week: Optional[int], region:
         reversed_ = False
     if reversed_:
         game['winner'] = _flip(game.get('winner'))
-    if vod:
+    if vod and (not preserve_series or not series.get('vod')):
         series['vod'] = vod
+    if series_game_number is not None:
+        games = series.get('games') or []
+        if any(g.get('series_game_number', g.get('game')) == series_game_number for g in games):
+            raise ValueError(f"Game {series_game_number} is already occupied in this series.")
+        game['series_game_number'] = series_game_number
     game['game'] = len(series.get('games') or []) + 1
     series.setdefault('games', []).append(game)
+    if series_game_number is not None:
+        series['games'].sort(key=lambda g: g.get('series_game_number', g.get('game', 0)))
+        for i, existing in enumerate(series['games'], start=1):
+            existing['game'] = i
     _mark_edited(event)
     return {'event_id': event['id'], 'series_id': series['id']}
 
@@ -1237,12 +1265,15 @@ def make_game(match_id: Optional[int], winner: Optional[str], *, forfeit: bool =
     return game
 
 
-def record_items(title: str, week: Optional[int], vod_links: List[Dict[str, str]], items: List[Dict[str, Any]]) -> None:
+def record_items(title: str, week: Optional[int], vod_links: List[Dict[str, str]], items: List[Dict[str, Any]],
+                 *, preserve_existing: bool = False) -> None:
     """Record bulk-submitted games in brackets.json (called by the bulk-submit job)."""
     with _brackets_lock:
         data = _load()
         touched = set()
         for item in items:
+            if preserve_existing and any(item['match_id'] in bk.match_ids(e) for e in data['events']):
+                continue
             game = make_game(
                 item.get('raw_match_id'), item.get('winner_slot'),
                 forfeit=bool(item.get('forfeit')), unavailable=bool(item.get('unavailable')),
@@ -1254,13 +1285,16 @@ def record_items(title: str, week: Optional[int], vod_links: List[Dict[str, str]
                 data, title=title, week=week, region=item.get('region') or '',
                 set_title=item.get('set_title') or '', team_a=item['team_a'], team_b=item['team_b'],
                 vod=item.get('set_vod_link') or '', game=game,
+                series_game_number=item.get('series_game_number'),
+                preserve_series=preserve_existing,
             )
             touched.add(where['event_id'])
         if vod_links:
             for e in data['events']:
                 if e['id'] in touched:
                     e['vod_links'] = vod_links
-        _save(data)
+        if touched:
+            _save(data)
 
 
 def build_tree() -> Dict[str, Any]:

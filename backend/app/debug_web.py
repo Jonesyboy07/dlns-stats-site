@@ -202,6 +202,9 @@ def create_app() -> Flask:
 
     # Register blueprints from blueprints/registry.json
     register_blueprints(app)
+    app.config['DLNS_SUBMIT_KEY'] = os.getenv('DLNS_SUBMIT_KEY', '')
+    from .blueprints.match_submit import start_worker
+    start_worker(app)
 
     # Prime key endpoints in background so first user request is warm.
     schedule_cache_warmup(app)

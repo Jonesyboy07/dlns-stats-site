@@ -156,6 +156,7 @@ def create_app() -> Flask:
     
     # Add secret key for sessions
     app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'your-secret-key-change-this-in-production')
+    app.config['DLNS_SUBMIT_KEY'] = os.getenv('DLNS_SUBMIT_KEY', '')
     
     app.config['DATABASE_PATH'] = Path('./data/dlns.sqlite3')
     app.config['BASE_URL'] = os.getenv('BASE_URL', 'http://localhost:5050')  # Use env variable
@@ -301,6 +302,8 @@ def create_app() -> Flask:
 
     # Register blueprints from blueprints/registry.json
     register_blueprints(app)
+    from .blueprints.match_submit import start_worker
+    start_worker(app)
 
     # Request timing: Server-Timing is visible in the browser's Network tab, and any
     # request slower than SLOW_REQUEST_MS is logged with its cache state so slow routes

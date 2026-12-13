@@ -13,6 +13,7 @@ import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+import requests
 from flask import Blueprint, render_template, current_app, jsonify, request
 from ..cache import cache
 from ..utils import demo_on_submit
@@ -24,6 +25,11 @@ from ...main import (
     db_init,
     fetch_match_metadata,
     ingest_match_extras,
+    ingest_match_damage_sources,
+    ingest_player_deaths,
+    ingest_match_objectives,
+    ingest_match_mid_boss,
+    ingest_player_paths,
     load_json,
     match_child_tables,
     parse_time_to_iso,
@@ -121,10 +127,18 @@ def _detect_team_a_side_from_history(
     return 0 if amber_count >= sapphire_count else 1
 
 
-def _run_bulk_submit_job(job_id: str, payload: Dict[str, Any], app_obj: Any) -> None:
+class _RetryableSubmitError(Exception):
+    pass
+
+
+def _run_bulk_submit_job(job_id: str, payload: Dict[str, Any], app_obj: Any, *, track_job: bool = True) -> Dict[str, Any]:
+    def update(**values: Any) -> None:
+        if track_job:
+            _set_job(job_id, **values)
+
     try:
         with app_obj.app_context():
-            _set_job(job_id, status="running", message="Processing matches")
+            update(status="running", message="Processing matches")
 
             db_path = Path(current_app.config.get("DB_PATH", "./data/dlns.sqlite3"))
             conn = db_connect(db_path)
@@ -231,11 +245,18 @@ def _run_bulk_submit_job(job_id: str, payload: Dict[str, Any], app_obj: Any) -> 
                         try:
                             mi = fetch_match_metadata(match_id)
                         except SkipMatchSilent:
-                            raise ValueError(f"Match {match_id} is not indexed by the API yet.")
+                            raise _RetryableSubmitError(f"Match {match_id} is not indexed by the API yet.")
+                        except requests.RequestException as exc:
+                            response = exc.response
+                            if response is None or response.status_code in (404, 429) or response.status_code >= 500:
+                                raise _RetryableSubmitError(f"Match {match_id} could not be fetched: {exc}") from exc
+                            raise
     
                         players = mi.get("players") or []
                         if not isinstance(players, list) or not players:
-                            raise ValueError(f"Match {match_id} returned no players.")
+                            raise _RetryableSubmitError(f"Match {match_id} returned no players.")
+                        if mi.get("match_id") != match_id:
+                            raise ValueError(f"Match API returned a different match ID for {match_id}.")
     
                         # Resolve player names so user rows are not overwritten as "Unknown".
                         player_account_ids: List[int] = []
@@ -275,7 +296,13 @@ def _run_bulk_submit_job(job_id: str, payload: Dict[str, Any], app_obj: Any) -> 
                                 if av:
                                     avatar_cache.setdefault(str(aid), str(av))
     
-                        side = _winner_hint_to_team_a_side(
+                        fill_missing = bool(payload.get("fill_missing"))
+                        if fill_missing and not conn.in_transaction:
+                            conn.execute("BEGIN IMMEDIATE")
+                        existing = conn.execute(
+                            "SELECT event_team_a_ingame_side FROM matches WHERE match_id=?", (match_id,)
+                        ).fetchone() if fill_missing else None
+                        side = existing[0] if existing and existing[0] in (0, 1) else _winner_hint_to_team_a_side(
                             winner_hint,
                             team_a,
                             team_b,
@@ -300,6 +327,7 @@ def _run_bulk_submit_job(job_id: str, payload: Dict[str, Any], app_obj: Any) -> 
                             event_team_a_ingame_side=side,
                             match_vod=set_vod_link or None,
                             event_region=set_region or None,
+                            only_fill_missing=fill_missing,
                         )
     
                         winning_team = mi.get("winning_team")
@@ -310,6 +338,11 @@ def _run_bulk_submit_job(job_id: str, payload: Dict[str, Any], app_obj: Any) -> 
                                     account_ids.add(int(account_id))
                                 except Exception:
                                     pass
+                            if fill_missing and conn.execute(
+                                "SELECT 1 FROM players WHERE match_id=? AND player_slot=?",
+                                (match_id, player.get("player_slot")),
+                            ).fetchone():
+                                continue
                             upsert_player(conn, match_id, player, winning_team, name_by_id)
                         ingested_ids.append(match_id)
 
@@ -319,7 +352,18 @@ def _run_bulk_submit_job(job_id: str, payload: Dict[str, Any], app_obj: Any) -> 
                         # A failure is reported in the job message rather than losing
                         # the submission, and -timelinebackfill repairs it later.
                         try:
-                            ingest_match_extras(conn, match_id, mi)
+                            if fill_missing:
+                                for table, ingest in (
+                                    ("player_damage_sources", ingest_match_damage_sources),
+                                    ("player_deaths", ingest_player_deaths),
+                                    ("match_objectives", ingest_match_objectives),
+                                    ("match_mid_boss", ingest_match_mid_boss),
+                                    ("match_player_paths", ingest_player_paths),
+                                ):
+                                    if not conn.execute(f"SELECT 1 FROM {table} WHERE match_id=? LIMIT 1", (match_id,)).fetchone():
+                                        ingest(conn, match_id, mi)
+                            else:
+                                ingest_match_extras(conn, match_id, mi)
                         except Exception:
                             timeline_failures.append(match_id)
                             app_obj.logger.exception("Timeline ingest failed for match %s", match_id)
@@ -339,6 +383,7 @@ def _run_bulk_submit_job(job_id: str, payload: Dict[str, Any], app_obj: Any) -> 
                                 "region": set_region,
                                 "set_title": set_title,
                                 "winner_slot": "team_a" if mi.get("winning_team") == int(side) else "team_b",
+                                "series_game_number": match.get("series_game_number"),
                             }
                         )
     
@@ -355,7 +400,8 @@ def _run_bulk_submit_job(job_id: str, payload: Dict[str, Any], app_obj: Any) -> 
 
             if not payload.get("bracket_saved"):
                 from . import brackets as brackets_mod
-                brackets_mod.record_items(series_title, week, vod_links, matches_for_json)
+                brackets_mod.record_items(series_title, week, vod_links, matches_for_json,
+                                          preserve_existing=bool(payload.get("fill_missing")))
             skipped = sum(1 for s in sets for m in s.get("matches", []) if m.get("skip"))
             ingested = len(matches_for_json) - skipped
             msg = f"Ingested {ingested} match{'es' if ingested != 1 else ''}"
@@ -378,16 +424,18 @@ def _run_bulk_submit_job(job_id: str, payload: Dict[str, Any], app_obj: Any) -> 
                     app_obj,
                     db_path,
                     ingested_ids,
-                    on_update=lambda result: _set_job(job_id, demo=result),
+                    on_update=(lambda result: update(demo=result)) if track_job else None,
                 )
             except Exception:
                 app_obj.logger.exception("Could not start demo parsing after submit")
             if demo_note:
                 msg += " " + demo_note
-            _set_job(job_id, status="done", message=msg)
+            update(status="done", message=msg)
+            return {"status": "done", "message": msg, "retryable": False}
     except Exception as e:
         app_obj.logger.exception("Bulk match submit failed")
-        _set_job(job_id, status="error", message=str(e))
+        update(status="error", message=str(e))
+        return {"status": "error", "message": str(e), "retryable": isinstance(e, _RetryableSubmitError)}
 
 @admin_bp.route('/')
 @require_admin

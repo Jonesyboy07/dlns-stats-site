@@ -55,6 +55,9 @@ export function MatchAdmin() {
   const [submitting, setSubmitting] = useState(false);
   const [jobId, setJobId] = useState('');
   const [jobState, setJobState] = useState(null);
+  const [queuedMatchIds, setQueuedMatchIds] = useState([]);
+  const [queueStatus, setQueueStatus] = useState([]);
+  const [queueError, setQueueError] = useState('');
   const [error, setError] = useState('');
   const [backfillingNames, setBackfillingNames] = useState(false);
   const [backfillNotice, setBackfillNotice] = useState('');
@@ -150,8 +153,12 @@ export function MatchAdmin() {
 
   const submit = async (e) => {
     e.preventDefault();
+    const queueForRetry = e.nativeEvent.submitter?.value === 'retry';
     setError('');
     setJobState(null);
+    setQueuedMatchIds([]);
+    setQueueStatus([]);
+    setQueueError('');
 
     for (let setIndex = 0; setIndex < sets.length; setIndex += 1) {
       const setItem = sets[setIndex];
@@ -203,15 +210,19 @@ export function MatchAdmin() {
 
     setSubmitting(true);
     try {
-      const res = await fetch(`${API_BASE}/admin/match/bulk-submit`, {
+      const res = await fetch(`${API_BASE}/admin/match/${queueForRetry ? 'requeue' : 'bulk-submit'}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify(payload),
       });
       const data = await readJsonOrThrow(res, 'Submit failed');
-      setJobId(data.job_id);
-      setJobState({ status: 'queued', message: 'Queued' });
+      setJobId(data.job_id || '');
+      if (queueForRetry) setQueuedMatchIds(data.match_ids);
+      setJobState({
+        status: 'queued',
+        message: queueForRetry ? `Queued ${data.match_ids.length} match(es) for persistent retry.` : 'Queued',
+      });
     } catch (err) {
       setError(err?.message || 'Submit failed');
     } finally {
@@ -302,6 +313,30 @@ export function MatchAdmin() {
 
     return () => clearInterval(timer);
   }, [jobId]);
+
+  useEffect(() => {
+    if (!queuedMatchIds.length) return undefined;
+    let active = true;
+    const refresh = async () => {
+      try {
+        const statuses = await Promise.all(queuedMatchIds.map(async (id) => {
+          const res = await fetch(`${API_BASE}/admin/match/requeue/${id}`, {
+            credentials: 'include', headers: { Accept: 'application/json' },
+          });
+          return readJsonOrThrow(res, 'Queue status failed');
+        }));
+        if (active) {
+          setQueueStatus(statuses);
+          setQueueError('');
+        }
+      } catch (err) {
+        if (active) setQueueError(err?.message || 'Queue status failed');
+      }
+    };
+    refresh();
+    const timer = setInterval(refresh, 5000);
+    return () => { active = false; clearInterval(timer); };
+  }, [queuedMatchIds]);
 
   const toggleExpand = (key) => {
     setExpanded((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -804,6 +839,14 @@ export function MatchAdmin() {
           >
             {submitting ? 'Submitting...' : `Submit ${totalMatches} Matches`}
           </button>
+          <button
+            type="submit"
+            value="retry"
+            disabled={submitting}
+            className="px-4 py-2 rounded-lg border border-blue-500/40 text-blue-300 hover:bg-blue-600/20 disabled:opacity-50"
+          >
+            Queue matches for retry
+          </button>
         </div>
       </form>
 
@@ -817,6 +860,12 @@ export function MatchAdmin() {
         <div className="rounded-lg border border-gray-700 bg-gray-900/40 px-4 py-3 text-sm">
           <div className="font-semibold text-white">Job Status: {jobState.status}</div>
           <div className="text-gray-300 mt-1">{jobState.message}</div>
+          {queueStatus.map((item) => (
+            <div key={item.match_id} className="text-gray-300 mt-1">
+              {item.match_id}: {item.status} ({item.attempts} attempts) — {item.message}
+            </div>
+          ))}
+          {queueError && <div className="text-red-300 mt-1">{queueError}</div>}
         </div>
       )}
     </>

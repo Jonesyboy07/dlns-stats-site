@@ -17,7 +17,7 @@ Review the comments in `.env.example` and replace placeholders for the features 
 | Application | `SECRET_KEY`, `BASE_URL`, `OG_IMAGE`, `SEO_PRERENDER` |
 | Search indexing | `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION`, `INDEXNOW_KEY`, `INDEXNOW_ENDPOINT` |
 | Canonical host | `BASE_URL`, `CANONICAL_HOST`, `FORCE_HTTPS`, `CANONICAL_REDIRECTS`, `CANONICAL_REDIRECT_EXEMPT_HOSTS`, `TRUSTED_PROXIES` |
-| Database and match API | `DB_PATH`, `API_LATEST_LIMIT`, `STEAM_API_KEY` |
+| Database and match API | `DB_PATH`, `API_LATEST_LIMIT`, `STEAM_API_KEY`, `DLNS_SUBMIT_KEY` (private direct-submission key; empty disables submissions) |
 | Cache and response compression | `CACHE_TYPE`, `CACHE_DEFAULT_TIMEOUT`, `CACHE_DIR`, `CACHE_THRESHOLD`, `CACHE_WARMUP_ON_STARTUP`, `CACHE_WARMUP_DELAY_SECONDS`, `COMPRESS_LEVEL`, `COMPRESS_BR_LEVEL`, `COMPRESS_MIN_SIZE` |
 | Replay storage and indexing | `REPLAY_SHARE_API_URL`, `REPLAY_DOWNLOAD_BASE_URL`, `REPLAY_URL_CACHE_TTL_SECONDS`, `REPLAY_URL_FILE_CACHE_PATH`, `REPLAY_INDEX_FILE_CACHE_PATH`, `REPLAY_INDEX_REFRESH_HOURS`, `REPLAY_SCAN_MAX_DIRS`, `REPLAY_SCAN_DEADLINE_SECONDS`, `REPLAY_LISTING_TIMEOUT_SECONDS`, `REPLAY_SCAN_PARTIAL_TTL_SECONDS` |
 | Demo parsing (`backend/main.py -demoparse`) | `REPLAY_DOWNLOAD_BASE_URL`, `REPLAY_INDEX_FILE_CACHE_PATH`, `DEMO_PYTHON` (interpreter with boon installed; default the current one), `DEMO_WORK_DIR` (temporary download folder; default the system temp directory), `DEMO_PARSE_ON_SUBMIT` (`false` stops the web app parsing games saved through the admin panel; default on when boon is available). See [data ingestion](INGESTION.md#demo-parsing) |

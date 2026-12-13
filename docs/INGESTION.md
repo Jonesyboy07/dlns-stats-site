@@ -63,6 +63,79 @@ that only reaches the database (for example because the bracket write failed) sh
 on `/matches` but not in the home page's week groups. Keep `data/brackets.json`
 writable by the service user and avoid resetting it to the Git version on deploys.
 
+## Direct match submissions and shared retries
+
+For integration-ready single-match and multi-match examples, see the
+[match submission API guide](MATCH_SUBMISSION_API.md).
+
+Set a separate, strong `DLNS_SUBMIT_KEY` in the web server's `.env`, then restart it.
+An empty key disables the API. Send the key in `X-API-Key` over HTTPS; never put it
+in a URL, browser client, source code, or logs. `STEAM_API_KEY` is a different key.
+
+Post one game at a time:
+
+```bash
+curl -X POST https://dlns-stats.co.uk/api/match-submissions \
+  -H "X-API-Key: $DLNS_SUBMIT_KEY" -H "Content-Type: application/json" \
+  -d '{"match_id":12345678,"title":"Night Shift","week":61,
+       "team_a":"Team A","team_b":"Team B","winner":"team_a",
+       "game_number":1,"region":"EU","set_title":"Finals"}'
+```
+
+`match_id`, `week`, and `game_number` must be positive JSON integers; `title`,
+`team_a`, `team_b`, and `winner` are required strings. `winner` is `team_a` or
+`team_b`, not the in-game side. `game_number` is the game's position in the
+series, even when games are submitted or fetched out of order. `region`,
+`set_title`, and `vod_link` are optional strings. Keep event, region, and team
+names consistent across the series. A number already occupied in that series fails
+instead of replacing the existing game.
+
+An accepted request returns **202** with `match_id`, `status`, `attempts`, `message`,
+`next_attempt` and `updated_at` (timestamps are Unix seconds). Poll with the same
+key using `GET /api/match-submissions/<match_id>`:
+
+| Status | Meaning |
+| --- | --- |
+| `queued` / `processing` | Waiting or actively being ingested |
+| `retrying` | The match API was unavailable or had no players; another attempt is scheduled |
+| `done` | The regular ingestion and bracket placement finished; check `message` for timeline/demo warnings |
+| `failed` | Needs attention; `message` explains the error |
+
+Unavailable matches, network failures, HTTP 404/429/5xx, and empty player lists
+retry indefinitely, starting after one minute and backing off to 30 minutes. Other
+failures stay `failed`. `POST /api/match-submissions/<match_id>/requeue` with the
+key retries a queued, failed, or completed submission immediately; it returns 409
+while that match is processing. Repeating the original POST is idempotent (200);
+different details for an active or completed submission return 409. A failed
+API-origin submission may be POSTed again with corrected details; the API cannot
+replace a website-origin request. Unknown IDs return 404,
+invalid input 400, an invalid/missing key 401, and an unconfigured key 503.
+
+The website's **Queue matches for retry** button on MatchAdmin adds its real games
+to the same persistent queue using the signed-in submitter's permissions; it
+does not need the API key. It also requeues existing submissions without replacing
+their original request, and shows each game's queue status. Skip and forfeit
+entries are excluded. API clients can requeue and inspect website-queued games
+by ID, and website submitters can requeue API submissions.
+
+The queue lives in `DB_PATH`, survives web-server restarts, and is processed by a
+background worker while the site is running. An interrupted attempt is recovered
+after its lease expires (up to 10 minutes). Back up the database together with
+`brackets.json`. The normal website save remains separate: queued ingestion fills
+missing match data but preserves existing match fields, player rows and bracket
+games. A bracket game already authored on the website supplies its own teams,
+winner and event instead of the API's metadata. A new game is added to the
+bracket without replacing an existing series VOD. Existing nonempty timeline
+tables are left intact; missing ones are filled. If bracket writing fails after
+the database commit, inspect the failure and requeue after fixing it. Existing
+bracket bans are copied into the database if that match has no ban rows there;
+existing ban rows are not replaced.
+
+The bracket file uses the website's in-process lock; run a single web process for
+bracket edits and submissions, as with the existing admin workflow. The SQLite
+queue serializes its own workers across processes, but does not make concurrent
+bracket editors in separate processes safe.
+
 ## Common commands
 
 ```bash

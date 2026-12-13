@@ -62,6 +62,14 @@
     }
   ],
   "components": {
+    "securitySchemes": {
+      "MatchSubmitKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "Private DLNS_SUBMIT_KEY configured on the server."
+      }
+    },
     "parameters": {
       "EventTitle": {
         "name": "event_title",
@@ -98,6 +106,19 @@
       }
     },
     "schemas": {
+      "MatchSubmissionStatus": {
+        "type": "object",
+        "required": ["ok", "match_id", "status", "attempts", "message", "next_attempt", "updated_at"],
+        "properties": {
+          "ok": {"type": "boolean"},
+          "match_id": {"type": "integer"},
+          "status": {"type": "string", "enum": ["queued", "processing", "retrying", "done", "failed"]},
+          "attempts": {"type": "integer"},
+          "message": {"type": "string"},
+          "next_attempt": {"type": "number", "nullable": true},
+          "updated_at": {"type": "number"}
+        }
+      },
       "Error": {
         "type": "object",
         "properties": {
@@ -1136,6 +1157,82 @@
     }
   },
   "paths": {
+    "/api/match-submissions": {
+      "post": {
+        "tags": ["Matches"],
+        "summary": "Queue one match for ingestion",
+        "description": "Persistent, idempotent submission. Unavailable matches are retried; existing website data is preserved. See the ingestion guide for queue and conflict behavior.",
+        "security": [{"MatchSubmitKey": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["match_id", "title", "week", "team_a", "team_b", "winner", "game_number"],
+                "properties": {
+                  "match_id": {"type": "integer", "minimum": 1},
+                  "title": {"type": "string", "maxLength": 200},
+                  "week": {"type": "integer", "minimum": 1},
+                  "team_a": {"type": "string", "maxLength": 200},
+                  "team_b": {"type": "string", "maxLength": 200},
+                  "winner": {"type": "string", "enum": ["team_a", "team_b"]},
+                  "game_number": {"type": "integer", "minimum": 1},
+                  "region": {"type": "string", "maxLength": 200},
+                  "set_title": {"type": "string", "maxLength": 200},
+                  "vod_link": {"type": "string", "maxLength": 2048}
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {"description": "New submission queued", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/MatchSubmissionStatus"}}}},
+          "200": {"description": "Existing submission or corrected failed submission", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/MatchSubmissionStatus"}}}},
+          "400": {"description": "Invalid request"},
+          "401": {"description": "Invalid or missing API key"},
+          "409": {"description": "Match already submitted with different details"},
+          "503": {"description": "Submission API is not configured"}
+        }
+      }
+    },
+    "/api/match-submissions/{match_id}": {
+      "get": {
+        "tags": ["Matches"],
+        "summary": "Get a match submission's queue status",
+        "security": [{"MatchSubmitKey": []}],
+        "parameters": [
+          {"name": "match_id", "in": "path", "required": true, "schema": {"type": "integer", "minimum": 1}}
+        ],
+        "responses": {
+          "200": {
+            "description": "Queue status; timestamps are Unix seconds",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/MatchSubmissionStatus"}}}
+          },
+          "401": {"description": "Invalid or missing API key"},
+          "404": {"description": "Submission not found"},
+          "503": {"description": "Submission API is not configured"}
+        }
+      }
+    },
+    "/api/match-submissions/{match_id}/requeue": {
+      "post": {
+        "tags": ["Matches"],
+        "summary": "Requeue a match submission",
+        "security": [{"MatchSubmitKey": []}],
+        "parameters": [
+          {"name": "match_id", "in": "path", "required": true, "schema": {"type": "integer", "minimum": 1}}
+        ],
+        "responses": {
+          "202": {"description": "Submission queued"},
+          "401": {"description": "Invalid or missing API key"},
+          "404": {"description": "Submission not found"},
+          "409": {"description": "Submission is processing"},
+          "503": {"description": "Submission API is not configured"}
+        }
+      }
+    },
     "/db/weeks": {
       "get": {
         "tags": [

@@ -65,7 +65,7 @@ Some user-visible text is returned or assembled by backend code rather than temp
 
   ```sh
   rg -n 'aria-label=|placeholder=|title=|>[^<{]+<' templates frontend/src
-  rg -n 'flash\\(|jsonify\\(|abort\\(|toast\\(' backend/app
+  rg -n 'flash\(|jsonify\(|abort\(|toast\(' backend/app
   ```
 
 These searches are starting points; interpolated strings, configured data, and messages assembled at runtime may need to be followed to their source.

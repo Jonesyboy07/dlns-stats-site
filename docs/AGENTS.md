@@ -51,6 +51,23 @@ See [data ingestion](INGESTION.md) for the supported input shape, all maintenanc
 
 When adding a React page, follow an existing page's pattern: add the entry under [`frontend/src/entries/`](../frontend/src/entries/), include it in [`frontend/vite.config.js`](../frontend/vite.config.js), and add or update the matching Flask page route/template as appropriate.
 
+## Site text
+
+The [local text editor](../tools/text-editor/) searches candidate wording in React, Jinja templates, browser JavaScript, backend responses, and selected content files. Install its dependencies with `npm install` in `tools/text-editor`, then run `npm start` there or launch [`scripts/start_text_editor.bat`](../scripts/start_text_editor.bat) on Windows. The backend and frontend dependencies and a local `data/dlns.sqlite3` are also required. The editor uses `.venv` or `venv` when present, otherwise `python` on PATH.
+
+1. Use **Select text** and click wording in the preview, or search the inventory. If multiple entries match, choose the intended source.
+2. Edit the text and select **Save text**. Supported source strings are moved into a file under [`localisation/en/`](../localisation/en/) according to their source area; existing catalog entries are updated in their original file. Keep placeholders such as `{{value1}}` to display dynamic values. An empty value hides text without deleting a referenced key.
+3. Use **Need verifying** to review catalog entries. The editor suggests a page when it can; some text requires particular data, filters or a different page, and protected admin pages cannot be previewed. Edit the value to rebuild the temporary preview after a short delay, then use the green **Accept and next** button to save it and mark it verified. Switching entries or leaving the queue discards unaccepted preview edits. Changing a verified value puts it back in the queue. Verification and source locations are stored in [`localisation/verification.json`](../localisation/verification.json).
+4. Selected dynamic content, such as the help configuration and updates, remains in its existing `data` content file. The **Needs manual review** filter contains possible wording mixed with code and dynamic expressions; these are not necessarily user-facing strings.
+
+The preview builds a temporary copy of the code and a SQLite backup. It blocks site write requests, admin and sign-in routes, and backend outbound connections. It obtains public image and font asset links from the live site's CDN; JavaScript and CSS are built from the local source so edits appear in the preview. The copy is removed when the editor closes, but this is not an operating-system security sandbox. Editing text saves to the real working tree; the preview itself does not update the original database.
+
+Each English JSON filename is a top-level namespace: for example, `navigation.home` comes from `en/navigation.json`. Both Flask and Vite load the files in that directory. The catalog is English-only groundwork, not language selection or a complete migration: untouched strings remain in source, and database-derived names and statistics are not catalog entries. For a normal deployment, restart Flask and rebuild the frontend after changing catalog values.
+
+Static labels and literal display props can be moved into the catalog without moving computed expressions or changing data-driven content. Review candidates before migrating: the inventory also finds code and other strings that are not site wording.
+
+Run editor unit tests with `npm test` in `tools/text-editor`, preview tests with `python -m unittest discover -s tools/text-editor -p test_preview.py`, and the optional desktop smoke test with `npm run test:ui` in the editor directory. The smoke test copies the local database into a temporary fixture.
+
 ## Test locations
 
 - Backend: [`backend/tests/`](../backend/tests/) (Python `unittest`).

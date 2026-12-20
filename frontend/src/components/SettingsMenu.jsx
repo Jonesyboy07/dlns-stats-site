@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 import React, { forwardRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useSpoilerState, setSpoilerFree } from "../spoilers/spoilerStore";
@@ -98,9 +99,7 @@ function AccountSlot({ user, isAdmin }) {
         <a
           href="/auth/login"
           className={`flex h-10 w-full items-center justify-center rounded-full border border-accent-border bg-accent-bg text-[14px] font-semibold text-accent-light transition-colors hover:bg-accent-bg-strong ${FOCUS_RING}`}
-        >
-          Login
-        </a>
+        >{__dlnsSiteText("frontend_components.SettingsMenu_Login")}</a>
       </div>
     );
   }
@@ -110,14 +109,12 @@ function AccountSlot({ user, isAdmin }) {
       <Avatar user={user} />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[14px] font-semibold text-primary">{user.username}</span>
-        <span className="block text-[12px] font-medium text-muted">{isAdmin ? "Admin" : "Signed in"}</span>
+        <span className="block text-[12px] font-medium text-muted">{isAdmin ? __dlnsSiteText("frontend_components.SettingsMenu_Admin") : __dlnsSiteText("frontend_components.SettingsMenu_Signed_in")}</span>
       </span>
       <a
         href="/auth/logout"
         className={`shrink-0 whitespace-nowrap rounded-md text-[13px] font-semibold text-accent-secondary-light hover:underline ${FOCUS_RING}`}
-      >
-        Logout
-      </a>
+      >{__dlnsSiteText("frontend_components.SettingsMenu_Logout")}</a>
     </div>
   );
 }
@@ -141,24 +138,24 @@ export function SettingsPanel({ id, user, isAdmin, darkMode, onToggleDark, onNav
       {/* The Display section's top rule divides it from the account row. */}
       {account && <div className="pt-1.5">{account}</div>}
 
-      <Section label="Display">
-        <SwitchRow label="Darker theme" on={darkMode} onClick={onToggleDark} />
+      <Section label={__dlnsSiteText("frontend_components.SettingsMenu_Display")}>
+        <SwitchRow label={__dlnsSiteText("frontend_components.SettingsMenu_Darker_theme")} on={darkMode} onClick={onToggleDark} />
         <SwitchRow
-          label="Spoiler-free"
-          hint="Hide winners, scores and team names"
+          label={__dlnsSiteText("frontend_components.SettingsMenu_Spoiler_free")}
+          hint={__dlnsSiteText("frontend_components.SettingsMenu_Hide_winners_scores_and_team_names")}
           on={spoilerFree}
           onClick={() => setSpoilerFree(!spoilerFree)}
         />
       </Section>
 
-      <Section label="Site">
-        <LinkRow to="/updates" label="Site updates" onNavigate={onNavigate} />
-        <LinkRow to="/help" label="Help" onNavigate={onNavigate} />
+      <Section label={__dlnsSiteText("frontend_components.SettingsMenu_Site")}>
+        <LinkRow to="/updates" label={__dlnsSiteText("frontend_components.SettingsMenu_Site_updates")} onNavigate={onNavigate} />
+        <LinkRow to="/help" label={__dlnsSiteText("frontend_components.SettingsMenu_Help")} onNavigate={onNavigate} />
       </Section>
 
       {isAdmin && (
-        <Section label="Admin">
-          <LinkRow to="/react-admin" label="Admin tools" onNavigate={onNavigate} />
+        <Section label={__dlnsSiteText("frontend_components.SettingsMenu_Admin_2")}>
+          <LinkRow to="/react-admin" label={__dlnsSiteText("frontend_components.SettingsMenu_Admin_tools")} onNavigate={onNavigate} />
         </Section>
       )}
     </div>
@@ -172,7 +169,7 @@ export const SettingsButton = forwardRef(function SettingsButton({ isOpen, onTog
       ref={ref}
       type="button"
       onClick={onToggle}
-      aria-label="Settings"
+      aria-label={__dlnsSiteText("frontend_components.SettingsMenu_Settings")}
       aria-expanded={isOpen}
       aria-controls={controlsId}
       className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border transition-colors ${

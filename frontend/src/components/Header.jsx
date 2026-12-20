@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 import React, { useState, useEffect } from 'react';
 import { Settings } from 'lucide-react';
 import { logout } from '../utils/api';
@@ -72,7 +73,7 @@ export function Header({
               borderRadius: '50%',
               animation: 'pulse 2s infinite',
             }}></div>
-            <span>DLNS-stats</span>
+            <span>{__dlnsSiteText("frontend_components.Header_DLNS_stats")}</span>
           </div>
 
           <div className="search" style={{
@@ -88,7 +89,7 @@ export function Header({
           }}>
             <input
               type="text"
-              placeholder="Search audio…"
+              placeholder={__dlnsSiteText("frontend_components.Header_Search_audio")}
               value={searchValue || ''}
               onChange={(e) => onSearchChange && onSearchChange(e.target.value)}
               style={{
@@ -121,9 +122,7 @@ export function Header({
                   checked={autoplay}
                   onChange={(e) => onAutoplayChange(e.target.checked)}
                   style={{ cursor: 'pointer' }}
-                />
-                Autoplay
-              </label>
+                />{__dlnsSiteText("frontend_components.Header_Autoplay")}</label>
             )}
 
             {onNormalizeChange && (
@@ -140,9 +139,7 @@ export function Header({
                   checked={normalize}
                   onChange={(e) => onNormalizeChange(e.target.checked)}
                   style={{ cursor: 'pointer' }}
-                />
-                Normalize
-              </label>
+                />{__dlnsSiteText("frontend_components.Header_Normalize")}</label>
             )}
 
             {isAuthenticated && onRecordClick && (
@@ -167,9 +164,7 @@ export function Header({
                   e.target.style.boxShadow = 'none';
                   e.target.style.transform = 'translateY(0)';
                 }}
-              >
-                🎙️ Record
-              </button>
+              >{__dlnsSiteText("frontend_components.Header_Record")}</button>
             )}
 
             {isAuthenticated && (
@@ -192,9 +187,7 @@ export function Header({
                 onMouseLeave={(e) => {
                   e.target.style.background = 'rgba(255, 68, 68, 0.16)';
                 }}
-              >
-                🚪 Logout
-              </button>
+              >{__dlnsSiteText("frontend_components.Header_Logout")}</button>
             )}
 
             <button
@@ -212,7 +205,7 @@ export function Header({
                 position: 'relative',
                 transition: 'all 0.2s ease',
               }}
-              title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={darkMode ? __dlnsSiteText("frontend_components.Header_Switch_to_light_mode") : __dlnsSiteText("frontend_components.Header_Switch_to_dark_mode")}
               onMouseEnter={(e) => {
                 e.target.style.background = 'rgba(255, 255, 255, 0.12)';
               }}
@@ -233,8 +226,8 @@ export function Header({
                 boxShadow: darkMode ? '0 1px 4px rgba(0,0,0,0.4)' : '0 1px 4px rgba(0,0,0,0.2)',
               }} />
               <span style={{ position: 'relative', zIndex: 2, width: '100%', display: 'flex', justifyContent: 'space-around', alignItems: 'center', fontSize: '13px', lineHeight: 1 }}>
-                <span style={{ opacity: darkMode ? 1 : 0.4, transition: 'opacity 0.2s' }}>🌙</span>
-                <span style={{ opacity: darkMode ? 0.4 : 1, transition: 'opacity 0.2s' }}>☀️</span>
+                <span style={{ opacity: darkMode ? 1 : 0.4, transition: 'opacity 0.2s' }}>{__dlnsSiteText("frontend_components.Header")}</span>
+                <span style={{ opacity: darkMode ? 0.4 : 1, transition: 'opacity 0.2s' }}>{__dlnsSiteText("frontend_components.Header_2")}</span>
               </span>
             </button>
 
@@ -260,19 +253,17 @@ export function Header({
                 onMouseLeave={(e) => {
                   e.target.style.background = 'rgba(255, 255, 255, 0.08)';
                 }}
-              >
-                ⚙️
-              </button>
+              >{__dlnsSiteText("frontend_components.Header_3")}</button>
 
               {showSettings && (
                 <div style={{ position: 'absolute', right: 0, top: '48px', width: '240px', background: 'rgba(12,12,18,0.95)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '12px', padding: '14px', boxShadow: '0 12px 40px rgba(0,0,0,0.35)', zIndex: 20 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                    <span style={{ fontWeight: 700, color: '#ffffff', fontSize: '13px' }}>Playback</span>
+                    <span style={{ fontWeight: 700, color: '#ffffff', fontSize: '13px' }}>{__dlnsSiteText("frontend_components.Header_Playback")}</span>
                     <button onClick={() => setShowSettings(false)} style={{ background: 'transparent', border: 'none', color: '#7a7a82', cursor: 'pointer', fontSize: '14px' }}>✕</button>
                   </div>
 
                   <div style={{ marginBottom: '12px' }}>
-                    <div style={{ fontSize: '12px', color: '#b2b2b8', marginBottom: '6px', fontWeight: 600 }}>Volume</div>
+                    <div style={{ fontSize: '12px', color: '#b2b2b8', marginBottom: '6px', fontWeight: 600 }}>{__dlnsSiteText("frontend_components.Header_Volume")}</div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                       <input type="range" min="0" max="100" value={volume} onChange={(e) => onVolumeChange && onVolumeChange(Number(e.target.value))} style={{ flex: 1 }} />
                       <span style={{ fontSize: '12px', color: '#dcdce0', minWidth: '40px', textAlign: 'right' }}>{volume}%</span>
@@ -280,10 +271,10 @@ export function Header({
                   </div>
 
                   <div style={{ marginBottom: '4px' }}>
-                    <div style={{ fontSize: '12px', color: '#b2b2b8', marginBottom: '6px', fontWeight: 600 }}>Boost</div>
+                    <div style={{ fontSize: '12px', color: '#b2b2b8', marginBottom: '6px', fontWeight: 600 }}>{__dlnsSiteText("frontend_components.Header_Boost")}</div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                       <input type="range" min="0" max="12" value={boostDb} onChange={(e) => onBoostChange && onBoostChange(Number(e.target.value))} style={{ flex: 1 }} />
-                      <span style={{ fontSize: '12px', color: '#dcdce0', minWidth: '40px', textAlign: 'right' }}>{boostDb} dB</span>
+                      <span style={{ fontSize: '12px', color: '#dcdce0', minWidth: '40px', textAlign: 'right' }}>{boostDb}{__dlnsSiteText("frontend_components.Header_dB")}</span>
                     </div>
                   </div>
                 </div>

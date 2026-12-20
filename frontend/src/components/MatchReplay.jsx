@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 /**
  * The map replay: a playback clock over the per-player trails, so a match can be
  * watched as movement instead of read as a list. P1 puts one dot per player on the map
@@ -71,7 +72,7 @@ export default function MatchReplay({
           teamNames={teamNames}
           className="w-full"
         />
-        <p className="text-sm text-dim">Position trails have not been recorded for this match yet.</p>
+        <p className="text-sm text-dim">{__dlnsSiteText("frontend_components.MatchReplay_Position_trails_have_not_been_recorded_for_this_")}</p>
       </div>
     );
   }
@@ -101,17 +102,13 @@ export default function MatchReplay({
         caption={
           <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-dim">
             <span>
-              {config.label} · {trails.length} player{trails.length === 1 ? "" : "s"} tracked
-            </span>
+              {config.label} · {trails.length}{__dlnsSiteText("frontend_components.MatchReplay_player")}{trails.length === 1 ? "" : __dlnsSiteText("frontend_components.MatchReplay_s")}{__dlnsSiteText("frontend_components.MatchReplay_tracked")}</span>
             <span className="inline-flex items-center gap-1">
-              <span className="inline-block h-2.5 w-2.5 rounded-full bg-white/80 ring-2 ring-team-amber" /> alive
-            </span>
+              <span className="inline-block h-2.5 w-2.5 rounded-full bg-white/80 ring-2 ring-team-amber" />{__dlnsSiteText("frontend_components.MatchReplay_alive")}</span>
             <span className="inline-flex items-center gap-1">
-              <span className="inline-block h-2.5 w-2.5 rounded-full bg-white/30 ring-2 ring-white/30" /> dead, respawning
-            </span>
+              <span className="inline-block h-2.5 w-2.5 rounded-full bg-white/30 ring-2 ring-white/30" />{__dlnsSiteText("frontend_components.MatchReplay_dead_respawning")}</span>
             <span className="inline-flex items-center gap-1">
-              <span className="font-bold leading-none text-team-amber">×</span> past death
-            </span>
+              <span className="font-bold leading-none text-team-amber">×</span>{__dlnsSiteText("frontend_components.MatchReplay_past_death")}</span>
           </p>
         }
       >
@@ -163,7 +160,7 @@ export default function MatchReplay({
           disabled={endS <= 0}
           className="rounded-md border border-border-light bg-card px-3 py-1.5 font-valve-oracle text-sm font-semibold text-primary transition-colors hover:border-accent-border disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {playing ? "Pause" : "Play"}
+          {playing ? __dlnsSiteText("frontend_components.MatchReplay_Pause") : __dlnsSiteText("frontend_components.MatchReplay_Play")}
         </button>
 
         <input
@@ -173,7 +170,7 @@ export default function MatchReplay({
           step={0.5}
           value={Math.min(time, endS)}
           onChange={(event) => setTime(Number(event.target.value))}
-          aria-label="Playback position"
+          aria-label={__dlnsSiteText("frontend_components.MatchReplay_Playback_position")}
           className="h-1.5 min-w-[140px] flex-1 cursor-pointer"
           style={{ accentColor: "var(--color-accent)" }}
         />

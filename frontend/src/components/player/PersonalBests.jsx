@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React, { useMemo } from "react";
 import { Link } from "react-router-dom";
 import Panel from "./Panel";
@@ -21,35 +22,35 @@ export default function PersonalBests({ matches = [] }) {
       case "kda":
         return {
           ...record,
-          title: "Best KDA",
+          title: __dlnsSiteText("frontend_components_player.PersonalBests_Best_KDA"),
           value: formatKda(record.value),
           context: `${hero} · ${record.match.kills}/${record.match.deaths}/${record.match.assists} · ${label}`,
         };
       case "souls":
         return {
           ...record,
-          title: "Most souls",
+          title: __dlnsSiteText("frontend_components_player.PersonalBests_Most_souls"),
           value: formatCompact(record.value),
           context: `${hero} · ${label}`,
         };
       case "damage":
         return {
           ...record,
-          title: "Most hero dmg",
+          title: __dlnsSiteText("frontend_components_player.PersonalBests_Most_hero_dmg"),
           value: formatCompact(record.value),
           context: `${hero} · ${label}`,
         };
       case "longestWin":
         return {
           ...record,
-          title: "Longest win",
+          title: __dlnsSiteText("frontend_components_player.PersonalBests_Longest_win"),
           value: formatDuration(record.value),
           context: `${hero} · ${label}`,
         };
       default:
         return {
           ...record,
-          title: "Win streak",
+          title: __dlnsSiteText("frontend_components_player.PersonalBests_Win_streak"),
           value: String(record.value),
           context: `${matchLabel(record.from)} → ${matchLabel(record.to)}`,
         };
@@ -58,15 +59,15 @@ export default function PersonalBests({ matches = [] }) {
 
   return (
     <Panel
-      title="Personal Bests"
+      title={__dlnsSiteText("frontend_components_player.PersonalBests_Personal_Bests")}
       subtitle={
         games > 0
           ? `League games only · ${games} games · best game in gold`
-          : "League games only · best game in gold"
+          : __dlnsSiteText("frontend_components_player.PersonalBests_League_games_only_best_game_in_gold")
       }
     >
       {tiles.length === 0 ? (
-        <p className="text-sm text-muted">No league games on record yet.</p>
+        <p className="text-sm text-muted">{__dlnsSiteText("frontend_components_player.PersonalBests_No_league_games_on_record_yet")}</p>
       ) : (
         <div
           className="grid gap-2.5"

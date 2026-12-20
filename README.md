@@ -47,6 +47,18 @@ npm run dev
 
 Vite serves the frontend on port 5173 and proxies backend requests to the Flask server on port 5050. Its entries and build settings are in [`frontend/vite.config.js`](frontend/vite.config.js). To produce deployable React bundles instead, run `npm run build`; Vite writes them to [`public/react-app/`](public/react-app/).
 
+### Local text editor
+
+The desktop editor lets you search site text, select wording in an isolated preview, and review migrated text in the **Need verifying** queue. English catalog files are grouped under [`localisation/en/`](localisation/en/). After installing the backend and frontend dependencies above, install the editor once:
+
+```bash
+cd tools/text-editor
+npm install
+npm start
+```
+
+On Windows, subsequent launches can use [`scripts/start_text_editor.bat`](scripts/start_text_editor.bat). See [the text editor guide](docs/AGENTS.md#site-text) for editing, preview isolation and current limitations.
+
 ## Data ingestion
 
 Match ingestion is separate from running the website. The ingester in [`backend/main.py`](backend/main.py) reads [`data/matches.json`](data/matches.json) and records checked IDs in [`data/matches_status.json`](data/matches_status.json). Given a match feed in the supported JSON format:

@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 
 const DELTA_TONE = {
@@ -42,12 +43,10 @@ function HeroHeadlineTiles({ tiles = [], rates = [] }) {
               {tile.wl && (
                 <span className="whitespace-nowrap text-[14px] font-semibold">
                   <span className={tile.wl.wins >= tile.wl.losses ? "text-success" : "text-secondary"}>
-                    {tile.wl.wins}W
-                  </span>
+                    {tile.wl.wins}{__dlnsSiteText("frontend_components_heroes.HeroHeadlineTiles_W")}</span>
                   <span className="text-dim"> – </span>
                   <span className={tile.wl.losses > tile.wl.wins ? "text-danger-text" : "text-secondary"}>
-                    {tile.wl.losses}L
-                  </span>
+                    {tile.wl.losses}{__dlnsSiteText("frontend_components_heroes.HeroHeadlineTiles_L")}</span>
                 </span>
               )}
             </div>

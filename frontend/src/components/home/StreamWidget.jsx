@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 import Widget from "./Widget";
 
@@ -49,7 +50,7 @@ export default function StreamWidget({ stream }) {
 
   return (
     <Widget
-      title="Stream"
+      title={__dlnsSiteText("frontend_components_home.StreamWidget_Stream")}
       className={live ? "border-success-border" : undefined}
     >
       <div className="flex items-center gap-2">
@@ -80,19 +81,18 @@ export default function StreamWidget({ stream }) {
           )}
           {stream?.viewer_count != null && (
             <p className="mt-1 text-xs text-dim">
-              {stream.viewer_count.toLocaleString()} viewers
-            </p>
+              {stream.viewer_count.toLocaleString()}{__dlnsSiteText("frontend_components_home.StreamWidget_viewers")}</p>
           )}
         </>
       ) : (
         <p className="mt-2 text-xs text-muted leading-relaxed">
           {stream === null
-            ? "Stream status is unavailable right now."
+            ? __dlnsSiteText("frontend_components_home.StreamWidget_Stream_status_is_unavailable_right_now")
             : configured === false
-              ? "Live status isn't connected yet — head over to the channel to see what's on."
+              ? __dlnsSiteText("frontend_components_home.StreamWidget_Live_status_isn_t_connected_yet_head_over_to_th")
               : nextStream
-                ? `Next stream ${nextStream}.`
-                : "No stream scheduled right now — follow the channel for updates."}
+                ? __dlnsSiteText("frontend_components_home.StreamWidget_Next_stream_value1", { value1: `${nextStream}` })
+                : __dlnsSiteText("frontend_components_home.StreamWidget_No_stream_scheduled_right_now_follow_the_channe")}
         </p>
       )}
 
@@ -108,7 +108,7 @@ export default function StreamWidget({ stream }) {
         rel="noopener noreferrer"
         className="mt-2.5 inline-block text-[12px] font-semibold text-accent-light hover:text-accent transition-colors"
       >
-        {live ? "Watch now →" : "Watch channel →"}
+        {live ? __dlnsSiteText("frontend_components_home.StreamWidget_Watch_now") : __dlnsSiteText("frontend_components_home.StreamWidget_Watch_channel")}
       </a>
     </Widget>
   );

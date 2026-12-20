@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React, { useEffect, useRef, useState } from "react";
 import Button from "../Button";
 import MobileFilterSheet from "./MobileFilterSheet";
@@ -16,14 +17,14 @@ function RegionControl({ regions, value, onChange }) {
         <button
           key={option}
           type="button"
-          aria-label={option === "All" ? "All regions" : option}
+          aria-label={option === "All" ? __dlnsSiteText("frontend_components_stats.StatsFilterBar_All_regions") : option}
           aria-pressed={value === option}
           onClick={() => onChange(option)}
           className={`rounded-full px-3.5 py-[5px] text-[13px] font-semibold transition-colors duration-200 active:scale-[.97] ${
             value === option ? "bg-accent-bg-strong text-accent-light" : "text-muted hover:text-secondary"
           }`}
         >
-          {option}
+          {option === "All" ? __dlnsSiteText("frontend_components_stats.StatsFilterBar_All") : option}
         </button>
       ))}
     </div>
@@ -85,15 +86,15 @@ export default function StatsFilterBar({
       await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
     } catch {
-      window.prompt("Copy this link", shareUrl);
+      window.prompt(__dlnsSiteText("frontend_components_stats.StatsFilterBar_Copy_this_link"), shareUrl);
     }
   };
 
   const ready = Boolean(range && weeks.length);
   const count = ready ? matchesInRange(range, weeks, region) : 0;
-  const weeksText = ready ? weeksLabel(range, weeks) : "Loading…";
+  const weeksText = ready ? weeksLabel(range, weeks) : __dlnsSiteText("frontend_components_stats.StatsFilterBar_Loading");
   const patchText = ready ? patchLabel(range, weeks, patches) : "";
-  const regionText = region === "All" ? "All regions" : region;
+  const regionText = region === "All" ? __dlnsSiteText("frontend_components_stats.StatsFilterBar_All_regions_summary") : region;
   const fallback = defaultRange(weeks);
   const changed =
     (ready && fallback && (range[0] !== fallback[0] || range[1] !== fallback[1]) ? 1 : 0) +
@@ -106,7 +107,7 @@ export default function StatsFilterBar({
         className={`sticky top-2 z-[5] hidden flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl px-3.5 py-2.5 md:flex ${GLASS}`}
       >
         <div className="flex items-center gap-2">
-          <span className={GROUP_LABEL}>Period</span>
+          <span className={GROUP_LABEL}>{__dlnsSiteText("frontend_components_stats.StatsFilterBar_Period")}</span>
           <button
             type="button"
             disabled={!ready}
@@ -131,7 +132,7 @@ export default function StatsFilterBar({
         </div>
 
         <div className="flex items-center gap-2">
-          <span className={GROUP_LABEL}>Region</span>
+          <span className={GROUP_LABEL}>{__dlnsSiteText("frontend_components_stats.StatsFilterBar_Region")}</span>
           <RegionControl regions={regions} value={region} onChange={onRegion} />
         </div>
 
@@ -140,12 +141,10 @@ export default function StatsFilterBar({
             variant="ghost"
             disabled={!ready}
             onClick={() => onFilters(allWeeksRange(weeks), "All")}
-          >
-            Everything
-          </Button>
-          <span className="text-[13px] text-dim">{ready ? `${count} matches` : ""}</span>
+          >{__dlnsSiteText("frontend_components_stats.StatsFilterBar_Everything")}</Button>
+          <span className="text-[13px] text-dim">{ready ? __dlnsSiteText("frontend_components_stats.StatsFilterBar_value1_matches", { value1: `${count}` }) : ""}</span>
           <Button onClick={copyLink} disabled={!ready}>
-            {copied ? "Link copied" : "Copy link"}
+            {copied ? __dlnsSiteText("frontend_components_stats.StatsFilterBar_Link_copied") : __dlnsSiteText("frontend_components_stats.StatsFilterBar_Copy_link")}
           </Button>
         </div>
 
@@ -172,9 +171,7 @@ export default function StatsFilterBar({
           disabled={!ready}
           onClick={() => setSheetOpen(true)}
           className="flex min-h-10 shrink-0 items-center gap-2 rounded-full border border-accent-border bg-accent-bg-strong px-3.5 text-[14px] font-semibold text-accent-light"
-        >
-          Filters
-          {changed > 0 && (
+        >{__dlnsSiteText("frontend_components_stats.StatsFilterBar_Filters")}{changed > 0 && (
             <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[12px] font-bold text-[#170a26]">
               {changed}
             </span>
@@ -186,12 +183,10 @@ export default function StatsFilterBar({
         <button
           type="button"
           disabled={!ready}
-          aria-label="Show everything: all weeks and all regions"
+          aria-label={__dlnsSiteText("frontend_components_stats.StatsFilterBar_Show_everything_all_weeks_and_all_regions")}
           onClick={() => onFilters(allWeeksRange(weeks), "All")}
           className="min-h-10 shrink-0 rounded-full border border-border-light bg-input px-3 text-[13px] font-semibold text-secondary disabled:opacity-50"
-        >
-          Everything
-        </button>
+        >{__dlnsSiteText("frontend_components_stats.StatsFilterBar_Everything_2")}</button>
       </div>
 
       {children && <div className="md:hidden">{children}</div>}

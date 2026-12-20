@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 import { formatDuration, formatInteger } from "../../utils/format";
 
@@ -29,33 +30,33 @@ export default function ItemHeadlineTiles({ totals, playerGames, matches, minGam
       className={`grid grid-cols-2 gap-3 transition-opacity md:grid-cols-[repeat(auto-fit,minmax(190px,1fr))] ${low ? "opacity-60" : ""}`}
     >
       <Tile
-        label="Win rate"
+        label={__dlnsSiteText("frontend_components_items.ItemHeadlineTiles_Win_rate")}
         value={games ? pct((wins / games) * 100) : "—"}
         extra={
           games > 0 && (
             <span className="text-[14px] font-semibold whitespace-nowrap">
-              <span className="text-success">{wins}W</span>
+              <span className="text-success">{wins}{__dlnsSiteText("frontend_components_items.ItemHeadlineTiles_W")}</span>
               <span className="text-dim"> – </span>
-              <span className="text-danger-text">{losses}L</span>
+              <span className="text-danger-text">{losses}{__dlnsSiteText("frontend_components_items.ItemHeadlineTiles_L")}</span>
             </span>
           )
         }
         sub={`${formatInteger(games)} games`}
       />
-      <Tile label="Pick rate" value={pct(playerGames ? (games / playerGames) * 100 : 0)} sub="of player-games" />
+      <Tile label={__dlnsSiteText("frontend_components_items.ItemHeadlineTiles_Pick_rate")} value={pct(playerGames ? (games / playerGames) * 100 : 0)} sub={__dlnsSiteText("frontend_components_items.ItemHeadlineTiles_of_player_games")} />
       <Tile
-        label="Games"
+        label={__dlnsSiteText("frontend_components_items.ItemHeadlineTiles_Games")}
         value={formatInteger(games)}
         sub={`${formatInteger(matches)} matches in scope`}
         note={low ? `Below the ${minGames}-game minimum` : null}
       />
-      <Tile label="Median buy" value={formatDuration(medianBuy) ?? "—"} sub="game time" />
-      <Tile label="Sell rate" value={games ? pct((sold / games) * 100) : "—"} sub={`${sold} of ${games} sold`} />
+      <Tile label={__dlnsSiteText("frontend_components_items.ItemHeadlineTiles_Median_buy")} value={formatDuration(medianBuy) ?? "—"} sub={__dlnsSiteText("frontend_components_items.ItemHeadlineTiles_game_time")} />
+      <Tile label={__dlnsSiteText("frontend_components_items.ItemHeadlineTiles_Sell_rate")} value={games ? pct((sold / games) * 100) : "—"} sub={`${sold} of ${games} sold`} />
       {showRoadmap && (
-        <div title="Item win rate minus each hero's usual win rate" className={`${TILE} border-dashed border-border-lighter shadow-none`}>
-          <span className={LABEL}>vs Hero Baseline</span>
+        <div title={__dlnsSiteText("frontend_components_items.ItemHeadlineTiles_Item_win_rate_minus_each_hero_s_usual_win_")} className={`${TILE} border-dashed border-border-lighter shadow-none`}>
+          <span className={LABEL}>{__dlnsSiteText("frontend_components_items.ItemHeadlineTiles_vs_Hero_Baseline")}</span>
           <span className={`${VALUE} text-dim`}>—</span>
-          <span className="text-[13px] font-semibold text-dim">Adding Soon</span>
+          <span className="text-[13px] font-semibold text-dim">{__dlnsSiteText("frontend_components_items.ItemHeadlineTiles_Adding_Soon")}</span>
         </div>
       )}
     </div>

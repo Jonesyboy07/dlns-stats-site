@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React, { useEffect, useRef, useState } from "react";
 import Button from "../Button";
 import {
@@ -76,15 +77,13 @@ export default function PeriodPicker({ weeks, patches, range, region, onApply, o
   return (
     <div
       role="dialog"
-      aria-label="Choose a period"
+      aria-label={__dlnsSiteText("frontend_components_stats.PeriodPicker_Choose_a_period")}
       className="absolute top-[calc(100%+8px)] left-0 z-30 flex w-[min(900px,100%)] flex-col gap-4 rounded-2xl border border-border-lighter bg-panel px-5 py-[18px] shadow-[0_18px_44px_rgba(0,0,0,.45)]"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col gap-0.5">
-          <span className="font-valve-oracle text-[18px] font-semibold text-primary">Period</span>
-          <span className="text-[12px] text-dim">
-            Pick a patch to select its weeks, or click two weeks to set a range.
-          </span>
+          <span className="font-valve-oracle text-[18px] font-semibold text-primary">{__dlnsSiteText("frontend_components_stats.PeriodPicker_Period")}</span>
+          <span className="text-[12px] text-dim">{__dlnsSiteText("frontend_components_stats.PeriodPicker_Pick_a_patch_to_select_its_weeks_or_click_two_w")}</span>
         </div>
         <div className="flex flex-wrap gap-1.5">
           {presets.map((preset) => {
@@ -110,7 +109,7 @@ export default function PeriodPicker({ weeks, patches, range, region, onApply, o
 
       <div ref={stripRef} className="scroll-thin overflow-x-auto">
         <div className="flex min-w-max flex-col gap-1.5 sm:min-w-0">
-          <span className={GROUP_LABEL}>Patches · dates are Gameplay Updates</span>
+          <span className={GROUP_LABEL}>{__dlnsSiteText("frontend_components_stats.PeriodPicker_Patches_dates_are_Gameplay_Updates")}</span>
           <div className="flex gap-[3px]">
             {patches.map((patch) => (
               <button
@@ -127,7 +126,7 @@ export default function PeriodPicker({ weeks, patches, range, region, onApply, o
               >
                 <span className="truncate text-[11px] font-semibold">{shortPatchName(patch.name)}</span>
                 <span className="truncate text-[10px] text-dim">
-                  {shortPatchName(patch.name) === patch.name ? "Weeks " : "Wk "}
+                  {shortPatchName(patch.name) === patch.name ? __dlnsSiteText("frontend_components_stats.PeriodPicker_Weeks") : __dlnsSiteText("frontend_components_stats.PeriodPicker_Wk")}
                   {patch.start_week === patch.end_week
                     ? patch.start_week
                     : `${patch.start_week}–${patch.end_week}`}
@@ -136,7 +135,7 @@ export default function PeriodPicker({ weeks, patches, range, region, onApply, o
             ))}
           </div>
 
-          <span className={`${GROUP_LABEL} mt-1.5`}>Weeks · bar height = matches played</span>
+          <span className={`${GROUP_LABEL} mt-1.5`}>{__dlnsSiteText("frontend_components_stats.PeriodPicker_Weeks_bar_height_matches_played")}</span>
           <div className="flex gap-[3px]">
             {patches.map((patch) => (
               <div key={`${patch.name}-${patch.start_week}`} style={bandStyle(patch)} className="flex h-12 gap-px">
@@ -187,19 +186,14 @@ export default function PeriodPicker({ weeks, patches, range, region, onApply, o
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3.5">
         <div className="flex min-w-0 flex-col gap-0.5">
           <span className="font-semibold text-primary">
-            {weeksLabel(draft, weeks)} · {count} matches
-          </span>
+            {weeksLabel(draft, weeks)} · {count}{__dlnsSiteText("frontend_components_stats.PeriodPicker_matches")}</span>
           <span className="text-[12px] text-muted">
             {rangeDetail(draft, patches, { pending: pendingWeek != null })}
           </span>
         </div>
         <div className="flex gap-2">
-          <Button variant="ghost" onClick={onCancel}>
-            Cancel
-          </Button>
-          <Button variant="accent" onClick={() => onApply(draft)}>
-            Show {count} matches
-          </Button>
+          <Button variant="ghost" onClick={onCancel}>{__dlnsSiteText("frontend_components_stats.PeriodPicker_Cancel")}</Button>
+          <Button variant="accent" onClick={() => onApply(draft)}>{__dlnsSiteText("frontend_components_stats.PeriodPicker_Show")}{count}{__dlnsSiteText("frontend_components_stats.PeriodPicker_matches_2")}</Button>
         </div>
       </div>
     </div>

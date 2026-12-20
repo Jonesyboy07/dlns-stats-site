@@ -24,6 +24,7 @@ from dotenv import load_dotenv
 from .heroes import get_hero_name
 from .canonical_host import register_canonical_redirect
 from .help_config import load_help_config
+from .localisation import english_catalog
 from .prerender import register_prerender
 from .seo import register_seo
 
@@ -39,6 +40,7 @@ def create_app() -> Flask:
     fallback_static_folder = project_root / 'static'
     
     app = Flask(__name__, template_folder=template_folder, static_folder=static_folder)
+    app.jinja_env.globals["site_text"] = english_catalog()
 
     def _send_static_with_fallback(filename: str, mimetype: str | None = None):
         # Primary static root is /public; fall back to /static for migrated assets.

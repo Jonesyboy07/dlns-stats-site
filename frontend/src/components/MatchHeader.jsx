@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 import { Link } from "react-router-dom";
 import ReplayButton from "./ReplayButton";
 import TeamLogo from "./TeamLogo";
@@ -7,7 +8,7 @@ import Spoiler from "../spoilers/Spoiler";
 /** A team's hero bans: small greyed portraits with the ban number, in ban order. */
 function BanStrip({ bans, align = "left" }) {
   if (!bans?.length) return null;
-  const label = <span className="text-[10px] font-heading font-semibold uppercase tracking-wider text-gray-500">Bans</span>;
+  const label = <span className="text-[10px] font-heading font-semibold uppercase tracking-wider text-gray-500">{__dlnsSiteText("frontend_components.MatchHeader_Bans")}</span>;
   // Bans read in ban order on both sides; the label sits on the outer edge.
   return (
     <div className="flex items-center gap-1.5">
@@ -52,8 +53,7 @@ export default function MatchHeader({
       {/* Top meta row */}
       <div className="flex flex-wrap justify-between items-center gap-x-3.5 gap-y-1 px-5 pt-4 pb-3 border-b border-border-dashed">
         <div className="flex items-center gap-2.5 text-[13px] font-heading font-medium text-muted tracking-[.04em] uppercase">
-          <span className="text-dim">
-            Match{" "}
+          <span className="text-dim">{__dlnsSiteText("frontend_components.MatchHeader_Match")}{" "}
             <span className="text-secondary tracking-normal">
               {matchId}
             </span>
@@ -88,7 +88,7 @@ export default function MatchHeader({
               href={vodUrl}
               target="_blank"
               rel="noopener noreferrer"
-              title="Watch the match VOD"
+              title={__dlnsSiteText("frontend_components.MatchHeader_Watch_the_match_VOD")}
               className="text-[13px] font-heading font-semibold tracking-[.02em] flex items-center gap-1.5 text-red-400/90 hover:text-accent transition-colors"
             >
               <svg
@@ -99,9 +99,7 @@ export default function MatchHeader({
                 aria-hidden="true"
               >
                 <path d="M8 5v14l11-7z" />
-              </svg>
-              Watch VOD
-            </a>
+              </svg>{__dlnsSiteText("frontend_components.MatchHeader_Watch_VOD")}</a>
           ) : null}
           <ReplayButton matchId={matchId} />
           {/* Opens the series on its week page; hidden when the match has no week. */}
@@ -109,9 +107,7 @@ export default function MatchHeader({
             <Link
               to={seriesUrl}
               className="text-[13px] font-heading font-semibold tracking-[.02em] flex items-center gap-1 text-accent-light hover:text-accent transition-colors"
-            >
-              View Full Series →
-            </Link>
+            >{__dlnsSiteText("frontend_components.MatchHeader_View_Full_Series")}</Link>
           )}
         </div>
       </div>
@@ -134,15 +130,13 @@ export default function MatchHeader({
                   <Spoiler id={`match:${matchId}`} replace="Team ?">{amberTeamName}</Spoiler>
                 </Link>
               ) : (
-                <span className="block text-amber-300 text-2xl font-bold uppercase">
-                  Amber
-                </span>
+                <span className="block text-amber-300 text-2xl font-bold uppercase">{__dlnsSiteText("frontend_components.MatchHeader_Amber_2")}</span>
               )}
               {winner === "amber" && <Spoiler id={`match:${matchId}`} replace="" reveal={false}><WinBadge /></Spoiler>}
             </div>
             <div className="text-sm text-amber-100/80 mt-0.5 whitespace-nowrap">
               <span className="text-amber-300 font-semibold">
-                <Spoiler id={`match:${matchId}`} replace="? souls">{amberSouls.toLocaleString()} souls</Spoiler>
+                <Spoiler id={`match:${matchId}`} replace="? souls">{amberSouls.toLocaleString()}{__dlnsSiteText("frontend_components.MatchHeader_souls")}</Spoiler>
               </span>
               <span className="text-gray-500 mx-2">·</span>
               <span className="text-green-400 font-semibold">{amberKda.k}</span>
@@ -159,9 +153,7 @@ export default function MatchHeader({
 
         {/* Center: series games */}
         <div className="flex flex-col items-center justify-center px-6 border-x border-gray-700 shrink-0">
-          <div className="text-[11px] font-heading font-semibold uppercase tracking-wider text-gray-400 mb-2">
-            Series Games
-          </div>
+          <div className="text-[11px] font-heading font-semibold uppercase tracking-wider text-gray-400 mb-2">{__dlnsSiteText("frontend_components.MatchHeader_Series_Games")}</div>
           <div className="flex items-center gap-2">
             {games.map((g) => {
               const gameNum = typeof g === "object" ? g.game : g;
@@ -200,9 +192,7 @@ export default function MatchHeader({
                   <Spoiler id={`match:${matchId}`} replace="Team ?">{sapphireTeamName}</Spoiler>
                 </Link>
               ) : (
-                <span className="block text-blue-200 text-2xl font-bold uppercase">
-                  Sapphire
-                </span>
+                <span className="block text-blue-200 text-2xl font-bold uppercase">{__dlnsSiteText("frontend_components.MatchHeader_Sapphire_2")}</span>
               )}
               {sapphireTeamName ? (
                 <TeamLogo name={sapphireTeamName} size="h-9 w-9" rounded="rounded-md" priority />
@@ -210,7 +200,7 @@ export default function MatchHeader({
             </div>
             <div className="text-sm text-blue-100/80 mt-0.5 whitespace-nowrap">
               <span className="text-blue-400 font-semibold">
-                <Spoiler id={`match:${matchId}`} replace="? souls">{sapphireSouls.toLocaleString()} souls</Spoiler>
+                <Spoiler id={`match:${matchId}`} replace="? souls">{sapphireSouls.toLocaleString()}{__dlnsSiteText("frontend_components.MatchHeader_souls_2")}</Spoiler>
               </span>
               <span className="text-gray-500 mx-2">·</span>
               <span className="text-green-400 font-semibold">
@@ -248,14 +238,12 @@ export default function MatchHeader({
                 href={vodUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                title="Watch the match VOD"
+                title={__dlnsSiteText("frontend_components.MatchHeader_Watch_the_match_VOD_2")}
                 className="text-[12px] font-heading font-semibold tracking-[.02em] flex items-center gap-1 text-red-400/90 hover:text-accent transition-colors"
               >
                 <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M8 5v14l11-7z" />
-                </svg>
-                VOD
-              </a>
+                </svg>{__dlnsSiteText("frontend_components.MatchHeader_VOD")}</a>
             ) : null}
             <ReplayButton matchId={matchId} compact />
           </span>
@@ -278,12 +266,12 @@ export default function MatchHeader({
                   <Spoiler id={`match:${matchId}`} replace="Team ?">{amberTeamName}</Spoiler>
                 </Link>
               ) : (
-                <span className="block text-amber-300 text-xl font-bold uppercase">Amber</span>
+                <span className="block text-amber-300 text-xl font-bold uppercase">{__dlnsSiteText("frontend_components.MatchHeader_Amber")}</span>
               )}
               {winner === "amber" && <Spoiler id={`match:${matchId}`} replace="" reveal={false}><WinBadge /></Spoiler>}
             </div>
             <div className="text-[13px] text-amber-100/80 mt-0.5 whitespace-nowrap">
-                <span className="text-amber-300 font-semibold"><Spoiler id={`match:${matchId}`} replace="? souls">{amberSouls.toLocaleString()} souls</Spoiler></span>
+                <span className="text-amber-300 font-semibold"><Spoiler id={`match:${matchId}`} replace="? souls">{amberSouls.toLocaleString()}{__dlnsSiteText("frontend_components.MatchHeader_souls_3")}</Spoiler></span>
                 <span className="text-gray-500 mx-1.5">·</span>
                 <span className="text-green-400 font-semibold">{amberKda.k}</span>
                 <span className="text-gray-500"> / </span>
@@ -305,14 +293,14 @@ export default function MatchHeader({
                   <Spoiler id={`match:${matchId}`} replace="Team ?">{sapphireTeamName}</Spoiler>
                 </Link>
               ) : (
-                <span className="block text-blue-200 text-xl font-bold uppercase">Sapphire</span>
+                <span className="block text-blue-200 text-xl font-bold uppercase">{__dlnsSiteText("frontend_components.MatchHeader_Sapphire")}</span>
               )}
               {sapphireTeamName ? (
                 <TeamLogo name={sapphireTeamName} size="h-7 w-7" rounded="rounded" priority />
               ) : null}
             </div>
             <div className="text-[13px] text-blue-100/80 mt-0.5 whitespace-nowrap">
-                <span className="text-blue-400 font-semibold"><Spoiler id={`match:${matchId}`} replace="? souls">{sapphireSouls.toLocaleString()} souls</Spoiler></span>
+                <span className="text-blue-400 font-semibold"><Spoiler id={`match:${matchId}`} replace="? souls">{sapphireSouls.toLocaleString()}{__dlnsSiteText("frontend_components.MatchHeader_souls_4")}</Spoiler></span>
                 <span className="text-gray-500 mx-1.5">·</span>
                 <span className="text-green-400 font-semibold">{sapphireKda.k}</span>
                 <span className="text-gray-500"> / </span>
@@ -339,8 +327,7 @@ export default function MatchHeader({
                     ? "bg-accent-secondary-bg-strong border border-accent-secondary-border text-accent-secondary-light"
                     : "bg-transparent border border-border text-dim hover:bg-white/5"
                 }`}
-              >
-                GAME {String(gameNum).replace(/^Game\s*/i, "")}
+              >{__dlnsSiteText("frontend_components.MatchHeader_GAME")}{String(gameNum).replace(/^Game\s*/i, "")}
               </a>
             );
           })}
@@ -352,8 +339,6 @@ export default function MatchHeader({
 
 function WinBadge() {
   return (
-    <span className="px-2.5 py-0.5 text-[11px] font-heading font-semibold tracking-[.05em] rounded-full bg-success-bg border border-success-border text-success shrink-0">
-      WIN
-    </span>
+    <span className="px-2.5 py-0.5 text-[11px] font-heading font-semibold tracking-[.05em] rounded-full bg-success-bg border border-success-border text-success shrink-0">{__dlnsSiteText("frontend_components.MatchHeader_WIN")}</span>
   );
 }

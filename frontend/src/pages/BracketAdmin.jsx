@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import HeroIcon from '../components/HeroIcon.jsx';
 
@@ -32,12 +33,8 @@ function WeekWarning({ message, busy, onConfirm, onDismiss }) {
     <div className="rounded-lg border border-amber-500/60 bg-amber-500/10 p-3 space-y-2 text-sm text-amber-100">
       <p className="whitespace-pre-wrap">{message}</p>
       <div className="flex gap-2">
-        <button type="button" onClick={onConfirm} disabled={busy} className={btnPrimary}>
-          Save anyway
-        </button>
-        <button type="button" onClick={onDismiss} className={btnGhost}>
-          Cancel
-        </button>
+        <button type="button" onClick={onConfirm} disabled={busy} className={btnPrimary}>{__dlnsSiteText("frontend_pages.BracketAdmin_Save_anyway")}</button>
+        <button type="button" onClick={onDismiss} className={btnGhost}>{__dlnsSiteText("frontend_pages.BracketAdmin_Cancel")}</button>
       </div>
     </div>
   );
@@ -150,7 +147,7 @@ const DEMO_TONE = {
 
 function DemoLine({ demo, matchId }) {
   const line = demoStatusLine(demo, matchId);
-  if (!line) return <div className="text-xs text-gray-500">Demo not parsed yet.</div>;
+  if (!line) return <div className="text-xs text-gray-500">{__dlnsSiteText("frontend_pages.BracketAdmin_Demo_not_parsed_yet")}</div>;
   return <div className={`text-xs rounded border-l-2 px-2 py-1 ${DEMO_TONE[line.tone]}`}>{line.text}</div>;
 }
 
@@ -163,7 +160,7 @@ function JobStatus({ job }) {
       <div>{job.status}: {job.message}</div>
       {demo && (
         <div className={demo.status === 'error' ? 'text-red-200' : demo.status === 'running' ? 'text-gray-400' : 'text-emerald-200'}>
-          {demo.status === 'running' ? `Demos: ${demo.message} This can take ~25 s a game; you can leave this page.` : demo.message}
+          {demo.status === 'running' ? __dlnsSiteText("frontend_pages.BracketAdmin_Demos_value1_This_can_take_25_s_a_game_you_can_", { value1: `${demo.message}` }) : demo.message}
         </div>
       )}
     </div>
@@ -197,7 +194,7 @@ const GAUNTLET_DEFAULT = [
 function BanPatternSelect({ id, value, onChange }) {
   return (
     <label className={labelCls}>
-      <span className="text-gray-300">Ban order</span>
+      <span className="text-gray-300">{__dlnsSiteText("frontend_pages.BracketAdmin_Ban_order")}</span>
       <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={inputCls}>
         {Object.entries(BAN_PATTERNS).map(([key, label]) => (
           <option key={key} value={key}>
@@ -212,7 +209,7 @@ function BanPatternSelect({ id, value, onChange }) {
 function BansPerTeamSelect({ id, value, onChange }) {
   return (
     <label className={labelCls}>
-      <span className="text-gray-300">Bans per team</span>
+      <span className="text-gray-300">{__dlnsSiteText("frontend_pages.BracketAdmin_Bans_per_team")}</span>
       <select
         id={id}
         value={perTeamOf(value)}
@@ -285,25 +282,23 @@ function CreateEvent({ onCreated, onCancel, defaultBanPattern, defaultBansPerTea
   return (
     <form onSubmit={submit} className={sectionCls}>
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-white uppercase tracking-wider">Create event</h2>
+        <h2 className="text-sm font-semibold text-white uppercase tracking-wider">{__dlnsSiteText("frontend_pages.BracketAdmin_Create_event")}</h2>
         {onCancel && (
-          <button type="button" onClick={onCancel} className={btnGhost}>
-            Cancel
-          </button>
+          <button type="button" onClick={onCancel} className={btnGhost}>{__dlnsSiteText("frontend_pages.BracketAdmin_Cancel_2")}</button>
         )}
       </div>
       <div className="grid md:grid-cols-3 gap-3">
         <label className={labelCls}>
-          <span className="text-gray-300">Event</span>
+          <span className="text-gray-300">{__dlnsSiteText("frontend_pages.BracketAdmin_Event")}</span>
           <input id="ev-title" value={title} onChange={(e) => setTitle(e.target.value)} className={inputCls} required />
         </label>
         <label className={labelCls}>
-          <span className="text-gray-300">Week</span>
+          <span className="text-gray-300">{__dlnsSiteText("frontend_pages.BracketAdmin_Week")}</span>
           <input id="ev-week" type="number" value={week} onChange={(e) => setWeek(e.target.value)} className={inputCls} placeholder="58" />
         </label>
         <label className={labelCls}>
-          <span className="text-gray-300">Region</span>
-          <input id="ev-region" value={region} onChange={(e) => setRegion(e.target.value)} className={inputCls} placeholder="EU" />
+          <span className="text-gray-300">{__dlnsSiteText("frontend_pages.BracketAdmin_Region")}</span>
+          <input id="ev-region" value={region} onChange={(e) => setRegion(e.target.value)} className={inputCls} placeholder={__dlnsSiteText("frontend_pages.BracketAdmin_EU")} />
         </label>
       </div>
       <div className="grid md:grid-cols-2 gap-3 max-w-xl">
@@ -312,7 +307,7 @@ function CreateEvent({ onCreated, onCancel, defaultBanPattern, defaultBansPerTea
       </div>
 
       <div className="space-y-2">
-        <span className="text-sm text-gray-300">Format</span>
+        <span className="text-sm text-gray-300">{__dlnsSiteText("frontend_pages.BracketAdmin_Format")}</span>
         <div className="flex flex-wrap gap-2">
           {[
             ['gauntlet', 'Gauntlet (Challenger → Finals)'],
@@ -330,16 +325,16 @@ function CreateEvent({ onCreated, onCancel, defaultBanPattern, defaultBansPerTea
               {label}
             </button>
           ))}
-          <span className="text-xs text-gray-500 self-center">Double elim, round robin and swiss come later.</span>
+          <span className="text-xs text-gray-500 self-center">{__dlnsSiteText("frontend_pages.BracketAdmin_Double_elim_round_robin_and_swiss_come_later")}</span>
         </div>
       </div>
 
       {format === 'gauntlet' ? (
         <div className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-sm text-gray-300">Rounds (each winner moves up to the next)</span>
+            <span className="text-sm text-gray-300">{__dlnsSiteText("frontend_pages.BracketAdmin_Rounds_each_winner_moves_up_to_the_next")}</span>
             <button type="button" onClick={toggleQualifiers} className="text-xs px-2 py-1 rounded border border-emerald-500/40 text-emerald-300 hover:bg-emerald-600/20">
-              {hasQualifiers ? '− Remove Qualifiers' : '+ Add Qualifiers before Challenger'}
+              {hasQualifiers ? __dlnsSiteText("frontend_pages.BracketAdmin_Remove_Qualifiers") : __dlnsSiteText("frontend_pages.BracketAdmin_Add_Qualifiers_before_Challenger")}
             </button>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -348,21 +343,20 @@ function CreateEvent({ onCreated, onCancel, defaultBanPattern, defaultBansPerTea
                 <div className="flex items-center gap-1 rounded-lg border border-gray-700 bg-gray-900/60 px-2 py-1">
                   <input
                     id={`round-name-${i}`}
-                    aria-label="Round name"
+                    aria-label={__dlnsSiteText("frontend_pages.BracketAdmin_Round_name")}
                     value={r.name}
                     onChange={(e) => updateRound(i, 'name', e.target.value)}
                     className="bg-transparent text-white text-sm w-28 outline-none"
                   />
                   <select
                     id={`round-bo-${i}`}
-                    aria-label="Best of"
+                    aria-label={__dlnsSiteText("frontend_pages.BracketAdmin_Best_of")}
                     value={r.best_of}
                     onChange={(e) => updateRound(i, 'best_of', Number(e.target.value))}
                     className="bg-gray-800 text-gray-200 text-xs rounded px-1 py-0.5"
                   >
                     {[1, 3, 5, 7].map((n) => (
-                      <option key={n} value={n}>
-                        Bo{n}
+                      <option key={n} value={n}>{__dlnsSiteText("frontend_pages.BracketAdmin_Bo_3")}{n}
                       </option>
                     ))}
                   </select>
@@ -371,56 +365,52 @@ function CreateEvent({ onCreated, onCancel, defaultBanPattern, defaultBansPerTea
               </React.Fragment>
             ))}
           </div>
-          <p className="text-xs text-gray-500">
-            Needs {rounds.length + 1} teams. Seed 1 is the defending champion and waits in {rounds[rounds.length - 1]?.name || 'the last round'}; the
-            two lowest seeds play {rounds[0]?.name || 'round 1'}.
+          <p className="text-xs text-gray-500">{__dlnsSiteText("frontend_pages.BracketAdmin_Needs")}{rounds.length + 1}{__dlnsSiteText("frontend_pages.BracketAdmin_teams_Seed_1_is_the_defending_champion_and_wait")}{rounds[rounds.length - 1]?.name || __dlnsSiteText("frontend_pages.BracketAdmin_the_last_round")}{__dlnsSiteText("frontend_pages.BracketAdmin_the_two_lowest_seeds_play")}{rounds[0]?.name || __dlnsSiteText("frontend_pages.BracketAdmin_round_1")}.
           </p>
         </div>
       ) : (
         <div className="grid md:grid-cols-3 gap-3">
           <label className={labelCls}>
-            <span className="text-gray-300">Best of (all rounds)</span>
+            <span className="text-gray-300">{__dlnsSiteText("frontend_pages.BracketAdmin_Best_of_all_rounds")}</span>
             <select id="elim-bo" value={elimBo} onChange={(e) => setElimBo(Number(e.target.value))} className={inputCls}>
               {[1, 3, 5].map((n) => (
-                <option key={n} value={n}>
-                  Bo{n}
+                <option key={n} value={n}>{__dlnsSiteText("frontend_pages.BracketAdmin_Bo_4")}{n}
                 </option>
               ))}
             </select>
           </label>
           <label className={labelCls}>
-            <span className="text-gray-300">Final best of</span>
+            <span className="text-gray-300">{__dlnsSiteText("frontend_pages.BracketAdmin_Final_best_of")}</span>
             <select id="elim-final-bo" value={finalBo} onChange={(e) => setFinalBo(Number(e.target.value))} className={inputCls}>
               {[1, 3, 5, 7].map((n) => (
-                <option key={n} value={n}>
-                  Bo{n}
+                <option key={n} value={n}>{__dlnsSiteText("frontend_pages.BracketAdmin_Bo_5")}{n}
                 </option>
               ))}
             </select>
           </label>
           <div className="text-xs text-gray-400 self-end pb-2">
             {elimRounds
-              ? `${teams.length} teams → ${elimRounds} rounds, ${elimSize - 1} series${elimSize > teams.length ? `, ${elimSize - teams.length} byes` : ''}.`
-              : 'Paste at least 2 teams.'}
+              ? __dlnsSiteText("frontend_pages.BracketAdmin_value1_teams_value2_rounds_value3_series_value4", { value1: `${teams.length}`, value2: `${elimRounds}`, value3: `${elimSize - 1}`, value4: `${elimSize > teams.length ? `, ${elimSize - teams.length} byes` : ''}` })
+              : __dlnsSiteText("frontend_pages.BracketAdmin_Paste_at_least_2_teams")}
           </div>
         </div>
       )}
 
       <label className={`${labelCls} block`}>
-        <span className="text-gray-300">Teams in seed order, one per line {format === 'gauntlet' && '(optional, can be filled per series later)'}</span>
+        <span className="text-gray-300">{__dlnsSiteText("frontend_pages.BracketAdmin_Teams_in_seed_order_one_per_line")}{format === 'gauntlet' && __dlnsSiteText("frontend_pages.BracketAdmin_optional_can_be_filled_per_series_later")}</span>
         <textarea
           id="ev-teams"
           value={teamsText}
           onChange={(e) => setTeamsText(e.target.value)}
           rows={6}
           className={`${inputCls} font-mono`}
-          placeholder={'Leviathan\nBuff Enjoyers\nAbrahams'}
+          placeholder={__dlnsSiteText("frontend_pages.BracketAdmin_Team_names_example")}
         />
       </label>
 
       {error && <div className="text-sm text-red-300">{error}</div>}
       <button type="submit" disabled={saving} className={btnPrimary}>
-        {saving ? 'Creating…' : 'Create bracket'}
+        {saving ? __dlnsSiteText("frontend_pages.BracketAdmin_Creating") : __dlnsSiteText("frontend_pages.BracketAdmin_Create_bracket")}
       </button>
     </form>
   );
@@ -440,9 +430,9 @@ function SeriesCard({ series, selected, onSelect }) {
     return (
       <div className={`flex justify-between gap-2 px-2 py-1 ${won ? 'font-semibold text-white' : 'text-gray-300'}`}>
         <span className={`truncate ${!name ? 'italic text-gray-500' : ''} ${fed ? 'text-emerald-300' : ''} ${dq === slot ? 'line-through' : ''}`}>
-          {name || 'TBD'}
+          {name || __dlnsSiteText("frontend_pages.BracketAdmin_TBD_3")}
         </span>
-        <span className="font-mono tabular-nums">{dq === slot ? 'DQ' : dq ? 'W' : series.status === 'pending' ? '' : score}</span>
+        <span className="font-mono tabular-nums">{dq === slot ? __dlnsSiteText("frontend_pages.BracketAdmin_DQ") : dq ? __dlnsSiteText("frontend_pages.BracketAdmin_W") : series.status === 'pending' ? '' : score}</span>
       </div>
     );
   };
@@ -459,8 +449,7 @@ function SeriesCard({ series, selected, onSelect }) {
       {row('team_b')}
       <div className="border-t border-dashed border-gray-700/70 px-2 py-0.5 text-[11px] text-gray-500 font-mono flex justify-between">
         <span>{series.id}</span>
-        <span>
-          Bo{series.best_of} · {series.status}
+        <span>{__dlnsSiteText("frontend_pages.BracketAdmin_Bo_6")}{series.best_of} · {series.status}
         </span>
       </div>
     </button>
@@ -484,7 +473,7 @@ export function Board({ event, selectedId, onSelect }) {
         {(event.rounds || []).map((r) => (
           <div key={r.round} className="space-y-3">
             <div className="text-xs uppercase tracking-wider text-gray-400 text-center">
-              {r.name} <span className="text-gray-600">· Bo{r.best_of}</span>
+              {r.name} <span className="text-gray-600">{__dlnsSiteText("frontend_pages.BracketAdmin_Bo")}{r.best_of}</span>
             </div>
             <div className="flex flex-col gap-3 justify-around">
               {(byRound.get(r.round) || []).map((s) => (
@@ -617,23 +606,18 @@ function BanDraft({ gameIndex, draft, pattern, perTeam, onChange, heroes, sorted
         className="w-full flex justify-between px-2 py-1 text-xs text-gray-300"
         aria-expanded={open}
       >
-        <span>
-          Bans ({filled}/{slots})
-          {patternOf(pattern) === 'ROUND' ? ' · Round-based' : filled > 0 && ` · ${names[draft.first]} first`}
+        <span>{__dlnsSiteText("frontend_pages.BracketAdmin_Bans")}{filled}/{slots})
+          {patternOf(pattern) === 'ROUND' ? __dlnsSiteText("frontend_pages.BracketAdmin_Round_based") : filled > 0 && __dlnsSiteText("frontend_pages.BracketAdmin_value1_first", { value1: `${names[draft.first]}` })}
         </span>
-        <span className="text-gray-500">{open ? 'Hide' : 'Edit'}</span>
+        <span className="text-gray-500">{open ? __dlnsSiteText("frontend_pages.BracketAdmin_Hide") : __dlnsSiteText("frontend_pages.BracketAdmin_Edit")}</span>
       </button>
       {open && (
         <div className="px-2 pb-2 space-y-1.5">
           {patternOf(pattern) === 'ROUND' ? (
-            <div className="text-xs text-gray-400">
-              Each team bans once in each round; neither team bans first.
-            </div>
+            <div className="text-xs text-gray-400">{__dlnsSiteText("frontend_pages.BracketAdmin_Each_team_bans_once_in_each_round_neither_team_")}</div>
           ) : (
             <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label={`Game ${gameIndex + 1} first ban`}>
-              <span className="text-xs text-gray-400" title="The ban order is set per event in Edit event">
-                Order {BAN_PATTERNS[patternOf(pattern)]} · First ban:
-              </span>
+              <span className="text-xs text-gray-400" title={__dlnsSiteText("frontend_pages.BracketAdmin_The_ban_order_is_set_per_event_in_Edit_event")}>{__dlnsSiteText("frontend_pages.BracketAdmin_Order")}{BAN_PATTERNS[patternOf(pattern)]}{__dlnsSiteText("frontend_pages.BracketAdmin_First_ban")}</span>
               {['team_a', 'team_b'].map((slot) => (
                 <button
                   key={slot}
@@ -658,13 +642,13 @@ function BanDraft({ gameIndex, draft, pattern, perTeam, onChange, heroes, sorted
               {patternOf(pattern) === 'ROUND' && i % 2 === 0 && (
                 <div className="pt-1 text-xs font-semibold uppercase tracking-wide text-gray-400">
                   {rounds === 2
-                    ? (i === 0 ? 'First round of bans' : 'Second round of bans')
-                    : `Round ${i / 2 + 1} of ${rounds}`}
+                    ? (i === 0 ? __dlnsSiteText("frontend_pages.BracketAdmin_First_round_of_bans") : __dlnsSiteText("frontend_pages.BracketAdmin_Second_round_of_bans"))
+                    : __dlnsSiteText("frontend_pages.BracketAdmin_Round_value1_of_value2", { value1: `${i / 2 + 1}`, value2: `${rounds}` })}
                 </div>
               )}
               <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-mono text-gray-400 w-12">
-                {patternOf(pattern) === 'ROUND' ? `Ban ${(i % 2) + 1}` : `Ban ${i + 1}`}
+                {patternOf(pattern) === 'ROUND' ? __dlnsSiteText("frontend_pages.BracketAdmin_Ban_value1", { value1: `${(i % 2) + 1}` }) : __dlnsSiteText("frontend_pages.BracketAdmin_Ban_value1_2", { value1: `${i + 1}` })}
               </span>
               <span className="text-xs text-gray-300 w-32 truncate">
                 {names[patternOf(pattern) === 'ROUND' && draft.teams?.[i] ? draft.teams[i] : banTeam(draft.first, i, pattern, perTeam)]}
@@ -676,7 +660,7 @@ function BanDraft({ gameIndex, draft, pattern, perTeam, onChange, heroes, sorted
                 onChange={(e) => setHero(i, e.target.value)}
                 className="bg-gray-900 border border-gray-700 rounded px-2 py-1 text-xs text-gray-200 min-w-[9rem]"
               >
-                <option value="">No ban</option>
+                <option value="">{__dlnsSiteText("frontend_pages.BracketAdmin_No_ban")}</option>
                 {sortedHeroes.map(([id, name]) => (
                   <option key={id} value={id} disabled={taken.has(id) && id !== hero}>
                     {name}
@@ -726,12 +710,10 @@ function CheckLine({ check, teamA, teamB }) {
       className={`text-xs rounded border-l-2 px-2 py-1 ${
         weak ? 'border-amber-400 bg-amber-900/20 text-amber-100' : 'border-emerald-400 bg-emerald-900/20 text-emerald-100'
       }`}
-    >
-      Known players: {teamA || 'Team A'} {c.known.team_a}, {teamB || 'Team B'} {c.known.team_b} of {c.player_count} · {sideText}
+    >{__dlnsSiteText("frontend_pages.BracketAdmin_Known_players")}{teamA || __dlnsSiteText("frontend_pages.BracketAdmin_Team_A_2")} {c.known.team_a}, {teamB || __dlnsSiteText("frontend_pages.BracketAdmin_Team_B_2")} {c.known.team_b}{__dlnsSiteText("frontend_pages.BracketAdmin_of")}{c.player_count} · {sideText}
       {winnerName && (
         <>
-          {' '}
-          · Looks like <b>{winnerName} won</b>
+          {' '}{__dlnsSiteText("frontend_pages.BracketAdmin_Looks_like")}<b>{winnerName}{__dlnsSiteText("frontend_pages.BracketAdmin_won")}</b>
         </>
       )}
       {formatDuration(c.duration_s) && ` · ${formatDuration(c.duration_s)}`}
@@ -855,7 +837,7 @@ function SeriesEditor({ event, series, onSaved, onDemosParsed = () => {} }) {
         <h2 className="text-base font-semibold text-white">
           {roundName} · <span className="font-mono text-gray-400">{series.id}</span>
         </h2>
-        <span className="text-xs px-2 py-0.5 rounded bg-gray-700/60 text-gray-200">Bo{series.best_of}</span>
+        <span className="text-xs px-2 py-0.5 rounded bg-gray-700/60 text-gray-200">{__dlnsSiteText("frontend_pages.BracketAdmin_Bo_2")}{series.best_of}</span>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
@@ -865,7 +847,7 @@ function SeriesEditor({ event, series, onSaved, onDemosParsed = () => {} }) {
         ].map(([slot, label, fed]) => (
           <label key={slot} className={labelCls}>
             <span className="text-gray-300">
-              {label} {fed && <span className="text-emerald-400 text-xs">(advanced automatically)</span>}
+              {label} {fed && <span className="text-emerald-400 text-xs">{__dlnsSiteText("frontend_pages.BracketAdmin_advanced_automatically")}</span>}
             </span>
             <input
               id={`series-${slot}`}
@@ -873,33 +855,33 @@ function SeriesEditor({ event, series, onSaved, onDemosParsed = () => {} }) {
               onChange={(e) => setForm((f) => ({ ...f, [slot]: e.target.value }))}
               disabled={fed}
               className={`${inputCls} disabled:opacity-70`}
-              placeholder="TBD"
+              placeholder={__dlnsSiteText("frontend_pages.BracketAdmin_TBD")}
             />
           </label>
         ))}
       </div>
 
       <label className={`${labelCls} block`}>
-        <span className="text-gray-300">Series VOD</span>
-        <input id="series-vod" value={form.vod} onChange={(e) => setForm((f) => ({ ...f, vod: e.target.value }))} className={inputCls} placeholder="https://youtube.com/…" />
+        <span className="text-gray-300">{__dlnsSiteText("frontend_pages.BracketAdmin_Series_VOD")}</span>
+        <input id="series-vod" value={form.vod} onChange={(e) => setForm((f) => ({ ...f, vod: e.target.value }))} className={inputCls} placeholder={__dlnsSiteText("frontend_pages.BracketAdmin_https_youtube_com")} />
       </label>
 
       <div className="max-w-xs space-y-1">
         <label className={labelCls}>
-          <span className="text-gray-300">Ban order for this series</span>
+          <span className="text-gray-300">{__dlnsSiteText("frontend_pages.BracketAdmin_Ban_order_for_this_series")}</span>
           <select
             id="series-ban-pattern"
             value={form.ban_pattern}
             onChange={(e) => setForm((f) => ({ ...f, ban_pattern: e.target.value }))}
             className={inputCls}
           >
-            <option value="">Event default ({BAN_PATTERNS[patternOf(event.ban_pattern)]})</option>
+            <option value="">{__dlnsSiteText("frontend_pages.BracketAdmin_Event_default")}{BAN_PATTERNS[patternOf(event.ban_pattern)]})</option>
             {Object.entries(BAN_PATTERNS).map(([key, label]) => (
               <option key={key} value={key}>{label}</option>
             ))}
           </select>
         </label>
-        <p className="text-xs text-gray-500">Use round-based bans here when first pick is unknown. Other series keep the event default.</p>
+        <p className="text-xs text-gray-500">{__dlnsSiteText("frontend_pages.BracketAdmin_Use_round_based_bans_here_when_first_pick_is_un")}</p>
       </div>
 
       <div className="space-y-3">
@@ -907,7 +889,7 @@ function SeriesEditor({ event, series, onSaved, onDemosParsed = () => {} }) {
           const afterDq = dq && i + 1 > Number(dq.after_game || 0);
           return (
             <div key={i} className={`grid grid-cols-[4.5rem_1fr] gap-2 items-start ${afterDq ? 'opacity-50' : ''}`}>
-              <div className="text-sm text-gray-300 font-mono pt-2">Game {i + 1}</div>
+              <div className="text-sm text-gray-300 font-mono pt-2">{__dlnsSiteText("frontend_pages.BracketAdmin_Game")}{i + 1}</div>
               <div className="space-y-1.5 min-w-0">
                 <div className="flex flex-wrap gap-2 items-center">
                   <input
@@ -917,10 +899,10 @@ function SeriesEditor({ event, series, onSaved, onDemosParsed = () => {} }) {
                     onBlur={(e) => e.target.value && !g.unavailable && runCheck(i, e.target.value.trim())}
                     disabled={g.forfeit}
                     className={`${inputCls} font-mono flex-1 min-w-[9rem] w-auto`}
-                    placeholder={g.forfeit ? 'Forfeit, no ID' : g.unavailable ? 'Match ID if known (optional)' : 'Match ID'}
+                    placeholder={g.forfeit ? __dlnsSiteText("frontend_pages.BracketAdmin_Forfeit_no_ID") : g.unavailable ? __dlnsSiteText("frontend_pages.BracketAdmin_Match_ID_if_known_optional") : __dlnsSiteText("frontend_pages.BracketAdmin_Match_ID")}
                     inputMode="numeric"
                   />
-                  <label className="text-xs text-gray-300 flex items-center gap-1" title="Played, but the API can't fetch it (e.g. a private lobby). Counts with your winner pick, without match stats.">
+                  <label className="text-xs text-gray-300 flex items-center gap-1" title={__dlnsSiteText("frontend_pages.BracketAdmin_Played_but_the_API_can_t_fetch_it_e_g_a_private")}>
                     <input
                       type="checkbox"
                       checked={g.unavailable}
@@ -928,38 +910,30 @@ function SeriesEditor({ event, series, onSaved, onDemosParsed = () => {} }) {
                         setGame(i, { unavailable: e.target.checked, forfeit: false });
                         if (e.target.checked) setChecks((c) => ({ ...c, [i]: null }));
                       }}
-                    />
-                    N/A (private)
-                  </label>
+                    />{__dlnsSiteText("frontend_pages.BracketAdmin_N_A_private")}</label>
                   <label className="text-xs text-gray-300 flex items-center gap-1">
-                    <input type="checkbox" checked={g.forfeit} onChange={(e) => setGame(i, { forfeit: e.target.checked, unavailable: false })} />
-                    Forfeit
-                  </label>
+                    <input type="checkbox" checked={g.forfeit} onChange={(e) => setGame(i, { forfeit: e.target.checked, unavailable: false })} />{__dlnsSiteText("frontend_pages.BracketAdmin_Forfeit")}</label>
                   {form.games.length > 1 && (
                     <button
                       type="button"
                       onClick={() => setForm((f) => ({ ...f, games: f.games.filter((_, idx) => idx !== i) }))}
                       className="text-xs text-red-300 hover:text-red-200"
-                    >
-                      Remove
-                    </button>
+                    >{__dlnsSiteText("frontend_pages.BracketAdmin_Remove")}</button>
                   )}
                 </div>
-                {checks[i]?.loading && <div className="text-xs text-gray-400">Checking…</div>}
+                {checks[i]?.loading && <div className="text-xs text-gray-400">{__dlnsSiteText("frontend_pages.BracketAdmin_Checking")}</div>}
                 <CheckLine check={checks[i]?.loading ? null : checks[i]} teamA={teamA} teamB={teamB} />
                 {g.unavailable && (
-                  <div className="text-xs rounded border-l-2 border-yellow-500 bg-yellow-900/20 px-2 py-1 text-yellow-100">
-                    Not fetched from the API. Saved with your winner pick only, so it counts in the score and standings but has no player stats.
-                  </div>
+                  <div className="text-xs rounded border-l-2 border-yellow-500 bg-yellow-900/20 px-2 py-1 text-yellow-100">{__dlnsSiteText("frontend_pages.BracketAdmin_Not_fetched_from_the_API_Saved_with_your_winner")}</div>
                 )}
                 {g.ingested && !checks[i] && !g.unavailable && !g.forfeit && (
-                  <div className="text-xs text-gray-500">In stats. Change the ID to replace it; the old match is removed on save.</div>
+                  <div className="text-xs text-gray-500">{__dlnsSiteText("frontend_pages.BracketAdmin_In_stats_Change_the_ID_to_replace_it_the_old_ma")}</div>
                 )}
                 {g.match_id && g.match_id in demoByMatch && !g.unavailable && !g.forfeit && (
                   <DemoLine demo={demoByMatch[g.match_id]} matchId={g.match_id} />
                 )}
                 <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label={`Game ${i + 1} winner`}>
-                  <span className="text-xs text-gray-400">{g.forfeit ? 'Who won the forfeit?' : g.unavailable ? 'Who won? (required for N/A)' : 'Who won?'}</span>
+                  <span className="text-xs text-gray-400">{g.forfeit ? __dlnsSiteText("frontend_pages.BracketAdmin_Who_won_the_forfeit") : g.unavailable ? __dlnsSiteText("frontend_pages.BracketAdmin_Who_won_required_for_N_A") : __dlnsSiteText("frontend_pages.BracketAdmin_Who_won")}</span>
                   {[
                     ['team_a', teamA || 'Team A'],
                     ['team_b', teamB || 'Team B'],
@@ -998,56 +972,48 @@ function SeriesEditor({ event, series, onSaved, onDemosParsed = () => {} }) {
           );
         })}
         {form.games.length < series.best_of && (
-          <button type="button" onClick={() => setForm((f) => ({ ...f, games: [...f.games, { match_id: '', forfeit: false, unavailable: false, placeholder_id: null, winner: '', vod: '', bans: toBanForm(undefined, banPattern, perTeam) }] }))} className={btnGhost}>
-            + Add game
-          </button>
+          <button type="button" onClick={() => setForm((f) => ({ ...f, games: [...f.games, { match_id: '', forfeit: false, unavailable: false, placeholder_id: null, winner: '', vod: '', bans: toBanForm(undefined, banPattern, perTeam) }] }))} className={btnGhost}>{__dlnsSiteText("frontend_pages.BracketAdmin_Add_game")}</button>
         )}
       </div>
 
       {dq ? (
         <div className="rounded-lg border border-orange-500/60 bg-orange-900/15 p-3 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-orange-200">Disqualification</h3>
-            <span className="text-xs text-orange-300">Overrides game results</span>
+            <h3 className="text-sm font-semibold text-orange-200">{__dlnsSiteText("frontend_pages.BracketAdmin_Disqualification")}</h3>
+            <span className="text-xs text-orange-300">{__dlnsSiteText("frontend_pages.BracketAdmin_Overrides_game_results")}</span>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <label className={labelCls}>
-              <span className="text-gray-300">Team disqualified</span>
+              <span className="text-gray-300">{__dlnsSiteText("frontend_pages.BracketAdmin_Team_disqualified")}</span>
               <select id="dq-team" value={dq.team} onChange={(e) => setForm((f) => ({ ...f, dq: { ...f.dq, team: e.target.value } }))} className={inputCls}>
-                <option value="team_a">{teamA || 'Team A'}</option>
-                <option value="team_b">{teamB || 'Team B'}</option>
+                <option value="team_a">{teamA || __dlnsSiteText("frontend_pages.BracketAdmin_Team_A_3")}</option>
+                <option value="team_b">{teamB || __dlnsSiteText("frontend_pages.BracketAdmin_Team_B_3")}</option>
               </select>
             </label>
             <label className={labelCls}>
-              <span className="text-gray-300">After game</span>
+              <span className="text-gray-300">{__dlnsSiteText("frontend_pages.BracketAdmin_After_game")}</span>
               <select id="dq-after" value={dq.after_game} onChange={(e) => setForm((f) => ({ ...f, dq: { ...f.dq, after_game: Number(e.target.value) } }))} className={inputCls}>
-                <option value={0}>Before any game</option>
+                <option value={0}>{__dlnsSiteText("frontend_pages.BracketAdmin_Before_any_game")}</option>
                 {form.games.map((_, i) => (
-                  <option key={i} value={i + 1}>
-                    Game {i + 1}
+                  <option key={i} value={i + 1}>{__dlnsSiteText("frontend_pages.BracketAdmin_Game_2")}{i + 1}
                   </option>
                 ))}
               </select>
             </label>
           </div>
           <label className={`${labelCls} block`}>
-            <span className="text-gray-300">Reason (shown on the site)</span>
-            <input id="dq-reason" value={dq.reason || ''} onChange={(e) => setForm((f) => ({ ...f, dq: { ...f.dq, reason: e.target.value } }))} className={inputCls} placeholder="Ineligible player in Game 1" />
+            <span className="text-gray-300">{__dlnsSiteText("frontend_pages.BracketAdmin_Reason_shown_on_the_site")}</span>
+            <input id="dq-reason" value={dq.reason || ''} onChange={(e) => setForm((f) => ({ ...f, dq: { ...f.dq, reason: e.target.value } }))} className={inputCls} placeholder={__dlnsSiteText("frontend_pages.BracketAdmin_Ineligible_player_in_Game_1")} />
           </label>
           <fieldset className="space-y-1 text-sm text-gray-200">
-            <legend className="text-gray-300 mb-1">Played games</legend>
+            <legend className="text-gray-300 mb-1">{__dlnsSiteText("frontend_pages.BracketAdmin_Played_games")}</legend>
             <label className="flex items-center gap-2">
-              <input type="radio" name="dq-played" checked={dq.played_games !== 'void'} onChange={() => setForm((f) => ({ ...f, dq: { ...f.dq, played_games: 'keep' } }))} />
-              Keep stats (games count as played)
-            </label>
+              <input type="radio" name="dq-played" checked={dq.played_games !== 'void'} onChange={() => setForm((f) => ({ ...f, dq: { ...f.dq, played_games: 'keep' } }))} />{__dlnsSiteText("frontend_pages.BracketAdmin_Keep_stats_games_count_as_played")}</label>
             <label className="flex items-center gap-2">
-              <input type="radio" name="dq-played" checked={dq.played_games === 'void'} onChange={() => setForm((f) => ({ ...f, dq: { ...f.dq, played_games: 'void' } }))} />
-              Void (games are left out of stats)
-            </label>
+              <input type="radio" name="dq-played" checked={dq.played_games === 'void'} onChange={() => setForm((f) => ({ ...f, dq: { ...f.dq, played_games: 'void' } }))} />{__dlnsSiteText("frontend_pages.BracketAdmin_Void_games_are_left_out_of_stats")}</label>
           </fieldset>
           <p className="text-xs text-gray-400">
-            {(dq.team === 'team_a' ? teamB : teamA) || 'The other team'} advances. Games after the DQ stay listed but are left out of stats (removed if already added).
-          </p>
+            {(dq.team === 'team_a' ? teamB : teamA) || __dlnsSiteText("frontend_pages.BracketAdmin_The_other_team")}{__dlnsSiteText("frontend_pages.BracketAdmin_advances_Games_after_the_DQ_stay_listed_but_are")}</p>
         </div>
       ) : null}
 
@@ -1064,7 +1030,7 @@ function SeriesEditor({ event, series, onSaved, onDemosParsed = () => {} }) {
 
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={() => save()} disabled={saving} className={btnPrimary}>
-          {saving ? 'Saving…' : 'Save series'}
+          {saving ? __dlnsSiteText("frontend_pages.BracketAdmin_Saving") : __dlnsSiteText("frontend_pages.BracketAdmin_Save_series")}
         </button>
         <button
           type="button"
@@ -1076,12 +1042,10 @@ function SeriesEditor({ event, series, onSaved, onDemosParsed = () => {} }) {
           }
           className="text-xs px-3 py-2 rounded border border-orange-500/60 text-orange-200 hover:bg-orange-700/20"
         >
-          {dq ? 'Undo disqualification' : 'Disqualify a team'}
+          {dq ? __dlnsSiteText("frontend_pages.BracketAdmin_Undo_disqualification") : __dlnsSiteText("frontend_pages.BracketAdmin_Disqualify_a_team")}
         </button>
       </div>
-      <p className="text-xs text-gray-500">
-        On save, games are fetched from the API, written to the database and matches.json, and the winner moves to the next slot.
-      </p>
+      <p className="text-xs text-gray-500">{__dlnsSiteText("frontend_pages.BracketAdmin_On_save_games_are_fetched_from_the_API_written_")}</p>
     </section>
   );
 }
@@ -1185,7 +1149,7 @@ function EventEditor({ event, onChanged, onClose, onDemosParsed = () => {} }) {
           followDemoInto(data.job_id, demoFollow, setJob, () => onDemosParsed(event.id));
         }
       } else {
-        setJob({ status: 'done', message: 'Saved. No games to re-import.' });
+        setJob({ status: 'done', message: __dlnsSiteText("frontend_pages.BracketAdmin_Saved_No_games_to_re_import") });
       }
       await onChanged();
     });
@@ -1209,19 +1173,17 @@ function EventEditor({ event, onChanged, onClose, onDemosParsed = () => {} }) {
   return (
     <section className={sectionCls}>
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-white uppercase tracking-wider">Edit event</h2>
-        <button type="button" onClick={onClose} className={btnGhost}>
-          Close
-        </button>
+        <h2 className="text-sm font-semibold text-white uppercase tracking-wider">{__dlnsSiteText("frontend_pages.BracketAdmin_Edit_event")}</h2>
+        <button type="button" onClick={onClose} className={btnGhost}>{__dlnsSiteText("frontend_pages.BracketAdmin_Close")}</button>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <label className={labelCls}>
-          <span className="text-gray-300">Title</span>
+          <span className="text-gray-300">{__dlnsSiteText("frontend_pages.BracketAdmin_Title")}</span>
           <input id="edit-title" value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} className={inputCls} />
         </label>
         <label className={labelCls}>
-          <span className="text-gray-300">Week</span>
+          <span className="text-gray-300">{__dlnsSiteText("frontend_pages.BracketAdmin_Week_2")}</span>
           <input
             id="edit-week"
             type="number"
@@ -1231,14 +1193,14 @@ function EventEditor({ event, onChanged, onClose, onDemosParsed = () => {} }) {
           />
         </label>
         <label className={labelCls}>
-          <span className="text-gray-300">Region</span>
+          <span className="text-gray-300">{__dlnsSiteText("frontend_pages.BracketAdmin_Region_2")}</span>
           <input id="edit-region" value={form.region} onChange={(e) => setForm((f) => ({ ...f, region: e.target.value }))} className={inputCls} />
         </label>
       </div>
       <div className="grid md:grid-cols-2 gap-3 max-w-xl">
         <div className="space-y-1">
           <BanPatternSelect id="edit-ban-pattern" value={form.ban_pattern} onChange={(v) => setForm((f) => ({ ...f, ban_pattern: v }))} />
-          <p className="text-xs text-gray-500">Default for the event; individual series can override this setting.</p>
+          <p className="text-xs text-gray-500">{__dlnsSiteText("frontend_pages.BracketAdmin_Default_for_the_event_individual_series_can_ove")}</p>
         </div>
         <div className="space-y-1">
           <BansPerTeamSelect
@@ -1246,12 +1208,12 @@ function EventEditor({ event, onChanged, onClose, onDemosParsed = () => {} }) {
             value={form.bans_per_team}
             onChange={(v) => setForm((f) => ({ ...f, bans_per_team: v }))}
           />
-          <p className="text-xs text-gray-500">Changing this only affects ban drafts you edit after saving.</p>
+          <p className="text-xs text-gray-500">{__dlnsSiteText("frontend_pages.BracketAdmin_Changing_this_only_affects_ban_drafts_you_edit_")}</p>
         </div>
       </div>
 
       <div className="space-y-2">
-        <h3 className="text-xs uppercase tracking-wider text-gray-400">Rounds</h3>
+        <h3 className="text-xs uppercase tracking-wider text-gray-400">{__dlnsSiteText("frontend_pages.BracketAdmin_Rounds")}</h3>
         {form.rounds.map((r) => (
           <div key={r.round} className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-mono text-gray-500 w-6">{r.round}</span>
@@ -1268,8 +1230,7 @@ function EventEditor({ event, onChanged, onClose, onDemosParsed = () => {} }) {
               className={`${inputCls} w-auto`}
             >
               {BEST_OF_CHOICES.map((n) => (
-                <option key={n} value={n}>
-                  Bo{n}
+                <option key={n} value={n}>{__dlnsSiteText("frontend_pages.BracketAdmin_Bo_7")}{n}
                 </option>
               ))}
             </select>
@@ -1278,7 +1239,7 @@ function EventEditor({ event, onChanged, onClose, onDemosParsed = () => {} }) {
       </div>
 
       <div className="space-y-2">
-        <h3 className="text-xs uppercase tracking-wider text-gray-400">Teams</h3>
+        <h3 className="text-xs uppercase tracking-wider text-gray-400">{__dlnsSiteText("frontend_pages.BracketAdmin_Teams")}</h3>
         {series.map((s) => (
           <div key={s.id} className="grid grid-cols-[7rem_1fr_1fr] gap-2 items-center">
             <span className="text-xs text-gray-400 truncate">
@@ -1286,9 +1247,8 @@ function EventEditor({ event, onChanged, onClose, onDemosParsed = () => {} }) {
             </span>
             {['team_a', 'team_b'].map((slot) =>
               form.teams[s.id]?.[slot] === null ? (
-                <span key={slot} className="text-xs text-emerald-300 truncate px-1" title="Filled by the winner of the round before">
-                  {s[slot] || 'TBD'} (advanced)
-                </span>
+                <span key={slot} className="text-xs text-emerald-300 truncate px-1" title={__dlnsSiteText("frontend_pages.BracketAdmin_Filled_by_the_winner_of_the_round_before")}>
+                  {s[slot] || __dlnsSiteText("frontend_pages.BracketAdmin_TBD_4")}{__dlnsSiteText("frontend_pages.BracketAdmin_advanced")}</span>
               ) : (
                 <input
                   key={slot}
@@ -1296,7 +1256,7 @@ function EventEditor({ event, onChanged, onClose, onDemosParsed = () => {} }) {
                   value={form.teams[s.id]?.[slot] ?? ''}
                   onChange={(e) => setTeam(s.id, slot, e.target.value)}
                   className={inputCls}
-                  placeholder="TBD"
+                  placeholder={__dlnsSiteText("frontend_pages.BracketAdmin_TBD_2")}
                 />
               ),
             )}
@@ -1316,21 +1276,20 @@ function EventEditor({ event, onChanged, onClose, onDemosParsed = () => {} }) {
       <JobStatus job={job} />
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" onClick={() => save()} disabled={busy} className={btnPrimary}>
-          {busy ? 'Saving…' : 'Save and re-import'}
+          {busy ? __dlnsSiteText("frontend_pages.BracketAdmin_Saving_2") : __dlnsSiteText("frontend_pages.BracketAdmin_Save_and_re_import")}
         </button>
         <span className="text-xs text-gray-500">
           {played.length
-            ? `Re-imports ${played.length} series (${gameCount} games) so stats and matches.json match these details.`
-            : 'No games yet, so nothing is re-imported.'}
+            ? __dlnsSiteText("frontend_pages.BracketAdmin_Re_imports_value1_series_value2_games_so_stats_", { value1: `${played.length}`, value2: `${gameCount}` })
+            : __dlnsSiteText("frontend_pages.BracketAdmin_No_games_yet_so_nothing_is_re_imported")}
         </span>
       </div>
 
       {event.format === 'gauntlet' && (
         <div className="rounded-lg border border-gray-700/60 p-3 space-y-3">
-          <h3 className="text-xs uppercase tracking-wider text-gray-400">Add an opening round</h3>
-          <p className="text-xs text-gray-500">
-            Goes before {roundName(1)}. Its winner takes the second slot of {roundName(1)}
-            {firstPlayed ? `, unless ${roundName(1)} is already played: then its teams stay as they are` : ''}.
+          <h3 className="text-xs uppercase tracking-wider text-gray-400">{__dlnsSiteText("frontend_pages.BracketAdmin_Add_an_opening_round")}</h3>
+          <p className="text-xs text-gray-500">{__dlnsSiteText("frontend_pages.BracketAdmin_Goes_before")}{roundName(1)}{__dlnsSiteText("frontend_pages.BracketAdmin_Its_winner_takes_the_second_slot_of")}{roundName(1)}
+            {firstPlayed ? __dlnsSiteText("frontend_pages.BracketAdmin_unless_value1_is_already_played_then_its_teams_", { value1: `${roundName(1)}` }) : ''}.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
             <input
@@ -1338,7 +1297,7 @@ function EventEditor({ event, onChanged, onClose, onDemosParsed = () => {} }) {
               value={newRound.name}
               onChange={(e) => setNewRound((r) => ({ ...r, name: e.target.value }))}
               className={inputCls}
-              placeholder="Qualifiers"
+              placeholder={__dlnsSiteText("frontend_pages.BracketAdmin_Qualifiers")}
             />
             <select
               id="new-round-bo"
@@ -1347,8 +1306,7 @@ function EventEditor({ event, onChanged, onClose, onDemosParsed = () => {} }) {
               className={inputCls}
             >
               {BEST_OF_CHOICES.map((n) => (
-                <option key={n} value={n}>
-                  Bo{n}
+                <option key={n} value={n}>{__dlnsSiteText("frontend_pages.BracketAdmin_Bo_8")}{n}
                 </option>
               ))}
             </select>
@@ -1357,29 +1315,26 @@ function EventEditor({ event, onChanged, onClose, onDemosParsed = () => {} }) {
               value={newRound.team_a}
               onChange={(e) => setNewRound((r) => ({ ...r, team_a: e.target.value }))}
               className={inputCls}
-              placeholder="Team A"
+              placeholder={__dlnsSiteText("frontend_pages.BracketAdmin_Team_A")}
             />
             <input
               id="new-round-team-b"
               value={newRound.team_b}
               onChange={(e) => setNewRound((r) => ({ ...r, team_b: e.target.value }))}
               className={inputCls}
-              placeholder="Team B"
+              placeholder={__dlnsSiteText("frontend_pages.BracketAdmin_Team_B")}
             />
           </div>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={addRound} disabled={busy} className={btnGhost}>
-              + Add round
-            </button>
+            <button type="button" onClick={addRound} disabled={busy} className={btnGhost}>{__dlnsSiteText("frontend_pages.BracketAdmin_Add_round")}</button>
             {form.rounds.length > 1 && (
               <button
                 type="button"
                 onClick={removeRound}
                 disabled={busy || firstPlayed}
-                title={firstPlayed ? 'The first round has games' : ''}
+                title={firstPlayed ? __dlnsSiteText("frontend_pages.BracketAdmin_The_first_round_has_games") : ''}
                 className="text-xs px-3 py-2 rounded border border-red-500/40 text-red-300 hover:bg-red-700/20 disabled:opacity-50"
-              >
-                Remove {roundName(1)}
+              >{__dlnsSiteText("frontend_pages.BracketAdmin_Remove_2")}{roundName(1)}
               </button>
             )}
           </div>
@@ -1484,71 +1439,51 @@ export function BracketAdmin() {
     <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-white">Brackets</h1>
-          <p className="text-sm text-gray-400 mt-1">Create an event from a format, then add match IDs and VODs per series as they finish.</p>
+          <h1 className="text-2xl font-bold text-white">{__dlnsSiteText("frontend_pages.BracketAdmin_Brackets")}</h1>
+          <p className="text-sm text-gray-400 mt-1">{__dlnsSiteText("frontend_pages.BracketAdmin_Create_an_event_from_a_format_then_add_match_ID")}</p>
         </div>
         <div className="flex gap-2">
-          <a href="/admin/brackets/view" className={btnGhost}>
-            View submitted data
-          </a>
-          <a href="/admin/matches" className={btnGhost}>
-            Bulk submit / edit matches
-          </a>
+          <a href="/admin/brackets/view" className={btnGhost}>{__dlnsSiteText("frontend_pages.BracketAdmin_View_submitted_data")}</a>
+          <a href="/admin/matches" className={btnGhost}>{__dlnsSiteText("frontend_pages.BracketAdmin_Bulk_submit_edit_matches")}</a>
         </div>
       </div>
 
       {error && (
         <div className="text-sm text-red-300 rounded border border-red-500/40 px-3 py-2 flex justify-between">
           <span>{error}</span>
-          <button type="button" onClick={() => setError('')} className="text-xs">
-            Dismiss
-          </button>
+          <button type="button" onClick={() => setError('')} className="text-xs">{__dlnsSiteText("frontend_pages.BracketAdmin_Dismiss")}</button>
         </div>
       )}
 
       {notice && (
         <div className="text-sm text-amber-100 rounded border border-amber-500/60 bg-amber-500/10 px-3 py-2 flex justify-between gap-3">
           <span className="whitespace-pre-wrap">{notice}</span>
-          <button type="button" onClick={() => setNotice('')} className="text-xs shrink-0">
-            Dismiss
-          </button>
+          <button type="button" onClick={() => setNotice('')} className="text-xs shrink-0">{__dlnsSiteText("frontend_pages.BracketAdmin_Dismiss_2")}</button>
         </div>
       )}
 
       <div className="flex flex-wrap items-center gap-2">
         <select id="event-pick" value={eventId} onChange={(e) => { setEventId(e.target.value); setCreating(false); }} className={`${inputCls} w-auto`}>
-          {!events.length && <option value="">No events yet</option>}
+          {!events.length && <option value="">{__dlnsSiteText("frontend_pages.BracketAdmin_No_events_yet")}</option>}
           {events.map((e) => (
             <option key={e.id} value={e.id}>
               {e.title}
-              {e.week != null ? ` · Week ${e.week}` : ''}
-              {e.region ? ` · ${e.region}` : ''} ({e.format === 'single_elim' ? 'single elim' : e.format})
+              {e.week != null ? __dlnsSiteText("frontend_pages.BracketAdmin_Week_value1", { value1: `${e.week}` }) : ''}
+              {e.region ? ` · ${e.region}` : ''} ({e.format === 'single_elim' ? __dlnsSiteText("frontend_pages.BracketAdmin_single_elim") : e.format})
             </option>
           ))}
         </select>
-        <button type="button" onClick={() => setCreating(true)} className={btnGhost}>
-          + New event
-        </button>
+        <button type="button" onClick={() => setCreating(true)} className={btnGhost}>{__dlnsSiteText("frontend_pages.BracketAdmin_New_event")}</button>
         {event && !creating && !editing && (
-          <button type="button" onClick={() => { setEditing(true); setSelectedId(''); }} className={btnGhost}>
-            Edit event
-          </button>
+          <button type="button" onClick={() => { setEditing(true); setSelectedId(''); }} className={btnGhost}>{__dlnsSiteText("frontend_pages.BracketAdmin_Edit_event_2")}</button>
         )}
         {event && !creating && (
           confirmDelete ? (
-            <span className="flex items-center gap-2 text-xs text-gray-300">
-              Delete this bracket? Games already in stats stay.
-              <button type="button" onClick={() => { setConfirmDelete(false); deleteEvent(); }} className="px-2 py-1 rounded border border-red-500/60 text-red-200">
-                Delete
-              </button>
-              <button type="button" onClick={() => setConfirmDelete(false)} className="px-2 py-1 rounded border border-gray-600">
-                Keep
-              </button>
+            <span className="flex items-center gap-2 text-xs text-gray-300">{__dlnsSiteText("frontend_pages.BracketAdmin_Delete_this_bracket_Games_already_in_stats_stay")}<button type="button" onClick={() => { setConfirmDelete(false); deleteEvent(); }} className="px-2 py-1 rounded border border-red-500/60 text-red-200">{__dlnsSiteText("frontend_pages.BracketAdmin_Delete")}</button>
+              <button type="button" onClick={() => setConfirmDelete(false)} className="px-2 py-1 rounded border border-gray-600">{__dlnsSiteText("frontend_pages.BracketAdmin_Keep")}</button>
             </span>
           ) : (
-            <button type="button" onClick={() => setConfirmDelete(true)} className="text-xs px-3 py-2 rounded border border-red-500/40 text-red-300 hover:bg-red-700/20">
-              Delete bracket
-            </button>
+            <button type="button" onClick={() => setConfirmDelete(true)} className="text-xs px-3 py-2 rounded border border-red-500/40 text-red-300 hover:bg-red-700/20">{__dlnsSiteText("frontend_pages.BracketAdmin_Delete_bracket")}</button>
           )
         )}
       </div>
@@ -1571,10 +1506,10 @@ export function BracketAdmin() {
           <section className={sectionCls}>
             <h2 className="text-sm font-semibold text-white uppercase tracking-wider">
               {event.title}
-              {event.week != null ? ` · Week ${event.week}` : ''}
+              {event.week != null ? __dlnsSiteText("frontend_pages.BracketAdmin_Week_value1_2", { value1: `${event.week}` }) : ''}
               {event.region ? ` · ${event.region}` : ''}
             </h2>
-            <p className="text-xs text-gray-400">Click a series to enter its games.</p>
+            <p className="text-xs text-gray-400">{__dlnsSiteText("frontend_pages.BracketAdmin_Click_a_series_to_enter_its_games")}</p>
             <Board event={event} selectedId={selectedId} onSelect={(id) => { setSelectedId(id); setEditing(false); }} />
           </section>
           {editing ? (
@@ -1592,7 +1527,7 @@ export function BracketAdmin() {
           ) : selected ? (
             <div className="max-w-3xl"><SeriesEditor event={event} series={selected} onSaved={() => loadEvent(event.id)} onDemosParsed={demosParsed} /></div>
           ) : (
-            <section className={`${sectionCls} text-sm text-gray-400`}>Pick a series above to add match IDs, VODs or a disqualification.</section>
+            <section className={`${sectionCls} text-sm text-gray-400`}>{__dlnsSiteText("frontend_pages.BracketAdmin_Pick_a_series_above_to_add_match_IDs_VODs_or_a_")}</section>
           )}
         </div>
       ) : null}

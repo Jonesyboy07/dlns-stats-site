@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 import { Link } from "react-router-dom";
 import HeroIcon from "../HeroIcon";
@@ -29,17 +30,17 @@ function RosterRow({ player }) {
         <SteamAvatar player={player} size="h-7 w-7" rounded="rounded" />
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="truncate text-[15px] font-bold text-accent-secondary-light">
-            {player.persona_name || `Player ${player.account_id}`}
+            {player.persona_name || __dlnsSiteText("frontend_components_team.TeamOverviewTab_Player_value1", { value1: `${player.account_id}` })}
           </span>
           <span className="whitespace-nowrap text-[12px] tabular-nums text-dim">
-            {games} GP{kda ? ` · ${kda} KDA` : ""}
+            {games}{__dlnsSiteText("frontend_components_team.TeamOverviewTab_GP")}{kda ? __dlnsSiteText("frontend_components_team.TeamOverviewTab_value1_KDA", { value1: `${kda}` }) : ""}
           </span>
         </span>
       </span>
 
       <span className="flex justify-end gap-1">
         {heroes.length === 0 ? (
-          <span className="text-[12px] text-dim">None yet</span>
+          <span className="text-[12px] text-dim">{__dlnsSiteText("frontend_components_team.TeamOverviewTab_None_yet")}</span>
         ) : (
           heroes.map((hero) => (
             <HeroIcon key={hero.hero_id} name={hero.hero_name} size="h-8 w-8" />
@@ -75,12 +76,12 @@ function HowTheyWin({ durations }) {
 
   return (
     <SectionCard
-      title="How They Win"
+      title={__dlnsSiteText("frontend_components_team.TeamOverviewTab_How_They_Win")}
       subtitle={baseline ? `Night Shift avg ${baseline}` : null}
     >
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5 rounded-xl border border-accent-secondary-border bg-card p-4">
-          <span className="text-[12px] uppercase tracking-[.05em] text-muted">Avg game</span>
+          <span className="text-[12px] uppercase tracking-[.05em] text-muted">{__dlnsSiteText("frontend_components_team.TeamOverviewTab_Avg_game")}</span>
           <span className="font-valve-oracle text-[28px] font-semibold leading-none text-primary">
             {avg ?? DASH}
           </span>
@@ -88,12 +89,12 @@ function HowTheyWin({ durations }) {
         </div>
 
         <div className="flex flex-col gap-1.5 rounded-xl border border-border-light bg-card p-4">
-          <span className="text-[12px] uppercase tracking-[.05em] text-muted">Longest win</span>
+          <span className="text-[12px] uppercase tracking-[.05em] text-muted">{__dlnsSiteText("frontend_components_team.TeamOverviewTab_Longest_win")}</span>
           <span className="font-valve-oracle text-[28px] font-semibold leading-none text-primary">
             {formatDuration(longest?.duration_s) ?? DASH}
           </span>
           <span className="truncate text-[13px] text-dim">
-            {longest ? `vs ${longest.opponent}` : "No wins yet"}
+            {longest ? `vs ${longest.opponent}` : __dlnsSiteText("frontend_components_team.TeamOverviewTab_No_wins_yet")}
           </span>
         </div>
       </div>
@@ -106,7 +107,7 @@ function ResultByLength({ buckets = [] }) {
   const total = buckets.reduce((sum, bucket) => sum + bucket.games, 0);
 
   if (total === 0) {
-    return <p className="text-[13px] text-dim">No completed games yet.</p>;
+    return <p className="text-[13px] text-dim">{__dlnsSiteText("frontend_components_team.TeamOverviewTab_No_completed_games_yet")}</p>;
   }
 
   return (
@@ -139,13 +140,9 @@ function ResultByLength({ buckets = [] }) {
 
       <div className="flex gap-4 pt-1 text-[12px] text-dim">
         <span className="flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-[2px] bg-success" aria-hidden="true" />
-          Wins
-        </span>
+          <span className="h-2 w-2 rounded-[2px] bg-success" aria-hidden="true" />{__dlnsSiteText("frontend_components_team.TeamOverviewTab_Wins")}</span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-[2px] bg-danger" aria-hidden="true" />
-          Losses
-        </span>
+          <span className="h-2 w-2 rounded-[2px] bg-danger" aria-hidden="true" />{__dlnsSiteText("frontend_components_team.TeamOverviewTab_Losses")}</span>
       </div>
     </div>
   );
@@ -156,7 +153,7 @@ function HeroPool({ heroPicks = [] }) {
   const heroes = heroPicks.slice(0, 5);
 
   if (heroes.length === 0) {
-    return <p className="text-[13px] text-dim">No hero picks yet.</p>;
+    return <p className="text-[13px] text-dim">{__dlnsSiteText("frontend_components_team.TeamOverviewTab_No_hero_picks_yet")}</p>;
   }
 
   const maxPicks = Math.max(...heroes.map((hero) => hero.picks), 1);
@@ -185,8 +182,7 @@ function HeroPool({ heroPicks = [] }) {
               />
             </span>
             <span className="w-[88px] shrink-0 text-right text-[13px] text-muted">
-              {hero.picks}p
-              {hero.win_rate != null ? ` · ${hero.win_rate}%` : ""}
+              {hero.picks}{__dlnsSiteText("frontend_components_team.TeamOverviewTab_p")}{hero.win_rate != null ? ` · ${hero.win_rate}%` : ""}
             </span>
           </Link>
         );
@@ -194,13 +190,9 @@ function HeroPool({ heroPicks = [] }) {
 
       <div className="flex gap-4 pt-1 text-[12px] text-dim">
         <span className="flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-[2px] bg-accent-secondary" aria-hidden="true" />
-          Winning record
-        </span>
+          <span className="h-2 w-2 rounded-[2px] bg-accent-secondary" aria-hidden="true" />{__dlnsSiteText("frontend_components_team.TeamOverviewTab_Winning_record")}</span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-[2px] bg-danger" aria-hidden="true" />
-          Below 50%
-        </span>
+          <span className="h-2 w-2 rounded-[2px] bg-danger" aria-hidden="true" />{__dlnsSiteText("frontend_components_team.TeamOverviewTab_Below_50")}</span>
       </div>
     </div>
   );
@@ -211,18 +203,18 @@ function TeamOverviewTab({ players = [], maxWeek, durations, heroPicks }) {
     <div className="flex flex-wrap items-start gap-6">
       <div className="min-w-0 flex-[2_1_380px]">
         <SectionCard
-          title="Roster"
-          subtitle={maxWeek != null ? `NS ${maxWeek} · active players` : "active players"}
+          title={__dlnsSiteText("frontend_components_team.TeamOverviewTab_Roster")}
+          subtitle={maxWeek != null ? `NS ${maxWeek} · active players` : __dlnsSiteText("frontend_components_team.TeamOverviewTab_active_players")}
         >
           {players.length === 0 ? (
-            <p className="text-[13px] text-dim">No roster data available.</p>
+            <p className="text-[13px] text-dim">{__dlnsSiteText("frontend_components_team.TeamOverviewTab_No_roster_data_available")}</p>
           ) : (
             <div className="-mx-2 flex flex-col">
               <div
                 className={`${ROSTER_GRID} border-b border-border px-4 pb-2.5 text-[12px] uppercase tracking-[.05em] text-muted`}
               >
-                <span>Player</span>
-                <span className="min-w-[104px] text-right">Signature heroes</span>
+                <span>{__dlnsSiteText("frontend_components_team.TeamOverviewTab_Player")}</span>
+                <span className="min-w-[104px] text-right">{__dlnsSiteText("frontend_components_team.TeamOverviewTab_Signature_heroes")}</span>
               </div>
               {players.map((player) => (
                 <RosterRow key={player.account_id} player={player} />
@@ -235,11 +227,11 @@ function TeamOverviewTab({ players = [], maxWeek, durations, heroPicks }) {
       <div className="flex min-w-0 flex-[3_1_480px] flex-col gap-6">
         <HowTheyWin durations={durations} />
 
-        <SectionCard title="Result by Game Length" subtitle="wins vs losses per bracket">
+        <SectionCard title={__dlnsSiteText("frontend_components_team.TeamOverviewTab_Result_by_Game_Length")} subtitle={__dlnsSiteText("frontend_components_team.TeamOverviewTab_wins_vs_losses_per_bracket")}>
           <ResultByLength buckets={durations?.buckets} />
         </SectionCard>
 
-        <SectionCard title="Hero Pool" subtitle="pick share + win rate">
+        <SectionCard title={__dlnsSiteText("frontend_components_team.TeamOverviewTab_Hero_Pool")} subtitle={__dlnsSiteText("frontend_components_team.TeamOverviewTab_pick_share_win_rate")}>
           <HeroPool heroPicks={heroPicks} />
         </SectionCard>
       </div>

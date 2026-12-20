@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 /**
  * ErrorMessage — inline error banner for failed API fetches.
  *
@@ -31,7 +32,7 @@ export default function ErrorMessage({
             isError ? "text-red-400" : "text-amber-400"
           }`}
         >
-          {isError ? "Something went wrong" : "Something may be off"}
+          {isError ? __dlnsSiteText("frontend_components.ErrorMessage_Something_went_wrong") : __dlnsSiteText("frontend_components.ErrorMessage_Something_may_be_off")}
         </p>
         <p
           className={`text-sm mt-1 ${
@@ -48,9 +49,7 @@ export default function ErrorMessage({
                 ? "bg-red-600 hover:bg-red-500 text-white"
                 : "bg-amber-600 hover:bg-amber-500 text-white"
             }`}
-          >
-            Retry
-          </button>
+          >{__dlnsSiteText("frontend_components.ErrorMessage_Retry")}</button>
         )}
       </div>
     </div>

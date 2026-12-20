@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 import FormStrip from "./FormStrip";
 import TeamLogo from "../TeamLogo";
@@ -18,9 +19,9 @@ function TeamIdentityCard({
   form = [],
 }) {
   const meta = [
-    seriesRecord && { label: "Series", value: seriesRecord },
-    gameRecord && { label: "Games", value: gameRecord },
-    winRate && { label: "Win rate", value: winRate, tone: "text-accent-secondary-light" },
+    seriesRecord && { label: __dlnsSiteText("frontend_components_team.TeamIdentityCard_Series"), value: seriesRecord },
+    gameRecord && { label: __dlnsSiteText("frontend_components_team.TeamIdentityCard_Games"), value: gameRecord },
+    winRate && { label: __dlnsSiteText("frontend_components_team.TeamIdentityCard_Win_rate"), value: winRate, tone: "text-accent-secondary-light" },
   ].filter(Boolean);
 
   const span =
@@ -55,7 +56,7 @@ function TeamIdentityCard({
           {span && <span className="text-muted">{span}</span>}
           {activePlayers != null && (
             <span className="text-muted">
-              {activePlayers} active player{activePlayers === 1 ? "" : "s"}
+              {activePlayers}{__dlnsSiteText("frontend_components_team.TeamIdentityCard_active_player")}{activePlayers === 1 ? "" : __dlnsSiteText("frontend_components_team.TeamIdentityCard_s")}
             </span>
           )}
         </div>

@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { axisLabels, tenureCells, tenureSummary } from "../../utils/team";
@@ -51,14 +52,12 @@ function WeekTooltip({ week, lineup, left, prefix }) {
         {prefix} {week}
         {lineup.length > 0 && (
           <span className="ml-1 font-normal normal-case text-dim">
-            · {lineup.length} player{lineup.length === 1 ? "" : "s"}
+            · {lineup.length}{__dlnsSiteText("frontend_components_team.RosterTimeline_player")}{lineup.length === 1 ? "" : __dlnsSiteText("frontend_components_team.RosterTimeline_s")}
           </span>
         )}
       </p>
       {lineup.length === 0 ? (
-        <p className="mt-1 text-[12px] text-dim">
-          No players — the team did not play this week.
-        </p>
+        <p className="mt-1 text-[12px] text-dim">{__dlnsSiteText("frontend_components_team.RosterTimeline_No_players_the_team_did_not_play_this_week")}</p>
       ) : (
         <ul className="scroll-thin mt-1 max-h-56 space-y-0.5 overflow-y-auto">
           {lineup.map((row) => (
@@ -109,7 +108,7 @@ function RosterTimeline({ players = [], weeks = [], maxWeek, prefix = "NS" }) {
   }, [axis, maxWeek]);
 
   if (axis.length === 0 || players.length === 0) {
-    return <p className="text-[13px] text-dim">No match data yet.</p>;
+    return <p className="text-[13px] text-dim">{__dlnsSiteText("frontend_components_team.RosterTimeline_No_match_data_yet")}</p>;
   }
 
   const labels = axisLabels(axis);

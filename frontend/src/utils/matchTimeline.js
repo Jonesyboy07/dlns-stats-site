@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "./siteText.js";
 /**
  * The match page's timeline tab: `/db/matches/<id>/events` turned into simple rows.
  *
@@ -108,7 +109,7 @@ export function buildPurchaseRows(purchases = []) {
       killerHeroId: null,
       damage: null,
       accountId: purchase?.account_id ?? null,
-      label: "Item",
+      label: __dlnsSiteText("frontend_utils.matchTimeline_Item"),
       item,
       icon: purchase?.icon ?? null,
       image: purchase?.image ?? null,
@@ -180,7 +181,7 @@ export function buildTimelineRows(events = [], players = [], teamLabel = default
     if (event.type === "mid_boss") {
       return {
         ...base,
-        label: "Mid Boss",
+        label: __dlnsSiteText("frontend_utils.matchTimeline_Mid_Boss"),
         text: `Mid Boss killed, claimed by ${teamLabel(event.team)}`,
       };
     }
@@ -189,7 +190,7 @@ export function buildTimelineRows(events = [], players = [], teamLabel = default
     const killer = slotOf(event.killer_player_slot);
     return {
       ...base,
-      label: "Kill",
+      label: __dlnsSiteText("frontend_utils.matchTimeline_Kill"),
       // The victim's own hero is what the row is "about"; the killer's hero is secondary.
       heroId: victim?.hero_id ?? event.hero_id ?? null,
       killerHeroId: killer?.hero_id ?? null,

@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import Panel from "../player/Panel";
@@ -7,7 +8,10 @@ import { formatPercent } from "../../utils/heroPages";
 
 const DASH = "—";
 const TEAM_COLOR = ["var(--color-team-amber)", "var(--color-team-sapphire)"];
-const TEAM_LABEL = ["Hidden King", "Archmother"];
+const TEAM_LABEL = [
+  __dlnsSiteText("frontend_components_heroes.HeroPanels_Hidden_King"),
+  __dlnsSiteText("frontend_components_heroes.HeroPanels_Archmother"),
+];
 /** AP cost of an ability's 1st / 2nd / 3rd upgrade — the design's 1 / 2 / 5. */
 const AP_COST = { 1: 1, 2: 2, 3: 5 };
 
@@ -82,9 +86,9 @@ export function HeroMetaTrendPanel({ weekly = [], hasBans = false }) {
 
   if (rows.length === 0 || lastIndex === -1) {
     return (
-      <Panel title="Meta Trend" subtitle="Picks per week · 8-week rolling win rate">
+      <Panel title={__dlnsSiteText("frontend_components_heroes.HeroPanels_Meta_Trend_2")} subtitle={__dlnsSiteText("frontend_components_heroes.HeroPanels_Picks_per_week_8_week_rolling_win_rate_2")}>
         <p className="text-[13px] text-dim">
-          {rows.length === 0 ? "Adding Soon" : "Not enough games for a trend yet"}
+          {rows.length === 0 ? __dlnsSiteText("frontend_components_heroes.HeroPanels_Adding_Soon_6") : __dlnsSiteText("frontend_components_heroes.HeroPanels_Not_enough_games_for_a_trend_yet")}
         </p>
       </Panel>
     );
@@ -96,30 +100,25 @@ export function HeroMetaTrendPanel({ weekly = [], hasBans = false }) {
     earlier && earlier.winRate != null ? (last.winRate - earlier.winRate) * 100 : null;
 
   return (
-    <Panel title="Meta Trend" subtitle="Picks per week · 8-week rolling win rate">
+    <Panel title={__dlnsSiteText("frontend_components_heroes.HeroPanels_Meta_Trend")} subtitle={__dlnsSiteText("frontend_components_heroes.HeroPanels_Picks_per_week_8_week_rolling_win_rate")}>
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-4 text-[13px]">
           <span className="flex items-center gap-1.5">
-            <span className="h-[3px] w-3.5 rounded bg-accent-secondary" />
-            Win %
-          </span>
+            <span className="h-[3px] w-3.5 rounded bg-accent-secondary" />{__dlnsSiteText("frontend_components_heroes.HeroPanels_Win")}</span>
           <span className="flex items-center gap-1.5">
-            <span className="h-2.5 w-3 rounded-sm border border-border-light bg-accent/30" />
-            Picks
-          </span>
+            <span className="h-2.5 w-3 rounded-sm border border-border-light bg-accent/30" />{__dlnsSiteText("frontend_components_heroes.HeroPanels_Picks")}</span>
           <span
             className={`flex items-center gap-1.5 ${hasBans ? "" : "text-dim"}`}
-            title={hasBans ? "Bans per week, from recorded ban drafts" : "No ban drafts recorded yet"}
+            title={hasBans ? __dlnsSiteText("frontend_components_heroes.HeroPanels_Bans_per_week_from_recorded_ban_drafts") : __dlnsSiteText("frontend_components_heroes.HeroPanels_No_ban_drafts_recorded_yet")}
           >
             <span className="h-2.5 w-3 rounded-sm border border-border-light bg-danger/40" />
-            {hasBans ? "Bans" : "Bans · none yet"}
+            {hasBans ? __dlnsSiteText("frontend_components_heroes.HeroPanels_Bans") : __dlnsSiteText("frontend_components_heroes.HeroPanels_Bans_none_yet")}
           </span>
           {delta != null && (
             <span
               className={`ml-auto font-semibold ${delta >= 0 ? "text-success" : "text-danger-text"}`}
             >
-              {delta >= 0 ? "▲" : "▼"} {Math.abs(delta).toFixed(1)} pts over {TREND_WINDOW} weeks
-            </span>
+              {delta >= 0 ? "▲" : "▼"} {Math.abs(delta).toFixed(1)}{__dlnsSiteText("frontend_components_heroes.HeroPanels_pts_over")}{TREND_WINDOW}{__dlnsSiteText("frontend_components_heroes.HeroPanels_weeks")}</span>
           )}
         </div>
 
@@ -216,18 +215,13 @@ export function HeroMetaTrendPanel({ weekly = [], hasBans = false }) {
                 key={row.week}
                 className="absolute -translate-x-1/2 whitespace-nowrap"
                 style={{ left: `${((index + 0.5) / rows.length) * 100}%` }}
-              >
-                W{row.week}
+              >{__dlnsSiteText("frontend_components_heroes.HeroPanels_W")}{row.week}
               </span>
             );
           })}
         </div>
 
-        <p className="m-0 text-[13px] text-muted">
-          The line is the rolling {TREND_WINDOW}-week win rate, drawn only where that window
-          holds {TREND_MIN_DECIDED}+ decided games — weekly samples here are far too small to
-          plot on their own. Bars are picks per week ({totalGames} in the league).
-          {last && ` Latest: ${formatPercent(last.winRate)} over ${last.decided} games.`}
+        <p className="m-0 text-[13px] text-muted">{__dlnsSiteText("frontend_components_heroes.HeroPanels_The_line_is_the_rolling")}{TREND_WINDOW}{__dlnsSiteText("frontend_components_heroes.HeroPanels_week_win_rate_drawn_only_where_that_window_holds")}{TREND_MIN_DECIDED}{__dlnsSiteText("frontend_components_heroes.HeroPanels_decided_games_weekly_samples_here_are_far_too_sma")}{totalGames}{__dlnsSiteText("frontend_components_heroes.HeroPanels_in_the_league")}{last && __dlnsSiteText("frontend_components_heroes.HeroPanels_Latest_value1_over_value2_games", { value1: `${formatPercent(last.winRate)}`, value2: `${last.decided}` })}
         </p>
       </div>
     </Panel>
@@ -251,17 +245,17 @@ const RECENT_GRID = "grid grid-cols-[52px_minmax(0,1fr)_84px_78px_72px_18px] ite
  */
 export function HeroRecentGamesPanel({ recent = [] }) {
   return (
-    <Panel title="Recent Games" subtitle="Last 8 league games">
+    <Panel title={__dlnsSiteText("frontend_components_heroes.HeroPanels_Recent_Games")} subtitle={__dlnsSiteText("frontend_components_heroes.HeroPanels_Last_8_league_games")}>
       {recent.length === 0 ? (
-        <p className="text-[13px] text-dim">Adding Soon</p>
+        <p className="text-[13px] text-dim">{__dlnsSiteText("frontend_components_heroes.HeroPanels_Adding_Soon")}</p>
       ) : (
         <div className="flex flex-col">
           <div className={`${RECENT_GRID} px-2 pb-2 text-[11px] uppercase tracking-[.05em] text-dim`}>
-            <span>Result</span>
-            <span>Player / Matchup</span>
-            <span className="text-right">K / D / A</span>
-            <span className="text-right">Date</span>
-            <span className="text-right">Week</span>
+            <span>{__dlnsSiteText("frontend_components_heroes.HeroPanels_Result")}</span>
+            <span>{__dlnsSiteText("frontend_components_heroes.HeroPanels_Player_Matchup")}</span>
+            <span className="text-right">{__dlnsSiteText("frontend_components_heroes.HeroPanels_K_D_A")}</span>
+            <span className="text-right">{__dlnsSiteText("frontend_components_heroes.HeroPanels_Date")}</span>
+            <span className="text-right">{__dlnsSiteText("frontend_components_heroes.HeroPanels_Week")}</span>
             <span />
           </div>
           {recent.map((game) => {
@@ -282,7 +276,7 @@ export function HeroRecentGamesPanel({ recent = [] }) {
                     {resultGlyph(outcome, { long: true })}
                   </Link>
                   <span
-                    title={side == null ? "Side unknown" : TEAM_LABEL[side]}
+                    title={side == null ? __dlnsSiteText("frontend_components_heroes.HeroPanels_Side_unknown") : TEAM_LABEL[side]}
                     className={`h-1.5 w-1.5 shrink-0 rounded-full ${
                       side == null ? "bg-dim" : SIDE_DOT_CLASS[side]
                     }`}
@@ -292,10 +286,10 @@ export function HeroRecentGamesPanel({ recent = [] }) {
                 <span className="flex min-w-0 flex-col gap-0.5">
                   <Link
                     to={`/player/${game.account_id}`}
-                    title={game.persona_name ?? "Unknown"}
+                    title={game.persona_name ?? __dlnsSiteText("frontend_components_heroes.HeroPanels_Unknown_2")}
                     className="truncate text-[13px] text-primary no-underline transition-colors hover:text-accent-secondary-light"
                   >
-                    {game.persona_name ?? "Unknown"}
+                    {game.persona_name ?? __dlnsSiteText("frontend_components_heroes.HeroPanels_Unknown")}
                   </Link>
                   <span className="flex min-w-0 items-center gap-1.5 text-[11px]">
                     {game.team_a && game.team_b ? (
@@ -307,7 +301,7 @@ export function HeroRecentGamesPanel({ recent = [] }) {
                         >
                           {game.team_a}
                         </Link>
-                        <span className="shrink-0 text-dim">vs</span>
+                        <span className="shrink-0 text-dim">{__dlnsSiteText("frontend_components_heroes.HeroPanels_vs")}</span>
                         <Link
                           to={`/team/${encodeURIComponent(game.team_b)}`}
                           title={`${game.team_b} team page`}
@@ -317,7 +311,7 @@ export function HeroRecentGamesPanel({ recent = [] }) {
                         </Link>
                       </>
                     ) : (
-                      <span className="text-dim" title="Teams not recorded">
+                      <span className="text-dim" title={__dlnsSiteText("frontend_components_heroes.HeroPanels_Teams_not_recorded")}>
                         {DASH}
                       </span>
                     )}
@@ -334,12 +328,11 @@ export function HeroRecentGamesPanel({ recent = [] }) {
                       to={`/week/${game.event_week}`}
                       title={`Night Shift ${game.event_week}`}
                       className="text-dim no-underline transition-colors hover:text-secondary"
-                    >
-                      NS {game.event_week}
+                    >{__dlnsSiteText("frontend_components_heroes.HeroPanels_NS")}{game.event_week}
                       {game.event_game ? ` · ${game.event_game.replace(/^game\s*/i, "G")}` : ""}
                     </Link>
                   ) : (
-                    <span className="text-dim">Preseason</span>
+                    <span className="text-dim">{__dlnsSiteText("frontend_components_heroes.HeroPanels_Preseason")}</span>
                   )}
                 </span>
                 <span className="flex justify-end">
@@ -381,8 +374,8 @@ export function HeroAbilityBuildPanel({ abilityBuilds, heroName }) {
 
   if (builds.length === 0) {
     return (
-      <Panel title="Ability Build" subtitle={`Ability point order on ${heroName}`}>
-        <p className="text-[13px] text-dim">Adding Soon</p>
+      <Panel title={__dlnsSiteText("frontend_components_heroes.HeroPanels_Ability_Build_2")} subtitle={`Ability point order on ${heroName}`}>
+        <p className="text-[13px] text-dim">{__dlnsSiteText("frontend_components_heroes.HeroPanels_Adding_Soon_2")}</p>
       </Panel>
     );
   }
@@ -394,7 +387,7 @@ export function HeroAbilityBuildPanel({ abilityBuilds, heroName }) {
 
   return (
     <Panel
-      title="Ability Build"
+      title={__dlnsSiteText("frontend_components_heroes.HeroPanels_Ability_Build")}
       subtitle={`Ability point order on ${heroName} · one column per unlock or upgrade, in order`}
     >
       <div className="flex min-w-0 flex-col gap-3.5">
@@ -410,8 +403,7 @@ export function HeroAbilityBuildPanel({ abilityBuilds, heroName }) {
                   ? "bg-accent-secondary-bg-strong text-accent-secondary-light"
                   : "text-muted hover:text-secondary"
               }`}
-            >
-              Build {index + 1}
+            >{__dlnsSiteText("frontend_components_heroes.HeroPanels_Build")}{index + 1}
               <span className={`text-[11px] font-medium ${active === index ? "text-secondary" : "text-dim"}`}>
                 {formatPercent(entry.share)}
               </span>
@@ -422,28 +414,26 @@ export function HeroAbilityBuildPanel({ abilityBuilds, heroName }) {
         <div className="flex flex-col gap-1.5 text-[13px] text-muted">
           <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1.5">
             <span>
-              <strong className="text-primary">{build.games}</strong> of {abilityBuilds.games} games ·{" "}
+              <strong className="text-primary">{build.games}</strong>{__dlnsSiteText("frontend_components_heroes.HeroPanels_of")}{abilityBuilds.games}{__dlnsSiteText("frontend_components_heroes.HeroPanels_games_2")}{" "}
               <strong className="text-primary">{formatPercent(build.share)}</strong>
             </span>
             <span>
               <strong className="text-success">{build.wins}</strong>{" "}
               <span className="text-dim">–</span>{" "}
               <strong className="text-danger-text">{build.losses}</strong>
-              <span className="ml-1">{formatPercent(build.win_rate)} win rate</span>
+              <span className="ml-1">{formatPercent(build.win_rate)}{__dlnsSiteText("frontend_components_heroes.HeroPanels_win_rate")}</span>
             </span>
-            <span>
-              Opens: <strong className="text-secondary">{opens.join(" → ")}</strong>
+            <span>{__dlnsSiteText("frontend_components_heroes.HeroPanels_Opens")}<strong className="text-secondary">{opens.join(" → ")}</strong>
             </span>
           </div>
-          <span>
-            Max order: <strong className="text-secondary">{maxOrder.join(" → ") || DASH}</strong>
+          <span>{__dlnsSiteText("frontend_components_heroes.HeroPanels_Max_order")}<strong className="text-secondary">{maxOrder.join(" → ") || DASH}</strong>
           </span>
         </div>
 
         <div className="scroll-thin min-w-0 overflow-x-auto">
           <div className="flex min-w-[620px] flex-col gap-1.5">
             <div className="grid items-center gap-1 text-[11px] text-dim" style={{ gridTemplateColumns: "150px repeat(16, minmax(28px, 1fr))" }}>
-              <span className="pl-1 uppercase tracking-[.05em]">Step</span>
+              <span className="pl-1 uppercase tracking-[.05em]">{__dlnsSiteText("frontend_components_heroes.HeroPanels_Step")}</span>
               {Array.from({ length: 16 }, (_, index) => (
                 <span key={index} className="text-center">
                   {index + 1}
@@ -473,7 +463,7 @@ export function HeroAbilityBuildPanel({ abilityBuilds, heroName }) {
                     <div key={index} className="flex h-[30px] items-center justify-center">
                       {mine && tier === 0 && (
                         <span
-                          title="Unlock"
+                          title={__dlnsSiteText("frontend_components_heroes.HeroPanels_Unlock")}
                           className="flex h-7 w-7 items-center justify-center rounded-md border border-accent-secondary-border-strong bg-accent-secondary-bg-strong"
                         >
                           <span className="h-2.5 w-2.5 rotate-45 rounded-sm bg-accent-secondary-light" />
@@ -500,18 +490,13 @@ export function HeroAbilityBuildPanel({ abilityBuilds, heroName }) {
           <span className="flex items-center gap-2">
             <span className="flex h-6 w-6 items-center justify-center rounded-md border border-accent-secondary-border-strong bg-accent-secondary-bg-strong">
               <span className="h-2 w-2 rotate-45 rounded-sm bg-accent-secondary-light" />
-            </span>
-            Unlock
-          </span>
+            </span>{__dlnsSiteText("frontend_components_heroes.HeroPanels_Unlock_2")}</span>
           <span className="flex items-center gap-2">
             <span className="flex h-6 items-center gap-1 rounded-md border border-border-lighter bg-hover px-1.5 text-[12px] font-bold text-primary">
               <span className="text-[8px] text-muted">◆</span>1
-            </span>
-            Upgrade · number = AP cost (1 / 2 / 5)
-          </span>
+            </span>{__dlnsSiteText("frontend_components_heroes.HeroPanels_Upgrade_number_AP_cost_1_2_5")}</span>
           <span className="ml-auto text-dim">
-            {abilityBuilds.other_games} game{abilityBuilds.other_games === 1 ? "" : "s"} used other orders
-          </span>
+            {abilityBuilds.other_games}{__dlnsSiteText("frontend_components_heroes.HeroPanels_game")}{abilityBuilds.other_games === 1 ? "" : __dlnsSiteText("frontend_components_heroes.HeroPanels_s")}{__dlnsSiteText("frontend_components_heroes.HeroPanels_used_other_orders")}</span>
         </div>
       </div>
     </Panel>
@@ -524,8 +509,8 @@ export function HeroSoulsCurvePanel({ souls, heroName }) {
   const league = souls?.league ?? [];
   if (hero.length === 0) {
     return (
-      <Panel title="Souls Curve" subtitle="Average net worth over game time vs the league-average hero">
-        <p className="text-[13px] text-dim">Adding Soon</p>
+      <Panel title={__dlnsSiteText("frontend_components_heroes.HeroPanels_Souls_Curve_2")} subtitle={__dlnsSiteText("frontend_components_heroes.HeroPanels_Average_net_worth_over_game_time_vs_the_league_av_2")}>
+        <p className="text-[13px] text-dim">{__dlnsSiteText("frontend_components_heroes.HeroPanels_Adding_Soon_3")}</p>
       </Panel>
     );
   }
@@ -548,7 +533,7 @@ export function HeroSoulsCurvePanel({ souls, heroName }) {
   }));
 
   return (
-    <Panel title="Souls Curve" subtitle="Average net worth over game time vs the league-average hero">
+    <Panel title={__dlnsSiteText("frontend_components_heroes.HeroPanels_Souls_Curve")} subtitle={__dlnsSiteText("frontend_components_heroes.HeroPanels_Average_net_worth_over_game_time_vs_the_league_av")}>
       <div className="flex flex-col gap-2.5">
         <div className="flex flex-wrap items-center gap-4 text-[13px]">
           <span className="flex items-center gap-1.5">
@@ -556,11 +541,9 @@ export function HeroSoulsCurvePanel({ souls, heroName }) {
             {heroName}
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-3.5 border-t-2 border-dashed border-muted" />
-            League avg
-          </span>
+            <span className="w-3.5 border-t-2 border-dashed border-muted" />{__dlnsSiteText("frontend_components_heroes.HeroPanels_League_avg")}</span>
           <span className="ml-auto text-muted">
-            {cross ? `Overtakes league avg at ~${cross.minute} min` : "Does not overtake the league average"}
+            {cross ? __dlnsSiteText("frontend_components_heroes.HeroPanels_Overtakes_league_avg_at_value1_min", { value1: `${cross.minute}` }) : __dlnsSiteText("frontend_components_heroes.HeroPanels_Does_not_overtake_the_league_average")}
           </span>
         </div>
 
@@ -599,10 +582,10 @@ export function HeroSoulsCurvePanel({ souls, heroName }) {
 
         <div className="flex justify-between pl-[38px] text-[11px] text-dim">
           <span>0</span>
-          <span>10 min</span>
-          <span>20 min</span>
-          <span>30 min</span>
-          <span>40 min</span>
+          <span>{__dlnsSiteText("frontend_components_heroes.HeroPanels_10_min")}</span>
+          <span>{__dlnsSiteText("frontend_components_heroes.HeroPanels_20_min")}</span>
+          <span>{__dlnsSiteText("frontend_components_heroes.HeroPanels_30_min")}</span>
+          <span>{__dlnsSiteText("frontend_components_heroes.HeroPanels_40_min")}</span>
         </div>
       </div>
     </Panel>
@@ -615,25 +598,24 @@ export function HeroLanePanel({ lane, laneNames }) {
   const total = lane?.total ?? 0;
   if (total === 0) {
     return (
-      <Panel title="Lane Profile" subtitle="Assigned lane vs where the hero actually played">
-        <p className="text-[13px] text-dim">Adding Soon</p>
+      <Panel title={__dlnsSiteText("frontend_components_heroes.HeroPanels_Lane_Profile_2")} subtitle={__dlnsSiteText("frontend_components_heroes.HeroPanels_Assigned_lane_vs_where_the_hero_actually_played_2")}>
+        <p className="text-[13px] text-dim">{__dlnsSiteText("frontend_components_heroes.HeroPanels_Adding_Soon_4")}</p>
       </Panel>
     );
   }
   const max = Math.max(1, ...rows.flatMap((row) => [row.assigned, row.actual]));
 
   return (
-    <Panel title="Lane Profile" subtitle="Assigned lane vs where the hero actually played">
+    <Panel title={__dlnsSiteText("frontend_components_heroes.HeroPanels_Lane_Profile")} subtitle={__dlnsSiteText("frontend_components_heroes.HeroPanels_Assigned_lane_vs_where_the_hero_actually_played")}>
       <div className="flex flex-col gap-3.5">
         {rows.map((row) => (
           <div key={row.lane} className="flex flex-col gap-1.5">
             <div className="flex justify-between text-[13px]">
               <span className="font-semibold" style={{ color: laneNames?.[row.lane]?.color }}>
-                {laneNames?.[row.lane]?.name ?? `Lane ${row.lane}`}
+                {laneNames?.[row.lane]?.name ?? __dlnsSiteText("frontend_components_heroes.HeroPanels_Lane_value1", { value1: `${row.lane}` })}
               </span>
               <span className="text-muted">
-                {row.assigned} assigned · {row.actual} actual
-              </span>
+                {row.assigned}{__dlnsSiteText("frontend_components_heroes.HeroPanels_assigned")}{row.actual}{__dlnsSiteText("frontend_components_heroes.HeroPanels_actual")}</span>
             </div>
             <div className="h-2 overflow-hidden rounded bg-table">
               <div className="h-full rounded bg-border-lighter" style={{ width: `${(row.assigned / max) * 100}%` }} />
@@ -645,15 +627,10 @@ export function HeroLanePanel({ lane, laneNames }) {
         ))}
         <div className="flex flex-wrap items-center gap-3.5 text-[12px] text-dim">
           <span className="flex items-center gap-1.5">
-            <span className="h-1.5 w-3 rounded bg-border-lighter" />
-            Assigned
-          </span>
+            <span className="h-1.5 w-3 rounded bg-border-lighter" />{__dlnsSiteText("frontend_components_heroes.HeroPanels_Assigned")}</span>
           <span className="flex items-center gap-1.5">
-            <span className="h-1.5 w-3 rounded bg-accent-secondary" />
-            Actual
-          </span>
-          <span className="ml-auto text-muted">
-            Stayed in assigned lane {formatPercent(lane.stayed_share)}
+            <span className="h-1.5 w-3 rounded bg-accent-secondary" />{__dlnsSiteText("frontend_components_heroes.HeroPanels_Actual")}</span>
+          <span className="ml-auto text-muted">{__dlnsSiteText("frontend_components_heroes.HeroPanels_Stayed_in_assigned_lane")}{formatPercent(lane.stayed_share)}
           </span>
         </div>
       </div>
@@ -665,13 +642,13 @@ export function HeroLanePanel({ lane, laneNames }) {
 export function HeroSideSplitPanel({ sides = [] }) {
   if (sides.length === 0) {
     return (
-      <Panel title="Side Split" subtitle="Win rate by team side">
-        <p className="text-[13px] text-dim">Adding Soon</p>
+      <Panel title={__dlnsSiteText("frontend_components_heroes.HeroPanels_Side_Split_2")} subtitle={__dlnsSiteText("frontend_components_heroes.HeroPanels_Win_rate_by_team_side_2")}>
+        <p className="text-[13px] text-dim">{__dlnsSiteText("frontend_components_heroes.HeroPanels_Adding_Soon_5")}</p>
       </Panel>
     );
   }
   return (
-    <Panel title="Side Split" subtitle="Win rate by team side">
+    <Panel title={__dlnsSiteText("frontend_components_heroes.HeroPanels_Side_Split")} subtitle={__dlnsSiteText("frontend_components_heroes.HeroPanels_Win_rate_by_team_side")}>
       <div className="grid grid-cols-2 gap-2.5">
         {sides.map((side) => (
           <div
@@ -686,14 +663,12 @@ export function HeroSideSplitPanel({ sides = [] }) {
               {formatPercent(side.win_rate)}
             </span>
             <span className="text-[12px] text-dim">
-              {side.games} games ·{" "}
+              {side.games}{__dlnsSiteText("frontend_components_heroes.HeroPanels_games_3")}{" "}
               <span className={side.wins >= side.games - side.wins ? "text-success" : "text-secondary"}>
-                {side.wins}W
-              </span>
+                {side.wins}{__dlnsSiteText("frontend_components_heroes.HeroPanels_W_2")}</span>
               –
               <span className={side.games - side.wins > side.wins ? "text-danger-text" : "text-secondary"}>
-                {side.games - side.wins}L
-              </span>
+                {side.games - side.wins}{__dlnsSiteText("frontend_components_heroes.HeroPanels_L")}</span>
             </span>
             <div className="h-1.5 overflow-hidden rounded bg-hover">
               <div
@@ -719,7 +694,7 @@ export function HeroGameLengthPanel({ lengths = [] }) {
   );
 
   return (
-    <Panel title="Game-Length Profile" subtitle="Win rate by game length">
+    <Panel title={__dlnsSiteText("frontend_components_heroes.HeroPanels_Game_Length_Profile")} subtitle={__dlnsSiteText("frontend_components_heroes.HeroPanels_Win_rate_by_game_length")}>
       <div className="flex flex-col gap-3">
         {buckets.map((bucket) => {
           const enough = bucket.games >= LENGTH_MIN_GAMES;
@@ -736,20 +711,18 @@ export function HeroGameLengthPanel({ lengths = [] }) {
                   <div className="absolute -top-[3px] -bottom-[3px] left-1/2 border-l border-dashed border-muted" />
                 </div>
               ) : (
-                <span className="rounded border border-dashed border-border-lighter px-2 py-[1px] text-[12px] text-dim">
-                  Not enough games
-                </span>
+                <span className="rounded border border-dashed border-border-lighter px-2 py-[1px] text-[12px] text-dim">{__dlnsSiteText("frontend_components_heroes.HeroPanels_Not_enough_games")}</span>
               )}
               <span className="whitespace-nowrap text-right">
                 <span className={`font-bold ${enough ? "text-primary" : "text-dim"}`}>
                   {enough ? formatPercent(bucket.win_rate) : DASH}
                 </span>{" "}
-                <span className="text-[12px] text-dim">· {bucket.games}g</span>
+                <span className="text-[12px] text-dim">· {bucket.games}{__dlnsSiteText("frontend_components_heroes.HeroPanels_g")}</span>
               </span>
             </div>
           );
         })}
-        <span className="text-[12px] text-dim">Dashed line = 50%. Brackets need {LENGTH_MIN_GAMES}+ games.</span>
+        <span className="text-[12px] text-dim">{__dlnsSiteText("frontend_components_heroes.HeroPanels_Dashed_line_50_Brackets_need")}{LENGTH_MIN_GAMES}{__dlnsSiteText("frontend_components_heroes.HeroPanels_games")}</span>
       </div>
     </Panel>
   );

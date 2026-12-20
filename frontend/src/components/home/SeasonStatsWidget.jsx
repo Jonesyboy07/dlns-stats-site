@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 import { Link } from "react-router-dom";
 import Widget from "./Widget";
@@ -11,17 +12,13 @@ import Widget from "./Widget";
  */
 export default function SeasonStatsWidget() {
   return (
-    <Widget title="This Season">
-      <p className="text-sm text-muted leading-relaxed">
-        Season totals are being reworked.
-      </p>
-      <p className="mt-1 text-xs text-dim">Check back soon.</p>
+    <Widget title={__dlnsSiteText("frontend_components_home.SeasonStatsWidget_This_Season")}>
+      <p className="text-sm text-muted leading-relaxed">{__dlnsSiteText("frontend_components_home.SeasonStatsWidget_Season_totals_are_being_reworked")}</p>
+      <p className="mt-1 text-xs text-dim">{__dlnsSiteText("frontend_components_home.SeasonStatsWidget_Check_back_soon")}</p>
       <Link
         to="/stats"
         className="mt-3 inline-block text-[12px] font-semibold text-accent-light hover:text-accent transition-colors"
-      >
-        Browse site stats →
-      </Link>
+      >{__dlnsSiteText("frontend_components_home.SeasonStatsWidget_Browse_site_stats")}</Link>
     </Widget>
   );
 }

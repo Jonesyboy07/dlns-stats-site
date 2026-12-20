@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 import { teamInitials } from "../../utils/weekData";
 import Spoiler from "../../spoilers/Spoiler";
@@ -102,7 +103,7 @@ function TeamRow({ name, score, won, spoilerId, hidden, first = false }) {
         <Spoiler id={spoilerId} replace="?">{teamInitials(name)}</Spoiler>
       </span>
       <span className={`truncate text-[12px] ${hasWon ? "font-bold text-primary" : "font-normal text-muted"}`}>
-        <Spoiler id={spoilerId} replace="Team ?">{name || "TBD"}</Spoiler>
+        <Spoiler id={spoilerId} replace="Team ?">{name || __dlnsSiteText("frontend_components_week.BracketBoard_TBD")}</Spoiler>
       </span>
       <span className={`grid place-items-center self-stretch bg-input text-[13px] font-bold ${hasWon ? "text-primary" : "text-dim"}`}>
         <Spoiler id={spoilerId} replace="?">{score}</Spoiler>

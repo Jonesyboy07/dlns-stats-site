@@ -5,20 +5,19 @@
 <section class="card">
   <header>
     <h2>
-      <span style="color: #10b981; margin-right: 0.5rem;" aria-hidden="true">🔌</span>
-      API Documentation
+      <span style="color: #10b981; margin-right: 0.5rem;" aria-hidden="true">{{ site_text['templates']['api_docs'] }}</span>
+      {{ site_text['templates']['api_docs_API_Documentation'] }}
     </h2>
-    <p class="muted">Complete API documentation for DLNS Stats. Access match data, player statistics, and community information programmatically.</p>
+    <p class="muted">{{ site_text['templates']['api_docs_Complete_API_documentation_for_DLNS_Stats_Access_ma'] }}</p>
   </header>
   
   <div class="alert info" style="margin: 1rem 0;">
     <h4 style="margin: 0 0 0.5rem 0;">
-      <span aria-hidden="true">ℹ️</span>
-      Getting Started
+      <span aria-hidden="true">{{ site_text['templates']['api_docs_2'] }}</span>
+      {{ site_text['templates']['api_docs_Getting_Started'] }}
     </h4>
     <p style="margin: 0;">
-      The DLNS Stats API provides RESTful endpoints to access match data, player statistics, and community information. 
-      All responses are in JSON format and most endpoints support query parameters for filtering.
+      {{ site_text['templates']['api_docs_The_DLNS_Stats_API_provides_RESTful_endpoints_to_ac'] }}
     </p>
   </div>
   
@@ -27,14 +26,14 @@
        target="_blank" 
        rel="noopener noreferrer" 
        class="chip-button primary bounce-on-click">
-      <span aria-hidden="true">📋</span>
-      View OpenAPI Spec
+      <span aria-hidden="true">{{ site_text['templates']['api_docs_3'] }}</span>
+      {{ site_text['templates']['api_docs_View_OpenAPI_Spec'] }}
     </a>
     <button onclick="toggleInteractiveApiDocs()" 
             class="chip-button bounce-on-click" 
             id="toggleApiDocs">
-      <span aria-hidden="true">🚀</span>
-      Show Interactive Docs
+      <span aria-hidden="true">{{ site_text['templates']['api_docs_4'] }}</span>
+      {{ site_text['templates']['api_docs_Show_Interactive_Docs'] }}
     </button>
   </div>
 </section>
@@ -43,16 +42,16 @@
 <section class="card" id="interactive-api-docs" style="display: none; margin-top: 1.5rem;">
   <header>
     <h3>
-      <span style="color: #3b82f6; margin-right: 0.5rem;" aria-hidden="true">🚀</span>
-      Interactive API Explorer
+      <span style="color: #3b82f6; margin-right: 0.5rem;" aria-hidden="true">{{ site_text['templates']['api_docs_5'] }}</span>
+      {{ site_text['templates']['api_docs_Interactive_API_Explorer'] }}
     </h3>
-    <p class="muted">Try out the API endpoints directly from your browser.</p>
+    <p class="muted">{{ site_text['templates']['api_docs_Try_out_the_API_endpoints_directly_from_your_browse'] }}</p>
   </header>
   
   <div id="swagger-ui-container" style="min-height: 400px;">
     <div class="loading-state">
       <span class="loading-spinner"></span>
-      Loading API documentation...
+      {{ site_text['templates']['api_docs_Loading_API_documentation'] }}
     </div>
   </div>
 </section>
@@ -61,47 +60,47 @@
 <section class="card" style="margin-top: 1.5rem;">
   <header>
     <h3>
-      <span style="color: #f59e0b; margin-right: 0.5rem;" aria-hidden="true">⚡</span>
-      Quick Reference
+      <span style="color: #f59e0b; margin-right: 0.5rem;" aria-hidden="true">{{ site_text['templates']['api_docs_6'] }}</span>
+      {{ site_text['templates']['api_docs_Quick_Reference'] }}
     </h3>
   </header>
   
   <div style="display: grid; gap: 1.5rem;">
     <div>
-      <h4 style="margin: 0 0 0.75rem 0; color: var(--pico-primary);">Base URL</h4>
+      <h4 style="margin: 0 0 0.75rem 0; color: var(--pico-primary);">{{ site_text['templates']['api_docs_Base_URL'] }}</h4>
       <div style="background: color-mix(in oklab, var(--pico-muted-border-color) 15%, transparent); padding: 0.75rem; border-radius: 6px; font-family: monospace; font-size: 0.9rem;">
         {{ request.url_root.rstrip('/') }}
       </div>
     </div>
     
     <div>
-      <h4 style="margin: 0 0 0.75rem 0; color: var(--pico-primary);">Popular Endpoints</h4>
+      <h4 style="margin: 0 0 0.75rem 0; color: var(--pico-primary);">{{ site_text['templates']['api_docs_Popular_Endpoints'] }}</h4>
       <div style="display: grid; gap: 0.5rem;">
         <div style="display: flex; align-items: center; padding: 0.5rem; background: color-mix(in oklab, var(--pico-muted-border-color) 8%, transparent); border-radius: 6px;">
-          <span class="badge neutral" style="margin-right: 0.75rem; font-family: monospace; font-size: 0.75rem;">GET</span>
-          <code style="flex: 1; background: none; border: none; padding: 0;">/db/matches/latest</code>
-          <span class="text-small text-muted">Latest matches</span>
+          <span class="badge neutral" style="margin-right: 0.75rem; font-family: monospace; font-size: 0.75rem;">{{ site_text['templates']['api_docs_GET'] }}</span>
+          <code style="flex: 1; background: none; border: none; padding: 0;">{{ site_text['templates']['api_docs_db_matches_latest'] }}</code>
+          <span class="text-small text-muted">{{ site_text['templates']['api_docs_Latest_matches'] }}</span>
         </div>
         <div style="display: flex; align-items: center; padding: 0.5rem; background: color-mix(in oklab, var(--pico-muted-border-color) 8%, transparent); border-radius: 6px;">
-          <span class="badge neutral" style="margin-right: 0.75rem; font-family: monospace; font-size: 0.75rem;">GET</span>
+          <span class="badge neutral" style="margin-right: 0.75rem; font-family: monospace; font-size: 0.75rem;">{{ site_text['templates']['api_docs_GET_2'] }}</span>
           <code style="flex: 1; background: none; border: none; padding: 0;">/db/users/{account_id}</code>
-          <span class="text-small text-muted">User details</span>
+          <span class="text-small text-muted">{{ site_text['templates']['api_docs_User_details'] }}</span>
         </div>
         <div style="display: flex; align-items: center; padding: 0.5rem; background: color-mix(in oklab, var(--pico-muted-border-color) 8%, transparent); border-radius: 6px;">
-          <span class="badge neutral" style="margin-right: 0.75rem; font-family: monospace; font-size: 0.75rem;">GET</span>
+          <span class="badge neutral" style="margin-right: 0.75rem; font-family: monospace; font-size: 0.75rem;">{{ site_text['templates']['api_docs_GET_3'] }}</span>
           <code style="flex: 1; background: none; border: none; padding: 0;">/db/matches/{match_id}/players</code>
-          <span class="text-small text-muted">Match player rows</span>
+          <span class="text-small text-muted">{{ site_text['templates']['api_docs_Match_player_rows'] }}</span>
         </div>
         <div style="display: flex; align-items: center; padding: 0.5rem; background: color-mix(in oklab, var(--pico-muted-border-color) 8%, transparent); border-radius: 6px;">
-          <span class="badge neutral" style="margin-right: 0.75rem; font-family: monospace; font-size: 0.75rem;">GET</span>
-          <code style="flex: 1; background: none; border: none; padding: 0;">/api/community</code>
-          <span class="text-small text-muted">Community links</span>
+          <span class="badge neutral" style="margin-right: 0.75rem; font-family: monospace; font-size: 0.75rem;">{{ site_text['templates']['api_docs_GET_4'] }}</span>
+          <code style="flex: 1; background: none; border: none; padding: 0;">{{ site_text['templates']['api_docs_api_community'] }}</code>
+          <span class="text-small text-muted">{{ site_text['templates']['api_docs_Community_links'] }}</span>
         </div>
       </div>
     </div>
     
     <div>
-      <h4 style="margin: 0 0 0.75rem 0; color: var(--pico-primary);">Response Format</h4>
+      <h4 style="margin: 0 0 0.75rem 0; color: var(--pico-primary);">{{ site_text['templates']['api_docs_Response_Format'] }}</h4>
       <div style="background: color-mix(in oklab, var(--pico-muted-border-color) 15%, transparent); padding: 1rem; border-radius: 8px; overflow-x: auto;">
         <pre style="margin: 0; background: none; padding: 0; border: none;"><code>{
   "matches": [
@@ -124,14 +123,14 @@
 <section class="card" style="margin-top: 1.5rem;">
   <header>
     <h3>
-      <span style="color: #ef4444; margin-right: 0.5rem;" aria-hidden="true">📚</span>
-      Usage Examples
+      <span style="color: #ef4444; margin-right: 0.5rem;" aria-hidden="true">{{ site_text['templates']['api_docs_7'] }}</span>
+      {{ site_text['templates']['api_docs_Usage_Examples'] }}
     </h3>
   </header>
   
   <div style="display: grid; gap: 1.5rem;">
     <div>
-      <h4 style="margin: 0 0 0.5rem 0;">JavaScript (Fetch)</h4>
+      <h4 style="margin: 0 0 0.5rem 0;">{{ site_text['templates']['api_docs_JavaScript_Fetch'] }}</h4>
       <div style="background: color-mix(in oklab, var(--pico-muted-border-color) 15%, transparent); padding: 1rem; border-radius: 8px; overflow-x: auto;">
         <pre style="margin: 0; background: none; padding: 0; border: none;"><code>fetch('{{ request.url_root.rstrip('/') }}/db/matches/latest/paged?page=1&amp;per_page=10')
   .then(response => response.json())
@@ -140,7 +139,7 @@
     </div>
     
     <div>
-      <h4 style="margin: 0 0 0.5rem 0;">Python (Requests)</h4>
+      <h4 style="margin: 0 0 0.5rem 0;">{{ site_text['templates']['api_docs_Python_Requests'] }}</h4>
       <div style="background: color-mix(in oklab, var(--pico-muted-border-color) 15%, transparent); padding: 1rem; border-radius: 8px; overflow-x: auto;">
         <pre style="margin: 0; background: none; padding: 0; border: none;"><code>import requests
 
@@ -151,7 +150,7 @@ print(data)</code></pre>
     </div>
     
     <div>
-      <h4 style="margin: 0 0 0.5rem 0;">cURL</h4>
+      <h4 style="margin: 0 0 0.5rem 0;">{{ site_text['templates']['api_docs_cURL'] }}</h4>
       <div style="background: color-mix(in oklab, var(--pico-muted-border-color) 15%, transparent); padding: 1rem; border-radius: 8px; overflow-x: auto;">
         <pre style="margin: 0; background: none; padding: 0; border: none;"><code>curl -X GET "{{ request.url_root.rstrip('/') }}/db/search/suggest?q=Jones" \
   -H "Accept: application/json"</code></pre>
@@ -164,16 +163,16 @@ print(data)</code></pre>
   <footer>
     <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
       <a href="{{ url_for('index') }}" class="chip-button bounce-on-click">
-        <span aria-hidden="true">🏠</span>
-        Back to Home
+        <span aria-hidden="true">{{ site_text['templates']['api_docs_8'] }}</span>
+        {{ site_text['templates']['api_docs_Back_to_Home'] }}
       </a>
       <a href="{{ url_for('community') }}" class="chip-button bounce-on-click">
-        <span aria-hidden="true">🌟</span>
-        Community
+        <span aria-hidden="true">{{ site_text['templates']['api_docs_9'] }}</span>
+        {{ site_text['templates']['api_docs_Community'] }}
       </a>
       <a href="{{ url_for('help_page') }}" class="chip-button bounce-on-click">
-        <span aria-hidden="true">❤️</span>
-        Contribute
+        <span aria-hidden="true">{{ site_text['templates']['api_docs_10'] }}</span>
+        {{ site_text['templates']['api_docs_Contribute'] }}
       </a>
     </div>
   </footer>

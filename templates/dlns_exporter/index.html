@@ -2,21 +2,21 @@
 {% block title %}DLNS Match Lookup{% endblock %}
 {% block content %}
 <div class="dlns-card">
-  <h1 class="dlns-title">DLNS Match to Sheet</h1>
+  <h1 class="dlns-title">{{ site_text['templates']['index_DLNS_Match_to_Sheet'] }}</h1>
   <div class="dlns-row">
-    <input id="dlnsMatchId" type="text" placeholder="Enter Match ID or comma-separated IDs (e.g., 123456,789012,345678)" class="dlns-input">
-    <button id="dlnsRunBtn" class="dlns-btn">Process</button>
-    <a id="dlnsViewBtn" class="dlns-btn-secondary" href="{{ url_for('dlns_exporter.results') }}" style="display:none;">View Results</a>
+    <input id="dlnsMatchId" type="text" placeholder="{{ site_text['templates']['index_Enter_Match_ID_or_comma_separated_IDs_e_g_123456_78901'] }}" class="dlns-input">
+    <button id="dlnsRunBtn" class="dlns-btn">{{ site_text['templates']['index_Process'] }}</button>
+    <a id="dlnsViewBtn" class="dlns-btn-secondary" href="{{ url_for('dlns_exporter.results') }}" style="display:none;">{{ site_text['templates']['index_View_Results'] }}</a>
   </div>
   <label class="dlns-toggle-row" for="dlnsIncludeDetails">
     <input id="dlnsIncludeDetails" type="checkbox" class="dlns-checkbox">
-    <span>Include detailed hero breakdown (extra API calls, slower)</span>
+    <span>{{ site_text['templates']['index_Include_detailed_hero_breakdown_extra_API_calls_slower'] }}</span>
   </label>
-  <div id="dlnsProgress" class="dlns-progress">Ready.</div>
+  <div id="dlnsProgress" class="dlns-progress">{{ site_text['templates']['index_Ready'] }}</div>
   <div class="dlns-instructions">
-    <p class="dlns-note"><strong>Single Match:</strong> Enter one match ID (e.g., 123456)</p>
-    <p class="dlns-note"><strong>Batch Processing:</strong> Enter multiple match IDs separated by commas (e.g., 123456,789012,345678)</p>
-    <p class="dlns-note">Batch mode will combine all matches into one CSV with a Match_ID column. Winners are listed first, then losers.</p>
+    <p class="dlns-note"><strong>{{ site_text['templates']['index_Single_Match'] }}</strong> {{ site_text['templates']['index_Enter_one_match_ID_e_g_123456'] }}</p>
+    <p class="dlns-note"><strong>{{ site_text['templates']['index_Batch_Processing'] }}</strong> {{ site_text['templates']['index_Enter_multiple_match_IDs_separated_by_commas_e_g_12345'] }}</p>
+    <p class="dlns-note">{{ site_text['templates']['index_Batch_mode_will_combine_all_matches_into_one_CSV_with_'] }}</p>
   </div>
 </div>
 {% endblock %}

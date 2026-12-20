@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import ErrorMessage from "../components/ErrorMessage";
@@ -138,15 +139,11 @@ function HomePage() {
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <section className="flex min-w-0 flex-col gap-7">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="font-valve-oracle text-[14px] font-semibold uppercase tracking-[.16em] text-muted">
-              Recent Series
-            </h2>
+            <h2 className="font-valve-oracle text-[14px] font-semibold uppercase tracking-[.16em] text-muted">{__dlnsSiteText("frontend_pages.HomePage_Recent_Series")}</h2>
             <Link
               to="/week"
               className="shrink-0 text-[12px] font-semibold text-accent-light transition-colors hover:text-accent"
-            >
-              All series →
-            </Link>
+            >{__dlnsSiteText("frontend_pages.HomePage_All_series")}</Link>
           </div>
 
           {loading && <LoadingSkeleton variant="series-list" />}
@@ -159,10 +156,7 @@ function HomePage() {
             <>
               <div className="flex flex-col gap-7">
                 {visibleGroups.length === 0 ? (
-                  <p className="rounded-xl bg-card px-4 py-8 text-center text-[14px] text-muted">
-                    No series published yet. Check back after the next Night
-                    Shift.
-                  </p>
+                  <p className="rounded-xl bg-card px-4 py-8 text-center text-[14px] text-muted">{__dlnsSiteText("frontend_pages.HomePage_No_series_published_yet_Check_back_after_the_next_N")}</p>
                 ) : (
                   visibleGroups.map((group) => (
                     <SeriesWeekGroup
@@ -185,7 +179,7 @@ function HomePage() {
                     disabled={loadingMore}
                     className="rounded-xl bg-accent px-4 py-[10px] text-[14px] font-bold text-[#170a26] transition-opacity hover:opacity-90 disabled:opacity-50"
                   >
-                    {loadingMore ? "Loading…" : "Load more series"}
+                    {loadingMore ? __dlnsSiteText("frontend_pages.HomePage_Loading") : __dlnsSiteText("frontend_pages.HomePage_Load_more_series")}
                   </button>
                   {loadMoreError && (
                     <p className="text-xs text-danger-text">{loadMoreError}</p>

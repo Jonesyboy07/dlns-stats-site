@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import HeroIcon from "../HeroIcon";
@@ -25,7 +26,7 @@ function MoreToggle({ total, shown, open, onToggle }) {
       onClick={onToggle}
       className="border-t border-border px-1.5 pt-3 pb-1 text-left text-[13px] text-muted transition-colors hover:text-primary"
     >
-      {open ? "Show fewer" : `Show ${total - shown} more`}
+      {open ? __dlnsSiteText("frontend_components_items.ItemBreakdownPanels_Show_fewer") : __dlnsSiteText("frontend_components_items.ItemBreakdownPanels_Show_value1_more", { value1: `${total - shown}` })}
     </button>
   );
 }
@@ -46,13 +47,13 @@ export function ItemHeroesPanel({ heroes, minGames }) {
   const [open, setOpen] = useState(false);
   const rows = useMemo(() => heroBuildRows(heroes, sortKey, minGames), [heroes, sortKey, minGames]);
   return (
-    <SectionCard title="Top Heroes" subtitle="Heroes who build it" className="pb-2.5">
+    <SectionCard title={__dlnsSiteText("frontend_components_items.ItemBreakdownPanels_Top_Heroes")} subtitle={__dlnsSiteText("frontend_components_items.ItemBreakdownPanels_Heroes_who_build_it")} className="pb-2.5">
       {rows.length === 0 ? (
-        <Empty>No hero built it under these filters.</Empty>
+        <Empty>{__dlnsSiteText("frontend_components_items.ItemBreakdownPanels_No_hero_built_it_under_these_filters")}</Empty>
       ) : (
         <div className="-mt-1 flex flex-col">
           <div className={`grid ${HERO_GRID} gap-2 px-1.5 pb-2`}>
-            <span className={`${HEAD} text-dim`}>Hero</span>
+            <span className={`${HEAD} text-dim`}>{__dlnsSiteText("frontend_components_items.ItemBreakdownPanels_Hero")}</span>
             {HERO_COLUMNS.map(([key, label, title]) => (
               <button
                 key={key}
@@ -102,9 +103,9 @@ export function ItemPlayersPanel({ players, minGames }) {
   const [open, setOpen] = useState(false);
   const rows = useMemo(() => playerBuildRows(players, minGames), [players, minGames]);
   return (
-    <SectionCard title="Top Players" subtitle="Players who build it most" className="pb-2.5">
+    <SectionCard title={__dlnsSiteText("frontend_components_items.ItemBreakdownPanels_Top_Players")} subtitle={__dlnsSiteText("frontend_components_items.ItemBreakdownPanels_Players_who_build_it_most")} className="pb-2.5">
       {rows.length === 0 ? (
-        <Empty>No player built it under these filters.</Empty>
+        <Empty>{__dlnsSiteText("frontend_components_items.ItemBreakdownPanels_No_player_built_it_under_these_filters")}</Empty>
       ) : (
         <div className="-mt-1 flex flex-col">
           {(open ? rows : rows.slice(0, LIST_SHOWN)).map((player) => (
@@ -119,14 +120,12 @@ export function ItemPlayersPanel({ players, minGames }) {
                 <span className="grid h-[26px] w-[26px] shrink-0 place-items-center rounded-full bg-hover text-[11px] font-bold text-muted">
                   {initials(player.name)}
                 </span>
-                <span className="truncate font-semibold text-primary">{player.name || "Unknown player"}</span>
+                <span className="truncate font-semibold text-primary">{player.name || __dlnsSiteText("frontend_components_items.ItemBreakdownPanels_Unknown_player")}</span>
                 {player.signature && (
                   <span
-                    title="Built in at least half of this player's games"
+                    title={__dlnsSiteText("frontend_components_items.ItemBreakdownPanels_Built_in_at_least_half_of_this_player_s_")}
                     className="shrink-0 rounded-full border border-accent-border bg-accent-bg px-2 py-0.5 text-[11px] font-semibold text-accent-light"
-                  >
-                    Signature
-                  </span>
+                  >{__dlnsSiteText("frontend_components_items.ItemBreakdownPanels_Signature")}</span>
                 )}
               </span>
               <span className="text-right text-muted">{gamesText(player.games)}</span>
@@ -155,7 +154,7 @@ function ResultPill({ won }) {
         background: won ? "linear-gradient(135deg,#10b981,#059669)" : "linear-gradient(135deg,#ef4444,#dc2626)",
       }}
     >
-      {won ? "WIN" : "LOSS"}
+      {won ? __dlnsSiteText("frontend_components_items.ItemBreakdownPanels_WIN") : __dlnsSiteText("frontend_components_items.ItemBreakdownPanels_LOSS")}
     </span>
   );
 }
@@ -164,17 +163,17 @@ export function ItemRecentMatchesPanel({ matches }) {
   const [all, setAll] = useState(false);
   const shown = all ? matches : matches.slice(0, SHOWN);
   return (
-    <SectionCard title="Recent Matches" subtitle="Latest games where it was built" className="pb-2">
+    <SectionCard title={__dlnsSiteText("frontend_components_items.ItemBreakdownPanels_Recent_Matches")} subtitle={__dlnsSiteText("frontend_components_items.ItemBreakdownPanels_Latest_games_where_it_was_built")} className="pb-2">
       {matches.length === 0 ? (
-        <Empty>Not built in any match under these filters.</Empty>
+        <Empty>{__dlnsSiteText("frontend_components_items.ItemBreakdownPanels_Not_built_in_any_match_under_these_filte")}</Empty>
       ) : (
         <div className="-mt-1 flex flex-col">
           <div className={`grid ${MATCH_GRID} gap-2.5 px-1.5 pb-2 ${HEAD} text-dim`}>
-            <span>Date</span>
-            <span>Hero</span>
-            <span className="hidden sm:block">Player</span>
-            <span>Result</span>
-            <span className="text-right">Bought</span>
+            <span>{__dlnsSiteText("frontend_components_items.ItemBreakdownPanels_Date")}</span>
+            <span>{__dlnsSiteText("frontend_components_items.ItemBreakdownPanels_Hero_2")}</span>
+            <span className="hidden sm:block">{__dlnsSiteText("frontend_components_items.ItemBreakdownPanels_Player")}</span>
+            <span>{__dlnsSiteText("frontend_components_items.ItemBreakdownPanels_Result")}</span>
+            <span className="text-right">{__dlnsSiteText("frontend_components_items.ItemBreakdownPanels_Bought")}</span>
           </div>
           {shown.map((match) => (
             <Link
@@ -190,7 +189,7 @@ export function ItemRecentMatchesPanel({ matches }) {
                 <HeroIcon name={match.hero_name} size="h-[26px] w-[26px]" className="rounded-md" />
                 <span className="truncate font-semibold text-primary">{match.hero_name}</span>
               </span>
-              <span className="hidden truncate sm:block">{match.player_name || "Unknown player"}</span>
+              <span className="hidden truncate sm:block">{match.player_name || __dlnsSiteText("frontend_components_items.ItemBreakdownPanels_Unknown_player_2")}</span>
               <ResultPill won={match.won} />
               <span className="text-right">{formatDuration(match.buy_s) ?? "—"}</span>
             </Link>
@@ -208,20 +207,20 @@ export function ItemDamagePanel({ damage, itemName }) {
   if (!damage) return null;
   const cell = "flex flex-col gap-1 rounded-lg border border-border bg-table px-3.5 py-3";
   return (
-    <SectionCard title="Item Damage" subtitle={`Hero damage dealt by ${itemName}`}>
+    <SectionCard title={__dlnsSiteText("frontend_components_items.ItemBreakdownPanels_Item_Damage")} subtitle={`Hero damage dealt by ${itemName}`}>
       <div className="flex flex-col gap-3.5">
         <div className="grid grid-cols-2 gap-2.5">
           <div className={cell}>
-            <span className="text-[12px] tracking-[0.05em] text-muted uppercase">Total</span>
+            <span className="text-[12px] tracking-[0.05em] text-muted uppercase">{__dlnsSiteText("frontend_components_items.ItemBreakdownPanels_Total")}</span>
             <span className="font-valve-oracle text-[28px] leading-none text-primary">{formatInteger(damage.total)}</span>
           </div>
           <div className={cell}>
-            <span className="text-[12px] tracking-[0.05em] text-muted uppercase">Per game</span>
+            <span className="text-[12px] tracking-[0.05em] text-muted uppercase">{__dlnsSiteText("frontend_components_items.ItemBreakdownPanels_Per_game")}</span>
             <span className="font-valve-oracle text-[28px] leading-none text-primary">{formatInteger(damage.per_game)}</span>
           </div>
         </div>
         {damage.share != null && (
-          <span className="text-[12px] text-dim">{pct(damage.share * 100)} of the builder's hero damage, on average</span>
+          <span className="text-[12px] text-dim">{pct(damage.share * 100)}{__dlnsSiteText("frontend_components_items.ItemBreakdownPanels_of_the_builder_s_hero_damage_on_average")}</span>
         )}
       </div>
     </SectionCard>

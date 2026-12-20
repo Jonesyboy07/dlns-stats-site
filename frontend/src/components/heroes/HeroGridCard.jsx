@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { cdnImage } from "../../utils/cdn";
@@ -10,8 +11,8 @@ const PILL =
   "absolute rounded-full border border-border-light bg-table/85 px-1.5 py-px text-[10px] font-bold min-[540px]:px-2 min-[540px]:py-[3px] min-[540px]:text-[12px]";
 
 const COMPACT_STAT = {
-  pick: "Pick",
-  win: "Win",
+  pick: __dlnsSiteText("frontend_components_heroes.HeroGridCard_Compact_pick"),
+  win: __dlnsSiteText("frontend_components_heroes.HeroGridCard_Compact_win"),
 };
 
 /** Vertical portrait over the card backer, with a dashed initials fallback. */
@@ -24,7 +25,7 @@ function HeroTileArt({ name }) {
         <span className="font-valve-pulp text-[32px] leading-none text-dim">
           {heroInitials(name)}
         </span>
-        <span className="font-valve-oracle text-[14px] text-muted">{name || "Unknown"}</span>
+        <span className="font-valve-oracle text-[14px] text-muted">{name || __dlnsSiteText("frontend_components_heroes.HeroGridCard_Unknown")}</span>
       </div>
     );
   }
@@ -86,7 +87,7 @@ function HeroGridCard({ hero, sortKey }) {
         <span
           title={
             trend == null
-              ? "No games last week"
+              ? __dlnsSiteText("frontend_components_heroes.HeroGridCard_No_games_last_week")
               : `Win rate ${trend >= 0 ? "+" : "−"}${Math.abs(trend).toFixed(1)} pts vs last week`
           }
           className={`${PILL} right-1 top-1 min-[540px]:right-2 min-[540px]:top-2 ${up ? "text-success" : "text-danger-text"}`}
@@ -96,9 +97,9 @@ function HeroGridCard({ hero, sortKey }) {
       </div>
 
       <div className="hidden grid-cols-3 gap-1 border-t border-border px-3 pb-3 pt-2.5 min-[540px]:grid">
-        {stat("Pick", formatPercent(pick), "pick", pick == null || pick === 0)}
-        {stat("Win", formatPercent(win), "win", win == null || win === 0)}
-        {stat("Games", games ? String(games) : "—", "games", !games)}
+        {stat(__dlnsSiteText("frontend_components_heroes.HeroGridCard_Pick"), formatPercent(pick), "pick", pick == null || pick === 0)}
+        {stat(__dlnsSiteText("frontend_components_heroes.HeroGridCard_Win"), formatPercent(win), "win", win == null || win === 0)}
+        {stat(__dlnsSiteText("frontend_components_heroes.HeroGridCard_Games"), games ? String(games) : "—", "games", !games)}
       </div>
 
       {/* Compact: just the stat the list is sorted by (win rate for A–Z). */}

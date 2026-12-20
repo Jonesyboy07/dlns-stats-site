@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 /**
  * The match map: the timeline's deaths drawn on the minimap for the layout the match
  * was played on. It takes the same rows the list below shows, so the two views can
@@ -65,9 +66,7 @@ export default function MatchMap({
 
   if (failed) {
     return (
-      <p className={`text-sm text-dim ${className}`}>
-        The {config.label} map image could not be loaded.
-      </p>
+      <p className={`text-sm text-dim ${className}`}>{__dlnsSiteText("frontend_components.MatchMap_The")}{config.label}{__dlnsSiteText("frontend_components.MatchMap_map_image_could_not_be_loaded")}</p>
     );
   }
 
@@ -123,8 +122,7 @@ export default function MatchMap({
       </div>
       {caption === undefined ? (
         <p className="text-xs text-dim">
-          {config.label} · {markers.length} death{markers.length === 1 ? "" : "s"} plotted
-        </p>
+          {config.label} · {markers.length}{__dlnsSiteText("frontend_components.MatchMap_death")}{markers.length === 1 ? "" : __dlnsSiteText("frontend_components.MatchMap_s")}{__dlnsSiteText("frontend_components.MatchMap_plotted")}</p>
       ) : (
         caption
       )}

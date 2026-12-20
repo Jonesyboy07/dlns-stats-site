@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Panel from "./Panel";
@@ -85,9 +86,7 @@ function EventTenure({ group, axis, current, showHeading }) {
                 {entry.team}
               </Link>
               {isCurrent && (
-                <span className="shrink-0 rounded-full border border-accent-secondary-border bg-accent-secondary-bg px-1.5 py-px text-[10px] font-semibold text-accent-secondary-light">
-                  Current
-                </span>
+                <span className="shrink-0 rounded-full border border-accent-secondary-border bg-accent-secondary-bg px-1.5 py-px text-[10px] font-semibold text-accent-secondary-light">{__dlnsSiteText("frontend_components_player.TenureTimeline_Current")}</span>
               )}
             </span>
 
@@ -106,7 +105,7 @@ function EventTenure({ group, axis, current, showHeading }) {
 
             <span className="text-right text-[12px] tabular-nums text-muted">
               {first != null && last != null
-                ? `${prefix} ${first}–${last} · ${entry.weeks.length} wk · ${entry.games} g`
+                ? __dlnsSiteText("frontend_components_player.TenureTimeline_value1_value2_value3_value4_wk_value5_g", { value1: `${prefix}`, value2: `${first}`, value3: `${last}`, value4: `${entry.weeks.length}`, value5: `${entry.games}` })
                 : `${entry.games} g`}
             </span>
           </div>
@@ -178,10 +177,8 @@ export default function TenureTimeline({ matches = [] }) {
 
   if (groups.length === 0) {
     return (
-      <Panel title="Team Tenure">
-        <p className="text-sm text-muted">
-          No team weeks to show yet — this player has no league games on record.
-        </p>
+      <Panel title={__dlnsSiteText("frontend_components_player.TenureTimeline_Team_Tenure_2")}>
+        <p className="text-sm text-muted">{__dlnsSiteText("frontend_components_player.TenureTimeline_No_team_weeks_to_show_yet_this_player_has_no_")}</p>
       </Panel>
     );
   }
@@ -193,7 +190,7 @@ export default function TenureTimeline({ matches = [] }) {
       : "one strip per event · one cell per week";
 
   return (
-    <Panel title="Team Tenure" subtitle={subtitle}>
+    <Panel title={__dlnsSiteText("frontend_components_player.TenureTimeline_Team_Tenure")} subtitle={subtitle}>
       <div className="flex flex-col gap-5">
         {groups.map(({ group, axis }) => (
           <EventTenure

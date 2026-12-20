@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 import React from "react";
 
 /**
@@ -81,13 +82,13 @@ export default function StreamStatusStrip({ stream, className = "" }) {
         rel="noopener noreferrer"
         title={
           live
-            ? "Watch the stream in a new tab"
-            : "Open the Twitch channel in a new tab"
+            ? __dlnsSiteText("frontend_components.StreamStatusStrip_Watch_the_stream_in_a_new_tab")
+            : __dlnsSiteText("frontend_components.StreamStatusStrip_Open_the_Twitch_channel_in_a_new_tab")
         }
         aria-label={
           live
-            ? "Watch the stream on Twitch (opens in a new tab)"
-            : "Open the Twitch channel (opens in a new tab)"
+            ? __dlnsSiteText("frontend_components.StreamStatusStrip_Watch_the_stream_on_Twitch_opens_in_a_new_")
+            : __dlnsSiteText("frontend_components.StreamStatusStrip_Open_the_Twitch_channel_opens_in_a_new_tab")
         }
         className={`shrink-0 self-center transition-colors ${
           live
@@ -119,8 +120,7 @@ export default function StreamStatusStrip({ stream, className = "" }) {
 
       {live && stream?.viewer_count != null && (
         <span className="hidden sm:inline text-dim">
-          · {stream.viewer_count.toLocaleString()} viewers
-        </span>
+          · {stream.viewer_count.toLocaleString()}{__dlnsSiteText("frontend_components.StreamStatusStrip_viewers")}</span>
       )}
 
     </div>

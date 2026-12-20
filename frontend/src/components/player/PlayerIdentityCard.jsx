@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 import { Link } from "react-router-dom";
 import PlayerAvatar from "../PlayerAvatar";
@@ -31,11 +32,10 @@ export default function PlayerIdentityCard({ user, accountId, matches = [], team
         </h1>
 
         <div className="mt-1 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[13px] text-muted">
-          <span>ID {accountId}</span>
+          <span>{__dlnsSiteText("frontend_components_player.PlayerIdentityCard_ID")}{accountId}</span>
 
           {current && (
-            <span className="min-w-0">
-              Team{" "}
+            <span className="min-w-0">{__dlnsSiteText("frontend_components_player.PlayerIdentityCard_Team")}{" "}
               <Link
                 to={`/team/${encodeURIComponent(current)}`}
                 title={current}
@@ -47,14 +47,13 @@ export default function PlayerIdentityCard({ user, accountId, matches = [], team
           )}
 
           {firstWeek != null && (
-            <span>
-              First {weekPrefix} {firstWeek} · Last {weekPrefix} {lastWeek ?? firstWeek}
+            <span>{__dlnsSiteText("frontend_components_player.PlayerIdentityCard_First")}{weekPrefix} {firstWeek}{__dlnsSiteText("frontend_components_player.PlayerIdentityCard_Last")}{weekPrefix} {lastWeek ?? firstWeek}
             </span>
           )}
 
           {teamCount > 0 && (
             <span>
-              {teamCount} team{teamCount === 1 ? "" : "s"}
+              {teamCount}{__dlnsSiteText("frontend_components_player.PlayerIdentityCard_team")}{teamCount === 1 ? "" : __dlnsSiteText("frontend_components_player.PlayerIdentityCard_s")}
             </span>
           )}
         </div>

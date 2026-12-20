@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 import React from 'react';
 
 export class ErrorBoundary extends React.Component {
@@ -24,9 +25,7 @@ export class ErrorBoundary extends React.Component {
           background: '#0d0d12',
           minHeight: '100vh',
         }}>
-          <h2 style={{ marginBottom: '1rem', fontSize: '1.25rem' }}>
-            Something went wrong
-          </h2>
+          <h2 style={{ marginBottom: '1rem', fontSize: '1.25rem' }}>{__dlnsSiteText("frontend_components.ErrorBoundary_Something_went_wrong")}</h2>
           <pre style={{
             whiteSpace: 'pre-wrap',
             wordBreak: 'break-word',
@@ -46,9 +45,7 @@ export class ErrorBoundary extends React.Component {
               borderRadius: '0.375rem',
               cursor: 'pointer',
             }}
-          >
-            Retry
-          </button>
+          >{__dlnsSiteText("frontend_components.ErrorBoundary_Retry")}</button>
         </div>
       );
     }

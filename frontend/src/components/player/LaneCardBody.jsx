@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 import HeroIcon from "../HeroIcon";
 import ScoreChip from "./ScoreChip";
@@ -28,16 +29,14 @@ function MatchupList({ matchups = [], heroName }) {
 
   if (rated.length === 0) {
     return (
-      <p className="text-[12px] text-dim">
-        Not enough games — matchups need {MATCHUP_MIN_GAMES}+ games against a hero
-        {matchups.length > 0 ? ` (${matchups.length} faced, all below that)` : ""}.
+      <p className="text-[12px] text-dim">{__dlnsSiteText("frontend_components_player.LaneCardBody_Not_enough_games_matchups_need")}{MATCHUP_MIN_GAMES}{__dlnsSiteText("frontend_components_player.LaneCardBody_games_against_a_hero")}{matchups.length > 0 ? __dlnsSiteText("frontend_components_player.LaneCardBody_value1_faced_all_below_that", { value1: `${matchups.length}` }) : ""}.
       </p>
     );
   }
 
   const groups = [
-    { id: "best", label: "Best", className: "text-success", rows: byDifferential(true) },
-    { id: "worst", label: "Worst", className: "text-danger-text", rows: byDifferential(false) },
+    { id: "best", label: __dlnsSiteText("frontend_components_player.LaneCardBody_Best"), className: "text-success", rows: byDifferential(true) },
+    { id: "worst", label: __dlnsSiteText("frontend_components_player.LaneCardBody_Worst"), className: "text-danger-text", rows: byDifferential(false) },
   ];
 
   return (
@@ -53,8 +52,7 @@ function MatchupList({ matchups = [], heroName }) {
               className="grid min-h-8 grid-cols-[26px_minmax(0,1fr)_44px_40px] items-center gap-2.5 text-[13px]"
             >
               <HeroIcon name={row.hero_name} size="h-[26px] w-[26px]" />
-              <span className="truncate text-primary" title={`vs ${row.hero_name}`}>
-                vs {row.hero_name}
+              <span className="truncate text-primary" title={`vs ${row.hero_name}`}>{__dlnsSiteText("frontend_components_player.LaneCardBody_vs")}{row.hero_name}
               </span>
               <ScoreChip
                 wins={row.wins}
@@ -69,9 +67,7 @@ function MatchupList({ matchups = [], heroName }) {
           ))}
         </div>
       ))}
-      <span className="text-[11px] text-dim">
-        Min {MATCHUP_MIN_GAMES} games vs the hero · {rated.length} of {matchups.length} faced qualify.
-      </span>
+      <span className="text-[11px] text-dim">{__dlnsSiteText("frontend_components_player.LaneCardBody_Min")}{MATCHUP_MIN_GAMES}{__dlnsSiteText("frontend_components_player.LaneCardBody_games_vs_the_hero")}{rated.length}{__dlnsSiteText("frontend_components_player.LaneCardBody_of")}{matchups.length}{__dlnsSiteText("frontend_components_player.LaneCardBody_faced_qualify")}</span>
     </div>
   );
 }
@@ -126,9 +122,7 @@ export default function LaneCardBody({ tab, lanes, matchups, heroName }) {
         </div>
       ))}
 
-      <span className="text-[11px] text-dim">
-        Right column: win rate in that lane. &quot;—&quot; = no decided game there.
-      </span>
+      <span className="text-[11px] text-dim">{__dlnsSiteText("frontend_components_player.LaneCardBody_Right_column_win_rate_in_that_lane_no_decided_g")}</span>
     </div>
   );
 }

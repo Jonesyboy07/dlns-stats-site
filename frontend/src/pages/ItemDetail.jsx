@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import Alert from "../components/Alert";
@@ -82,17 +83,14 @@ function DetailSkeleton() {
 function NoData({ item, filterText, onReset }) {
   return (
     <div className="flex flex-col items-center gap-2 rounded-xl border border-border bg-card px-5 py-12 text-center">
-      <span className="font-valve-oracle text-[20px] text-primary">Not bought under these filters</span>
-      <span className="max-w-[420px] text-muted">
-        Nobody built {item.name} in {filterText}.
+      <span className="font-valve-oracle text-[20px] text-primary">{__dlnsSiteText("frontend_pages.ItemDetail_Not_bought_under_these_filters")}</span>
+      <span className="max-w-[420px] text-muted">{__dlnsSiteText("frontend_pages.ItemDetail_Nobody_built")}{item.name}{__dlnsSiteText("frontend_pages.ItemDetail_in")}{filterText}.
       </span>
       <button
         type="button"
         onClick={onReset}
         className="mt-2 rounded-full bg-primary px-4 py-2 text-[14px] font-semibold text-[var(--color-base)] transition-opacity hover:opacity-90"
-      >
-        Show everything
-      </button>
+      >{__dlnsSiteText("frontend_pages.ItemDetail_Show_everything")}</button>
     </div>
   );
 }
@@ -119,10 +117,8 @@ function ItemBody({ itemId, query, minGames, filterText, onShowEverything }) {
   if (notFound) {
     return (
       <div className="flex flex-col items-start gap-3">
-        <ErrorMessage message="Item not found" />
-        <Link to="/items" className="text-[14px] text-accent-light hover:text-primary">
-          ‹ Back to all items
-        </Link>
+        <ErrorMessage message={__dlnsSiteText("frontend_pages.ItemDetail_Item_not_found")} />
+        <Link to="/items" className="text-[14px] text-accent-light hover:text-primary">{__dlnsSiteText("frontend_pages.ItemDetail_Back_to_all_items")}</Link>
       </div>
     );
   }
@@ -141,10 +137,8 @@ function ItemBody({ itemId, query, minGames, filterText, onShowEverything }) {
       ) : (
         <>
           {low && (
-            <Alert variant="warning" title="Low sample">
-              Only {totals.games} game{totals.games === 1 ? "" : "s"} with {item.name} under these filters (minimum{" "}
-              {minGames}). Treat these numbers as anecdotes, not trends.
-            </Alert>
+            <Alert variant="warning" title={__dlnsSiteText("frontend_pages.ItemDetail_Low_sample")}>{__dlnsSiteText("frontend_pages.ItemDetail_Only")}{totals.games}{__dlnsSiteText("frontend_pages.ItemDetail_game")}{totals.games === 1 ? "" : __dlnsSiteText("frontend_pages.ItemDetail_s")}{__dlnsSiteText("frontend_pages.ItemDetail_with")}{item.name}{__dlnsSiteText("frontend_pages.ItemDetail_under_these_filters_minimum")}{" "}
+              {minGames}{__dlnsSiteText("frontend_pages.ItemDetail_Treat_these_numbers_as_anecdotes_not_trends")}</Alert>
           )}
 
           <ItemHeadlineTiles
@@ -172,15 +166,13 @@ function ItemBody({ itemId, query, minGames, filterText, onShowEverything }) {
 
       {SHOW_ROADMAP && (
         <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-3.5">
-          <PlaceholderPanel title="Common Pairings" subtitle="Items most often built alongside this one" />
-          <PlaceholderPanel title="Build Path" subtitle="What usually comes before and after it" />
+          <PlaceholderPanel title={__dlnsSiteText("frontend_pages.ItemDetail_Common_Pairings")} subtitle={__dlnsSiteText("frontend_pages.ItemDetail_Items_most_often_built_alongside_this_one")} />
+          <PlaceholderPanel title={__dlnsSiteText("frontend_pages.ItemDetail_Build_Path")} subtitle={__dlnsSiteText("frontend_pages.ItemDetail_What_usually_comes_before_and_after_it")} />
         </div>
       )}
 
       {loading && (
-        <div className="fixed top-3 left-1/2 z-40 -translate-x-1/2 rounded-full border border-border-lighter bg-panel px-3.5 py-2 text-[13px] text-muted shadow-heavy">
-          Updating…
-        </div>
+        <div className="fixed top-3 left-1/2 z-40 -translate-x-1/2 rounded-full border border-border-lighter bg-panel px-3.5 py-2 text-[13px] text-muted shadow-heavy">{__dlnsSiteText("frontend_pages.ItemDetail_Updating")}</div>
       )}
     </>
   );
@@ -236,11 +228,9 @@ export default function ItemDetail() {
             defaultRange={allWeeksRange}
           >
             <div className="flex flex-wrap items-center gap-3 pt-3 md:pt-0">
-              <Link to={backHref} className="text-[13px] text-muted transition-colors hover:text-primary">
-                ‹ All items
-              </Link>
+              <Link to={backHref} className="text-[13px] text-muted transition-colors hover:text-primary">{__dlnsSiteText("frontend_pages.ItemDetail_All_items")}</Link>
               <span aria-hidden="true" className="h-6 w-px bg-border-light" />
-              <MinGamesStepper value={minGames} onChange={setMinGames} title="Rows with fewer games than this are greyed out" />
+              <MinGamesStepper value={minGames} onChange={setMinGames} title={__dlnsSiteText("frontend_pages.ItemDetail_Rows_with_fewer_games_than_this_are_greyed_out")} />
             </div>
           </StatsFilterBar>
 

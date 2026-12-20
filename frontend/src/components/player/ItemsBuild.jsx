@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 import ErrorMessage from "../ErrorMessage";
 import ItemIcon from "../ItemIcon";
@@ -34,11 +35,11 @@ export default function ItemsBuild({ accountId }) {
 
   return (
     <Panel
-      title="Items & Build"
+      title={__dlnsSiteText("frontend_components_player.ItemsBuild_Items_Build")}
       subtitle={
         coverage
           ? `Signature items (3,200+ souls), then median buy times · ${coverage}`
-          : "Signature items (3,200+ souls), then median buy times"
+          : __dlnsSiteText("frontend_components_player.ItemsBuild_Signature_items_3_200_souls_then_median_buy_times")
       }
     >
       {error ? (
@@ -46,7 +47,7 @@ export default function ItemsBuild({ accountId }) {
       ) : loading && !data ? (
         <LoadingSkeleton variant="list-item" count={4} />
       ) : signature.length === 0 && build.length === 0 ? (
-        <p className="text-sm text-muted">No item data for this player yet.</p>
+        <p className="text-sm text-muted">{__dlnsSiteText("frontend_components_player.ItemsBuild_No_item_data_for_this_player_yet")}</p>
       ) : (
         <div className="flex flex-col gap-4">
           {signature.length > 0 ? (
@@ -72,9 +73,7 @@ export default function ItemsBuild({ accountId }) {
               ))}
             </div>
           ) : (
-            <p className="text-[12px] text-dim">
-              No 3,200+ soul items bought yet — nothing qualifies as a signature item.
-            </p>
+            <p className="text-[12px] text-dim">{__dlnsSiteText("frontend_components_player.ItemsBuild_No_3_200_soul_items_bought_yet_nothing_qualifies_")}</p>
           )}
 
           {build.length > 0 && (

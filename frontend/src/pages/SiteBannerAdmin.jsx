@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 import React, { useEffect, useMemo, useState } from 'react';
 
 const STORAGE_KEY = 'dlns.help-config.draft.v2';
@@ -74,10 +75,10 @@ const sectionTemplates = {
 };
 
 const tabs = [
-  { id: 'banner', label: 'Banner', hint: 'Top hero / callout' },
-  { id: 'content', label: 'Help Page', hint: 'Main help sections' },
-  { id: 'support', label: 'Support', hint: 'Footer help links' },
-  { id: 'advanced', label: 'Advanced', hint: 'JSON + utilities' },
+  { id: 'banner', label: __dlnsSiteText("frontend_pages.SiteBannerAdmin_Banner_2"), hint: 'Top hero / callout' },
+  { id: 'content', label: __dlnsSiteText("frontend_pages.SiteBannerAdmin_Help_Page"), hint: 'Main help sections' },
+  { id: 'support', label: __dlnsSiteText("frontend_pages.SiteBannerAdmin_Support"), hint: 'Footer help links' },
+  { id: 'advanced', label: __dlnsSiteText("frontend_pages.SiteBannerAdmin_Advanced"), hint: 'JSON + utilities' },
 ];
 
 const createId = (prefix) =>
@@ -318,7 +319,7 @@ function SectionPreview({ section }) {
             href={section.cta.url}
             className="inline-flex shrink-0 items-center rounded-full border border-amber-400/30 bg-amber-400/15 px-3 py-1.5 text-xs font-semibold text-amber-100"
           >
-            {section.cta.label || 'Open'}
+            {section.cta.label || __dlnsSiteText("frontend_pages.SiteBannerAdmin_Open")}
           </a>
         ) : null}
       </div>
@@ -407,115 +408,97 @@ function EditorSectionCard({ section, index, total, onChange, onMove, onDuplicat
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-lg font-bold text-white">{section.title || 'Untitled section'}</h3>
+              <h3 className="text-lg font-bold text-white">{section.title || __dlnsSiteText("frontend_pages.SiteBannerAdmin_Untitled_section")}</h3>
               <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-gray-400">
                 {section.mode}
               </span>
             </div>
-            <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-400">
-              Edit this card as a self-contained contribution area. Each section can be a list, a step flow, or a mixed support block.
-            </p>
+            <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-400">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Edit_this_card_as_a_self_contained_contribut")}</p>
           </div>
         </div>
 
         <div className="flex flex-wrap gap-2 xl:justify-end">
-          <PillButton onClick={() => onMove(-1)} active={false} tone="neutral" type="button">
-            ↑ Move
-          </PillButton>
-          <PillButton onClick={() => onMove(1)} active={false} tone="neutral" type="button">
-            ↓ Move
-          </PillButton>
-          <PillButton onClick={onDuplicate} active={false} tone="neutral" type="button">
-            Duplicate
-          </PillButton>
-          <PillButton onClick={onRemove} active={false} tone="neutral" type="button">
-            Remove
-          </PillButton>
+          <PillButton onClick={() => onMove(-1)} active={false} tone="neutral" type="button">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Move")}</PillButton>
+          <PillButton onClick={() => onMove(1)} active={false} tone="neutral" type="button">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Move_2")}</PillButton>
+          <PillButton onClick={onDuplicate} active={false} tone="neutral" type="button">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Duplicate")}</PillButton>
+          <PillButton onClick={onRemove} active={false} tone="neutral" type="button">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Remove")}</PillButton>
         </div>
       </div>
 
       <div className="mt-5 grid gap-4 lg:grid-cols-2">
-        <TextField label="Section title" value={section.title} onChange={(value) => setField('title', value)} placeholder="Section title" />
-        <TextField label="Icon" value={section.icon} onChange={(value) => setField('icon', value)} placeholder="⚡" hint="emoji or text" />
-        <TextField label="Accent color" value={section.accent} onChange={(value) => setField('accent', value)} placeholder="#6366f1" hint="hex color" />
-        <TextField label="Primary CTA label" value={section.ctaLabel} onChange={(value) => setField('ctaLabel', value)} placeholder="View Repository" />
+        <TextField label={__dlnsSiteText("frontend_pages.SiteBannerAdmin_Section_title_2")} value={section.title} onChange={(value) => setField('title', value)} placeholder={__dlnsSiteText("frontend_pages.SiteBannerAdmin_Section_title")} />
+        <TextField label={__dlnsSiteText("frontend_pages.SiteBannerAdmin_Icon")} value={section.icon} onChange={(value) => setField('icon', value)} placeholder={__dlnsSiteText("frontend_pages.SiteBannerAdmin")} hint={__dlnsSiteText("frontend_pages.SiteBannerAdmin_emoji_or_text")} />
+        <TextField label={__dlnsSiteText("frontend_pages.SiteBannerAdmin_Accent_color")} value={section.accent} onChange={(value) => setField('accent', value)} placeholder={__dlnsSiteText("frontend_pages.SiteBannerAdmin_6366f1")} hint={__dlnsSiteText("frontend_pages.SiteBannerAdmin_hex_color")} />
+        <TextField label={__dlnsSiteText("frontend_pages.SiteBannerAdmin_Primary_CTA_label")} value={section.ctaLabel} onChange={(value) => setField('ctaLabel', value)} placeholder={__dlnsSiteText("frontend_pages.SiteBannerAdmin_View_Repository")} />
       </div>
 
       <div className="mt-4 grid gap-4">
-        <TextAreaField label="Section body" value={section.body} onChange={(value) => setField('body', value)} rows={3} />
+        <TextAreaField label={__dlnsSiteText("frontend_pages.SiteBannerAdmin_Section_body")} value={section.body} onChange={(value) => setField('body', value)} rows={3} />
       </div>
 
       <div className="mt-5 grid gap-4 lg:grid-cols-[180px_1fr]">
         <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-          <div className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-400">Content mode</div>
+          <div className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-400">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Content_mode")}</div>
           <div className="mt-3 grid gap-2">
-            <PillButton active={section.mode === 'bullets'} onClick={() => setField('mode', 'bullets')} tone="dark">Bullets</PillButton>
-            <PillButton active={section.mode === 'steps'} onClick={() => setField('mode', 'steps')} tone="dark">Steps</PillButton>
+            <PillButton active={section.mode === 'bullets'} onClick={() => setField('mode', 'bullets')} tone="dark">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Bullets")}</PillButton>
+            <PillButton active={section.mode === 'steps'} onClick={() => setField('mode', 'steps')} tone="dark">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Steps")}</PillButton>
           </div>
-          <p className="mt-3 text-xs leading-5 text-slate-400">
-            Choose the presentation style for the main list inside this card.
-          </p>
+          <p className="mt-3 text-xs leading-5 text-slate-400">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Choose_the_presentation_style_for_the_main_l")}</p>
         </div>
 
         <TextAreaField
-          label={section.mode === 'steps' ? 'Step lines' : 'Bullet lines'}
+          label={section.mode === 'steps' ? __dlnsSiteText("frontend_pages.SiteBannerAdmin_Step_lines") : __dlnsSiteText("frontend_pages.SiteBannerAdmin_Bullet_lines")}
           value={section.itemsText}
           onChange={(value) => setField('itemsText', value)}
           rows={6}
-          placeholder={section.mode === 'steps' ? 'One step per line' : 'One bullet per line'}
-          hint="one per line"
+          placeholder={section.mode === 'steps' ? __dlnsSiteText("frontend_pages.SiteBannerAdmin_One_step_per_line") : __dlnsSiteText("frontend_pages.SiteBannerAdmin_One_bullet_per_line")}
+          hint={__dlnsSiteText("frontend_pages.SiteBannerAdmin_one_per_line")}
         />
       </div>
 
       <div className="mt-5 rounded-2xl border border-white/10 bg-white/5 p-4">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <div className="text-sm font-semibold text-white">Nested subsections</div>
-            <p className="text-xs text-slate-400">Useful for stack details, links, or secondary bullet groups.</p>
+            <div className="text-sm font-semibold text-white">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Nested_subsections")}</div>
+            <p className="text-xs text-slate-400">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Useful_for_stack_details_links_or_secondary_")}</p>
           </div>
           <button
             type="button"
             onClick={addSubsection}
             className="inline-flex items-center rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1.5 text-xs font-semibold text-cyan-100"
-          >
-            Add subsection
-          </button>
+          >{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Add_subsection")}</button>
         </div>
 
         <div className="mt-4 grid gap-3">
           {section.subsections.map((subsection, subIndex) => (
             <div key={`${section.id}-sub-${subIndex}`} className="rounded-2xl border border-white/8 bg-slate-950/60 p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="text-sm font-semibold text-white">Subsection {subIndex + 1}</div>
+                <div className="text-sm font-semibold text-white">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Subsection")}{subIndex + 1}</div>
                 <button
                   type="button"
                   onClick={() => removeSubsection(subIndex)}
                   className="text-xs font-semibold text-rose-200 hover:text-rose-100"
-                >
-                  Remove
-                </button>
+                >{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Remove_2")}</button>
               </div>
               <div className="mt-4 grid gap-4 lg:grid-cols-2">
                 <TextField
-                  label="Subsection title"
+                  label={__dlnsSiteText("frontend_pages.SiteBannerAdmin_Subsection_title")}
                   value={subsection.title}
                   onChange={(value) => updateSubsection(subIndex, 'title', value)}
-                  placeholder="Tech Stack"
+                  placeholder={__dlnsSiteText("frontend_pages.SiteBannerAdmin_Tech_Stack")}
                 />
                 <TextAreaField
-                  label="Subsection bullets"
+                  label={__dlnsSiteText("frontend_pages.SiteBannerAdmin_Subsection_bullets")}
                   value={subsection.bulletsText}
                   onChange={(value) => updateSubsection(subIndex, 'bulletsText', value)}
                   rows={4}
-                  placeholder="One line per bullet"
+                  placeholder={__dlnsSiteText("frontend_pages.SiteBannerAdmin_One_line_per_bullet")}
                 />
               </div>
             </div>
           ))}
           {section.subsections.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-white/10 px-4 py-5 text-sm text-slate-400">
-              No subsections yet. Add one for grouped details like tech stack or contact links.
-            </div>
+            <div className="rounded-2xl border border-dashed border-white/10 px-4 py-5 text-sm text-slate-400">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_No_subsections_yet_Add_one_for_grouped_detai")}</div>
           ) : null}
         </div>
       </div>
@@ -526,15 +509,13 @@ function EditorSectionCard({ section, index, total, onChange, onMove, onDuplicat
 function LinkRow({ link, index, onChange, onRemove }) {
   return (
     <div className="grid gap-3 rounded-2xl border border-white/10 bg-slate-950/60 p-4 lg:grid-cols-[1fr_1.3fr_auto] lg:items-end">
-      <TextField label={`Link ${index + 1} label`} value={link.label} onChange={(value) => onChange({ ...link, label: value })} placeholder="Ko-fi" />
-      <TextField label="URL" value={link.url} onChange={(value) => onChange({ ...link, url: value })} placeholder="https://..." />
+      <TextField label={`Link ${index + 1} label`} value={link.label} onChange={(value) => onChange({ ...link, label: value })} placeholder={__dlnsSiteText("frontend_pages.SiteBannerAdmin_Ko_fi")} />
+      <TextField label={__dlnsSiteText("frontend_pages.SiteBannerAdmin_URL")} value={link.url} onChange={(value) => onChange({ ...link, url: value })} placeholder={__dlnsSiteText("frontend_pages.SiteBannerAdmin_https")} />
       <button
         type="button"
         onClick={onRemove}
         className="rounded-full border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-gray-300 hover:border-rose-400/40 hover:text-rose-100"
-      >
-        Remove
-      </button>
+      >{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Remove_3")}</button>
     </div>
   );
 }
@@ -549,12 +530,11 @@ function HelpBannerPreview({ config }) {
       <div className="rounded-[1.5rem] border border-white/8 bg-slate-950/75 p-5">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-cyan-200/90">Live Preview</div>
+            <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-cyan-200/90">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Live_Preview")}</div>
             <h2 className="mt-2 text-2xl font-black tracking-tight text-white">{config.title}</h2>
           </div>
           <div className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold text-gray-300">
-            {sections.length} sections
-          </div>
+            {sections.length}{__dlnsSiteText("frontend_pages.SiteBannerAdmin_sections")}</div>
         </div>
 
         <p className="mt-3 text-sm leading-6 text-slate-300">{config.intro}</p>
@@ -581,14 +561,12 @@ function HelpBannerPreview({ config }) {
                 href={banner.cta.url}
                 className="mt-4 inline-flex items-center rounded-full bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-amber-300"
               >
-                {banner.cta.label || 'Open'}
+                {banner.cta.label || __dlnsSiteText("frontend_pages.SiteBannerAdmin_Open_2")}
               </a>
             ) : null}
           </div>
         ) : (
-          <div className="mt-5 rounded-[1.5rem] border border-dashed border-white/10 bg-white/5 px-4 py-8 text-center text-sm text-slate-400">
-            Banner is disabled.
-          </div>
+          <div className="mt-5 rounded-[1.5rem] border border-dashed border-white/10 bg-white/5 px-4 py-8 text-center text-sm text-slate-400">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Banner_is_disabled")}</div>
         )}
 
         <div className="mt-5 grid gap-3">
@@ -610,7 +588,7 @@ function HelpBannerPreview({ config }) {
                       href={link.url}
                       className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-3 py-2 text-sm font-semibold text-gray-200"
                     >
-                      {link.label || 'Link'}
+                      {link.label || __dlnsSiteText("frontend_pages.SiteBannerAdmin_Link")}
                     </a>
                   ) : null,
                 )}
@@ -864,9 +842,7 @@ export default function SiteBannerAdmin() {
 
   if (loading) {
     return (
-      <div className="w-full p-8 text-gray-300">
-        Loading help config editor...
-      </div>
+      <div className="w-full p-8 text-gray-300">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Loading_help_config_editor")}</div>
     );
   }
 
@@ -883,14 +859,12 @@ export default function SiteBannerAdmin() {
   if (!access.logged_in) {
     return (
       <div className="w-full p-8 max-w-3xl">
-        <h1 className="text-3xl font-bold text-white mb-3">Help Config Editor</h1>
-        <p className="text-gray-300 mb-6">Sign in first to edit the help config.</p>
+        <h1 className="text-3xl font-bold text-white mb-3">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Help_Config_Editor")}</h1>
+        <p className="text-gray-300 mb-6">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Sign_in_first_to_edit_the_help_config")}</p>
         <a
           href="/auth/login"
           className="inline-flex items-center rounded bg-blue-600 px-4 py-2 text-white font-semibold hover:bg-blue-500"
-        >
-          Login with Discord
-        </a>
+        >{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Login_with_Discord")}</a>
       </div>
     );
   }
@@ -899,17 +873,13 @@ export default function SiteBannerAdmin() {
     return (
       <div className="w-full p-8 max-w-3xl">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-          <h1 className="text-3xl font-bold text-white">Help Config Editor</h1>
+          <h1 className="text-3xl font-bold text-white">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Help_Config_Editor_2")}</h1>
           <a
             href="/auth/logout"
             className="inline-flex items-center rounded border border-gray-600 px-3 py-2 text-sm font-semibold text-gray-200 hover:border-red-400/70 hover:text-red-200"
-          >
-            Logout
-          </a>
+          >{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Logout")}</a>
         </div>
-        <p className="text-gray-300">
-          You are logged in as <span className="text-white font-semibold">{access.user?.username || 'Unknown user'}</span>, but this account does not have admin privileges.
-        </p>
+        <p className="text-gray-300">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_You_are_logged_in_as")}<span className="text-white font-semibold">{access.user?.username || __dlnsSiteText("frontend_pages.SiteBannerAdmin_Unknown_user")}</span>{__dlnsSiteText("frontend_pages.SiteBannerAdmin_but_this_account_does_not_have_admin_privile")}</p>
       </div>
     );
   }
@@ -921,17 +891,12 @@ export default function SiteBannerAdmin() {
           <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
             <div className="max-w-4xl">
               <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-cyan-200/90">
-                <span className="rounded-full border border-cyan-400/20 bg-cyan-400/10 px-3 py-1">Help Config Editor</span>
-                <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">Auto-saved locally</span>
-                <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">Admin locked</span>
+                <span className="rounded-full border border-cyan-400/20 bg-cyan-400/10 px-3 py-1">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Help_Config_Editor_3")}</span>
+                <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Auto_saved_locally")}</span>
+                <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Admin_locked")}</span>
               </div>
-              <h1 className="mt-4 text-4xl font-black tracking-tight text-white sm:text-5xl">
-                Build the help page like a product, not a blob of text.
-              </h1>
-              <p className="mt-4 max-w-3xl text-base leading-7 text-slate-300 sm:text-lg">
-                Edit the shared help config with a proper section builder, live preview, and local draft recovery.
-                The banner, page copy, section cards, and support links all live in one modular payload.
-              </p>
+              <h1 className="mt-4 text-4xl font-black tracking-tight text-white sm:text-5xl">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Build_the_help_page_like_a_product_not_a_blo")}</h1>
+              <p className="mt-4 max-w-3xl text-base leading-7 text-slate-300 sm:text-lg">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Edit_the_shared_help_config_with_a_proper_se")}</p>
             </div>
 
             <div className="flex flex-wrap gap-3 xl:justify-end">
@@ -939,45 +904,39 @@ export default function SiteBannerAdmin() {
                 type="button"
                 onClick={restoreServerCopy}
                 className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-gray-100 transition hover:border-cyan-400/40 hover:bg-cyan-400/10"
-              >
-                Restore server copy
-              </button>
+              >{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Restore_server_copy")}</button>
               <button
                 type="button"
                 onClick={clearDraft}
                 className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-gray-100 transition hover:border-rose-400/40 hover:bg-rose-400/10"
-              >
-                Clear local draft
-              </button>
+              >{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Clear_local_draft")}</button>
               <a
                 href="/react-admin"
                 className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-gray-100 transition hover:border-white/25 hover:bg-white/10"
-              >
-                Back to admin hub
-              </a>
+              >{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Back_to_admin_hub")}</a>
             </div>
           </div>
 
           <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <div className="rounded-2xl border border-white/8 bg-white/5 p-4">
-              <div className="text-xs uppercase tracking-[0.18em] text-gray-500">Banner</div>
-              <div className="mt-2 text-2xl font-black text-white">{summary.bannerEnabled ? 'On' : 'Off'}</div>
-              <div className="mt-1 text-sm text-slate-400">Toggle the help wanted banner independently.</div>
+              <div className="text-xs uppercase tracking-[0.18em] text-gray-500">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Banner")}</div>
+              <div className="mt-2 text-2xl font-black text-white">{summary.bannerEnabled ? __dlnsSiteText("frontend_pages.SiteBannerAdmin_On") : __dlnsSiteText("frontend_pages.SiteBannerAdmin_Off")}</div>
+              <div className="mt-1 text-sm text-slate-400">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Toggle_the_help_wanted_banner_independently")}</div>
             </div>
             <div className="rounded-2xl border border-white/8 bg-white/5 p-4">
-              <div className="text-xs uppercase tracking-[0.18em] text-gray-500">Sections</div>
+              <div className="text-xs uppercase tracking-[0.18em] text-gray-500">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Sections")}</div>
               <div className="mt-2 text-2xl font-black text-white">{summary.sectionCount}</div>
-              <div className="mt-1 text-sm text-slate-400">Reusable cards for contributors to choose from.</div>
+              <div className="mt-1 text-sm text-slate-400">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Reusable_cards_for_contributors_to_choose_fr")}</div>
             </div>
             <div className="rounded-2xl border border-white/8 bg-white/5 p-4">
-              <div className="text-xs uppercase tracking-[0.18em] text-gray-500">Support links</div>
+              <div className="text-xs uppercase tracking-[0.18em] text-gray-500">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Support_links")}</div>
               <div className="mt-2 text-2xl font-black text-white">{summary.supportCount}</div>
-              <div className="mt-1 text-sm text-slate-400">Quick links to Ko-fi, Patreon, or anything else.</div>
+              <div className="mt-1 text-sm text-slate-400">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Quick_links_to_Ko_fi_Patreon_or_anything_els")}</div>
             </div>
             <div className="rounded-2xl border border-white/8 bg-white/5 p-4">
-              <div className="text-xs uppercase tracking-[0.18em] text-gray-500">Draft</div>
-              <div className="mt-2 text-2xl font-black text-white">Saved</div>
-              <div className="mt-1 text-sm text-slate-400">Your changes stay in browser storage while you work.</div>
+              <div className="text-xs uppercase tracking-[0.18em] text-gray-500">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Draft")}</div>
+              <div className="mt-2 text-2xl font-black text-white">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Saved")}</div>
+              <div className="mt-1 text-sm text-slate-400">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Your_changes_stay_in_browser_storage_while_y")}</div>
             </div>
           </div>
         </section>
@@ -992,7 +951,7 @@ export default function SiteBannerAdmin() {
         <form onSubmit={saveConfig} className="grid gap-6 xl:grid-cols-[280px_minmax(0,1fr)_420px]">
           <aside className="scroll-thin rounded-[1.8rem] border border-white/10 bg-slate-950/80 p-4 shadow-[0_18px_45px_rgba(0,0,0,0.28)] xl:sticky xl:top-6 xl:h-[calc(100vh-3rem)] xl:overflow-auto">
             <div className="rounded-2xl border border-white/8 bg-white/5 p-4">
-              <div className="text-xs uppercase tracking-[0.18em] text-gray-500">Jump to</div>
+              <div className="text-xs uppercase tracking-[0.18em] text-gray-500">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Jump_to")}</div>
               <div className="mt-3 grid gap-2">
                 {tabs.map((tab) => (
                   <button
@@ -1009,35 +968,29 @@ export default function SiteBannerAdmin() {
             </div>
 
             <div className="mt-4 rounded-2xl border border-white/8 bg-white/5 p-4">
-              <div className="text-xs uppercase tracking-[0.18em] text-gray-500">Quick actions</div>
+              <div className="text-xs uppercase tracking-[0.18em] text-gray-500">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Quick_actions")}</div>
               <div className="mt-3 grid gap-2">
                 <button
                   type="button"
                   onClick={() => addDefaultSection('bullets')}
                   className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-left text-sm font-semibold text-gray-100 hover:border-cyan-400/40 hover:bg-cyan-400/10"
-                >
-                  Add bullet section
-                </button>
+                >{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Add_bullet_section")}</button>
                 <button
                   type="button"
                   onClick={() => addDefaultSection('steps')}
                   className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-left text-sm font-semibold text-gray-100 hover:border-emerald-400/40 hover:bg-emerald-400/10"
-                >
-                  Add step section
-                </button>
+                >{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Add_step_section")}</button>
                 <button
                   type="submit"
                   disabled={saving}
                   className="rounded-2xl bg-amber-400 px-4 py-3 text-left text-sm font-black text-slate-950 transition hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {saving ? 'Saving...' : 'Save help config'}
+                  {saving ? __dlnsSiteText("frontend_pages.SiteBannerAdmin_Saving") : __dlnsSiteText("frontend_pages.SiteBannerAdmin_Save_help_config")}
                 </button>
               </div>
             </div>
 
-            <div className="mt-4 rounded-2xl border border-white/8 bg-white/5 p-4 text-sm leading-6 text-slate-300">
-              Every change is mirrored into local draft storage so you can close the tab, come back, and keep working.
-            </div>
+            <div className="mt-4 rounded-2xl border border-white/8 bg-white/5 p-4 text-sm leading-6 text-slate-300">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Every_change_is_mirrored_into_local_draft_st")}</div>
           </aside>
 
           <main className="rounded-[1.8rem] border border-white/10 bg-slate-950/80 p-5 shadow-[0_18px_45px_rgba(0,0,0,0.28)]">
@@ -1045,10 +998,8 @@ export default function SiteBannerAdmin() {
               <section className="space-y-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <h2 className="text-2xl font-bold text-white">Banner editor</h2>
-                    <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">
-                      Shape the first thing contributors see. Keep it short, specific, and action-oriented.
-                    </p>
+                    <h2 className="text-2xl font-bold text-white">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Banner_editor")}</h2>
+                    <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Shape_the_first_thing_contributors_see_Keep_")}</p>
                   </div>
                   <label className="inline-flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-gray-100">
                     <input
@@ -1056,20 +1007,18 @@ export default function SiteBannerAdmin() {
                       checked={form.banner.enabled}
                       onChange={(event) => updateBanner('enabled', event.target.checked)}
                       className="h-4 w-4 rounded border-white/20 bg-slate-950 text-cyan-400 focus:ring-cyan-400"
-                    />
-                    Banner enabled
-                  </label>
+                    />{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Banner_enabled")}</label>
                 </div>
 
                 <div className="grid gap-4 lg:grid-cols-2">
-                  <TextField label="Badge" value={form.banner.badge} onChange={(value) => updateBanner('badge', value)} placeholder="Help wanted" />
-                  <TextField label="CTA label" value={form.banner.ctaLabel} onChange={(value) => updateBanner('ctaLabel', value)} placeholder="Read the help page" />
+                  <TextField label={__dlnsSiteText("frontend_pages.SiteBannerAdmin_Badge")} value={form.banner.badge} onChange={(value) => updateBanner('badge', value)} placeholder={__dlnsSiteText("frontend_pages.SiteBannerAdmin_Help_wanted")} />
+                  <TextField label={__dlnsSiteText("frontend_pages.SiteBannerAdmin_CTA_label")} value={form.banner.ctaLabel} onChange={(value) => updateBanner('ctaLabel', value)} placeholder={__dlnsSiteText("frontend_pages.SiteBannerAdmin_Read_the_help_page")} />
                 </div>
 
-                <TextField label="Title" value={form.banner.title} onChange={(value) => updateBanner('title', value)} placeholder="Want to help the project?" />
-                <TextAreaField label="Message" value={form.banner.message} onChange={(value) => updateBanner('message', value)} rows={4} placeholder="Tell people what help you need." />
-                <TextAreaField label="Details, one per line" value={form.banner.detailsText} onChange={(value) => updateBanner('detailsText', value)} rows={5} placeholder="One idea per line" />
-                <TextField label="CTA URL" value={form.banner.ctaUrl} onChange={(value) => updateBanner('ctaUrl', value)} placeholder="/help" />
+                <TextField label={__dlnsSiteText("frontend_pages.SiteBannerAdmin_Title")} value={form.banner.title} onChange={(value) => updateBanner('title', value)} placeholder={__dlnsSiteText("frontend_pages.SiteBannerAdmin_Want_to_help_the_project")} />
+                <TextAreaField label={__dlnsSiteText("frontend_pages.SiteBannerAdmin_Message")} value={form.banner.message} onChange={(value) => updateBanner('message', value)} rows={4} placeholder={__dlnsSiteText("frontend_pages.SiteBannerAdmin_Tell_people_what_help_you_need")} />
+                <TextAreaField label={__dlnsSiteText("frontend_pages.SiteBannerAdmin_Details_one_per_line")} value={form.banner.detailsText} onChange={(value) => updateBanner('detailsText', value)} rows={5} placeholder={__dlnsSiteText("frontend_pages.SiteBannerAdmin_One_idea_per_line")} />
+                <TextField label={__dlnsSiteText("frontend_pages.SiteBannerAdmin_CTA_URL")} value={form.banner.ctaUrl} onChange={(value) => updateBanner('ctaUrl', value)} placeholder={__dlnsSiteText("frontend_pages.SiteBannerAdmin_help")} />
               </section>
             ) : null}
 
@@ -1077,23 +1026,19 @@ export default function SiteBannerAdmin() {
               <section className="space-y-5">
                 <div className="flex flex-wrap items-end justify-between gap-3">
                   <div>
-                    <h2 className="text-2xl font-bold text-white">Help page content</h2>
-                    <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">
-                      These cards drive the modular help page. Each section can be a bullet list, a step flow, or a mixed subsection block.
-                    </p>
+                    <h2 className="text-2xl font-bold text-white">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Help_page_content")}</h2>
+                    <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_These_cards_drive_the_modular_help_page_Each")}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => addDefaultSection('bullets')}
                     className="rounded-full border border-cyan-400/30 bg-cyan-400/10 px-4 py-2 text-sm font-semibold text-cyan-100"
-                  >
-                    Add section
-                  </button>
+                  >{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Add_section")}</button>
                 </div>
 
                 <div className="grid gap-4">
-                  <TextField label="Help page title" value={form.title} onChange={(value) => setForm((current) => ({ ...current, title: value }))} placeholder="Help & Contribute" />
-                  <TextAreaField label="Help page intro" value={form.intro} onChange={(value) => setForm((current) => ({ ...current, intro: value }))} rows={3} placeholder="Intro paragraph for the help page." />
+                  <TextField label={__dlnsSiteText("frontend_pages.SiteBannerAdmin_Help_page_title")} value={form.title} onChange={(value) => setForm((current) => ({ ...current, title: value }))} placeholder={__dlnsSiteText("frontend_pages.SiteBannerAdmin_Help_Contribute")} />
+                  <TextAreaField label={__dlnsSiteText("frontend_pages.SiteBannerAdmin_Help_page_intro")} value={form.intro} onChange={(value) => setForm((current) => ({ ...current, intro: value }))} rows={3} placeholder={__dlnsSiteText("frontend_pages.SiteBannerAdmin_Intro_paragraph_for_the_help_page")} />
                 </div>
 
                 <div className="grid gap-5">
@@ -1111,9 +1056,7 @@ export default function SiteBannerAdmin() {
                   ))}
 
                   {form.sections.length === 0 ? (
-                    <div className="rounded-[1.5rem] border border-dashed border-white/10 bg-white/5 px-5 py-10 text-center text-sm text-slate-400">
-                      No help sections yet. Add one to start building the page.
-                    </div>
+                    <div className="rounded-[1.5rem] border border-dashed border-white/10 bg-white/5 px-5 py-10 text-center text-sm text-slate-400">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_No_help_sections_yet_Add_one_to_start_buildi")}</div>
                   ) : null}
                 </div>
               </section>
@@ -1122,28 +1065,24 @@ export default function SiteBannerAdmin() {
             {activeTab === 'support' ? (
               <section className="space-y-5">
                 <div>
-                  <h2 className="text-2xl font-bold text-white">Support strip</h2>
-                  <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">
-                    This is the footer-ish block that gives people alternate ways to help or support the project.
-                  </p>
+                  <h2 className="text-2xl font-bold text-white">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Support_strip")}</h2>
+                  <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_This_is_the_footer_ish_block_that_gives_peop")}</p>
                 </div>
 
-                <TextField label="Support title" value={form.support.title} onChange={(value) => updateSupport('title', value)} placeholder="Other Ways to Help" />
-                <TextAreaField label="Support body" value={form.support.body} onChange={(value) => updateSupport('body', value)} rows={3} placeholder="Describe non-dev ways to help." />
+                <TextField label={__dlnsSiteText("frontend_pages.SiteBannerAdmin_Support_title")} value={form.support.title} onChange={(value) => updateSupport('title', value)} placeholder={__dlnsSiteText("frontend_pages.SiteBannerAdmin_Other_Ways_to_Help")} />
+                <TextAreaField label={__dlnsSiteText("frontend_pages.SiteBannerAdmin_Support_body")} value={form.support.body} onChange={(value) => updateSupport('body', value)} rows={3} placeholder={__dlnsSiteText("frontend_pages.SiteBannerAdmin_Describe_non_dev_ways_to_help")} />
 
                 <div className="rounded-[1.5rem] border border-white/10 bg-white/5 p-4">
                   <div className="flex items-center justify-between gap-3">
                     <div>
-                      <div className="text-sm font-semibold text-white">Support links</div>
-                      <p className="text-xs text-slate-400">These appear as buttons on the help page.</p>
+                      <div className="text-sm font-semibold text-white">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Support_links_2")}</div>
+                      <p className="text-xs text-slate-400">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_These_appear_as_buttons_on_the_help_page")}</p>
                     </div>
                     <button
                       type="button"
                       onClick={addSupportLink}
                       className="rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1.5 text-xs font-semibold text-cyan-100"
-                    >
-                      Add link
-                    </button>
+                    >{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Add_link")}</button>
                   </div>
 
                   <div className="mt-4 grid gap-3">
@@ -1157,9 +1096,7 @@ export default function SiteBannerAdmin() {
                       />
                     ))}
                     {form.support.links.length === 0 ? (
-                      <div className="rounded-2xl border border-dashed border-white/10 px-4 py-5 text-sm text-slate-400">
-                        No support links yet. Add Ko-fi, Patreon, or any other destination you want to show.
-                      </div>
+                      <div className="rounded-2xl border border-dashed border-white/10 px-4 py-5 text-sm text-slate-400">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_No_support_links_yet_Add_Ko_fi_Patreon_or_an")}</div>
                     ) : null}
                   </div>
                 </div>
@@ -1169,41 +1106,39 @@ export default function SiteBannerAdmin() {
             {activeTab === 'advanced' ? (
               <section className="space-y-5">
                 <div>
-                  <h2 className="text-2xl font-bold text-white">Advanced tools</h2>
-                  <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">
-                    Useful if you want to copy the whole payload, inspect what will be saved, or do a quick reset.
-                  </p>
+                  <h2 className="text-2xl font-bold text-white">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Advanced_tools")}</h2>
+                  <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Useful_if_you_want_to_copy_the_whole_payload")}</p>
                 </div>
 
                 <div className="grid gap-4 lg:grid-cols-3">
                   <div className="rounded-[1.5rem] border border-white/10 bg-white/5 p-4">
-                    <div className="text-xs uppercase tracking-[0.18em] text-gray-500">Preview state</div>
-                    <div className="mt-2 text-sm text-slate-300">This is the exact structure that will be sent to the server.</div>
+                    <div className="text-xs uppercase tracking-[0.18em] text-gray-500">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Preview_state")}</div>
+                    <div className="mt-2 text-sm text-slate-300">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_This_is_the_exact_structure_that_will_be_sen")}</div>
                   </div>
                   <div className="rounded-[1.5rem] border border-white/10 bg-white/5 p-4">
-                    <div className="text-xs uppercase tracking-[0.18em] text-gray-500">Local draft</div>
-                    <div className="mt-2 text-sm text-slate-300">Your current work is saved in browser storage as you type.</div>
+                    <div className="text-xs uppercase tracking-[0.18em] text-gray-500">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Local_draft")}</div>
+                    <div className="mt-2 text-sm text-slate-300">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Your_current_work_is_saved_in_browser_storag")}</div>
                   </div>
                   <div className="rounded-[1.5rem] border border-white/10 bg-white/5 p-4">
-                    <div className="text-xs uppercase tracking-[0.18em] text-gray-500">Server copy</div>
-                    <div className="mt-2 text-sm text-slate-300">Use restore if you want to roll back to the last saved version.</div>
+                    <div className="text-xs uppercase tracking-[0.18em] text-gray-500">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Server_copy")}</div>
+                    <div className="mt-2 text-sm text-slate-300">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Use_restore_if_you_want_to_roll_back_to_the_")}</div>
                   </div>
                 </div>
 
                 <div className="grid gap-4 lg:grid-cols-2">
                   <div className="rounded-[1.5rem] border border-white/10 bg-slate-950/70 p-4">
-                    <div className="text-sm font-semibold text-white">Saved JSON</div>
+                    <div className="text-sm font-semibold text-white">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Saved_JSON")}</div>
                     <pre className="scroll-thin mt-3 max-h-[420px] overflow-auto rounded-2xl bg-black/40 p-4 text-xs leading-6 text-slate-200">
                       {JSON.stringify(payload, null, 2)}
                     </pre>
                   </div>
                   <div className="rounded-[1.5rem] border border-white/10 bg-slate-950/70 p-4">
-                    <div className="text-sm font-semibold text-white">Quick notes</div>
+                    <div className="text-sm font-semibold text-white">{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Quick_notes")}</div>
                     <ul className="mt-3 grid gap-2 text-sm leading-6 text-slate-300">
-                      <li>• Keep the banner short and action-oriented.</li>
-                      <li>• Use one line per bullet or step for the easiest editing flow.</li>
-                      <li>• The preview updates live while you work.</li>
-                      <li>• Saving is admin-locked on the backend.</li>
+                      <li>{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Keep_the_banner_short_and_action_oriented")}</li>
+                      <li>{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Use_one_line_per_bullet_or_step_for_the_easi")}</li>
+                      <li>{__dlnsSiteText("frontend_pages.SiteBannerAdmin_The_preview_updates_live_while_you_work")}</li>
+                      <li>{__dlnsSiteText("frontend_pages.SiteBannerAdmin_Saving_is_admin_locked_on_the_backend")}</li>
                     </ul>
                   </div>
                 </div>

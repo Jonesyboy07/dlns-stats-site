@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "./siteText.js";
 /**
  * The match timeline's derived shape: deaths clustered into team fights, and the
  * badges each kill carries.
@@ -115,7 +116,7 @@ export function buildKills(events = [], { players = [] } = {}) {
     const untilS = respawnS == null || timeS == null ? null : timeS + respawnS;
 
     const badges = [];
-    if (id === 0) badges.push({ label: "First Blood", tone: BADGE_WARNING });
+    if (id === 0) badges.push({ label: __dlnsSiteText("frontend_utils.matchTimelineModel_First_Blood"), tone: BADGE_WARNING });
 
     if (killerSlot != null && timeS != null) {
       const previous = lastKillAt.get(killerSlot);
@@ -133,7 +134,7 @@ export function buildKills(events = [], { players = [] } = {}) {
     }
 
     if ((streak.get(victimSlot) || 0) >= SHUTDOWN_STREAK) {
-      badges.push({ label: "Shutdown", tone: BADGE_WARNING });
+      badges.push({ label: __dlnsSiteText("frontend_utils.matchTimelineModel_Shutdown"), tone: BADGE_WARNING });
     }
     if (killerSlot != null && timeS != null) {
       streak.set(killerSlot, (streak.get(killerSlot) || 0) + 1);
@@ -148,7 +149,7 @@ export function buildKills(events = [], { players = [] } = {}) {
         for (const [slot, until] of downUntil) {
           if (until > timeS && toNumber(bySlot.get(slot)?.team) === killedTeam) down += 1;
         }
-        if (down >= size) badges.push({ label: "Team Wipe", tone: BADGE_DANGER });
+        if (down >= size) badges.push({ label: __dlnsSiteText("frontend_utils.matchTimelineModel_Team_Wipe"), tone: BADGE_DANGER });
       }
     }
 

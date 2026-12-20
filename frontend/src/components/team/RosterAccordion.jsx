@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import HeroIcon from "../HeroIcon";
@@ -58,17 +59,17 @@ function PlayerPanel({ player, span }) {
   return (
     <div className="flex flex-wrap items-end gap-8 bg-table px-4 pb-5 pt-4 pl-14">
       <IconGroup
-        label="Heroes played"
+        label={__dlnsSiteText("frontend_components_team.RosterAccordion_Heroes_played")}
         items={heroes}
-        emptyText="No hero data."
+        emptyText={__dlnsSiteText("frontend_components_team.RosterAccordion_No_hero_data")}
         renderIcon={(hero) => (
           <HeroIcon key={hero.hero_id} name={hero.hero_name} size="h-10 w-10" />
         )}
       />
       <IconGroup
-        label="Signature items"
+        label={__dlnsSiteText("frontend_components_team.RosterAccordion_Signature_items")}
         items={items}
-        emptyText="No item data."
+        emptyText={__dlnsSiteText("frontend_components_team.RosterAccordion_No_item_data")}
         renderIcon={(item) => (
           <ItemIcon
             key={item.item_id}
@@ -85,9 +86,7 @@ function PlayerPanel({ player, span }) {
       <Link
         to={`/player/${player.account_id}`}
         className="ml-auto rounded-lg border border-accent-secondary-border bg-accent-secondary-bg-strong px-3.5 py-1.5 text-[13px] font-semibold text-accent-secondary-light transition-colors hover:bg-accent-secondary-bg motion-reduce:transition-none"
-      >
-        Full player page →
-      </Link>
+      >{__dlnsSiteText("frontend_components_team.RosterAccordion_Full_player_page")}</Link>
     </div>
   );
 }
@@ -110,7 +109,7 @@ function RosterRow({ player, expanded, onToggle }) {
       <span className="flex min-w-0 items-center gap-3">
         <SteamAvatar player={player} size="h-8 w-8" />
         <span className="truncate text-[15px] font-bold text-accent-secondary-light">
-          {player.persona_name || `Player ${player.account_id}`}
+          {player.persona_name || __dlnsSiteText("frontend_components_team.RosterAccordion_Player_value1", { value1: `${player.account_id}` })}
         </span>
       </span>
 
@@ -168,16 +167,16 @@ function RosterAccordion({ players = [], maxWeek }) {
         <div
           className={`${GRID} border-b border-border px-4 pb-2.5 text-[12px] uppercase tracking-[.05em] text-muted`}
         >
-          <span>Player</span>
-          <span className="text-right">GP</span>
-          <span className="text-center">W–L</span>
-          <span>Win rate</span>
-          <span>KDA</span>
-          <span className="text-right">Souls/min</span>
-          <span className="text-right">DMG/min</span>
+          <span>{__dlnsSiteText("frontend_components_team.RosterAccordion_Player")}</span>
+          <span className="text-right">{__dlnsSiteText("frontend_components_team.RosterAccordion_GP")}</span>
+          <span className="text-center">{__dlnsSiteText("frontend_components_team.RosterAccordion_W_L")}</span>
+          <span>{__dlnsSiteText("frontend_components_team.RosterAccordion_Win_rate")}</span>
+          <span>{__dlnsSiteText("frontend_components_team.RosterAccordion_KDA")}</span>
+          <span className="text-right">{__dlnsSiteText("frontend_components_team.RosterAccordion_Souls_min")}</span>
+          <span className="text-right">{__dlnsSiteText("frontend_components_team.RosterAccordion_DMG_min")}</span>
           <span />
         </div>
-        <p className="py-6 text-center text-[13px] text-dim">No roster data available.</p>
+        <p className="py-6 text-center text-[13px] text-dim">{__dlnsSiteText("frontend_components_team.RosterAccordion_No_roster_data_available")}</p>
       </div>
     );
   }
@@ -188,13 +187,13 @@ function RosterAccordion({ players = [], maxWeek }) {
         <div
           className={`${GRID} border-b border-border px-4 pb-2.5 text-[12px] uppercase tracking-[.05em] text-muted`}
         >
-          <span>Player</span>
-          <span className="text-right">GP</span>
-          <span className="text-center">W–L</span>
-          <span>Win rate</span>
-          <span>KDA</span>
-          <span className="text-right">Souls/min</span>
-          <span className="text-right">DMG/min</span>
+          <span>{__dlnsSiteText("frontend_components_team.RosterAccordion_Player_2")}</span>
+          <span className="text-right">{__dlnsSiteText("frontend_components_team.RosterAccordion_GP_2")}</span>
+          <span className="text-center">{__dlnsSiteText("frontend_components_team.RosterAccordion_W_L_2")}</span>
+          <span>{__dlnsSiteText("frontend_components_team.RosterAccordion_Win_rate_2")}</span>
+          <span>{__dlnsSiteText("frontend_components_team.RosterAccordion_KDA_2")}</span>
+          <span className="text-right">{__dlnsSiteText("frontend_components_team.RosterAccordion_Souls_min_2")}</span>
+          <span className="text-right">{__dlnsSiteText("frontend_components_team.RosterAccordion_DMG_min_2")}</span>
           <span />
         </div>
 

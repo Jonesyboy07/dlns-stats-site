@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import SectionCard from "../SectionCard";
@@ -44,12 +45,12 @@ function SeriesRow({ series, teamName, open, onToggle }) {
         }`}
       >
         <span className="flex min-w-0 items-center gap-2.5">
-          <span className="text-[13px] text-dim">vs</span>
+          <span className="text-[13px] text-dim">{__dlnsSiteText("frontend_components_team.TeamSeriesTab_vs")}</span>
           {series.opponent ? (
             <TeamLogo name={series.opponent} size="h-6 w-6" rounded="rounded" />
           ) : null}
           <span className="truncate text-[15px] font-bold text-accent-secondary-light">
-            {series.opponent || "Unknown"}
+            {series.opponent || __dlnsSiteText("frontend_components_team.TeamSeriesTab_Unknown")}
           </span>
         </span>
 
@@ -86,11 +87,11 @@ function SeriesRow({ series, teamName, open, onToggle }) {
                         : "border-border text-dim"
                   }`}
                 >
-                  {result === true ? "Win" : result === false ? "Loss" : DASH}
+                  {result === true ? __dlnsSiteText("frontend_components_team.TeamSeriesTab_Win") : result === false ? __dlnsSiteText("frontend_components_team.TeamSeriesTab_Loss") : DASH}
                 </span>
 
                 <span className="w-16 shrink-0 text-[14px] font-medium text-primary">
-                  {shortGame(game.event_game) || `Game ${index + 1}`}
+                  {shortGame(game.event_game) || __dlnsSiteText("frontend_components_team.TeamSeriesTab_Game_value1", { value1: `${index + 1}` })}
                 </span>
 
                 <span className="min-w-0 flex-1 truncate text-[13px] text-muted">
@@ -117,10 +118,10 @@ function WeekDivider({ week, items }) {
   return (
     <div className="flex items-center gap-3 px-4 pb-2 pt-5">
       <span className="whitespace-nowrap text-[12px] font-bold uppercase tracking-[.05em] text-muted">
-        {week != null ? `NS ${week}` : "Pre-season"}
+        {week != null ? `NS ${week}` : __dlnsSiteText("frontend_components_team.TeamSeriesTab_Pre_season")}
       </span>
       <span className="h-px flex-1 bg-border" />
-      <span className="whitespace-nowrap text-[12px] text-dim">{items.length} series</span>
+      <span className="whitespace-nowrap text-[12px] text-dim">{items.length}{__dlnsSiteText("frontend_components_team.TeamSeriesTab_series")}</span>
     </div>
   );
 }
@@ -133,15 +134,15 @@ function TeamSeriesTab({ team_name, matches = [] }) {
 
   if (weeks.length === 0) {
     return (
-      <SectionCard title="Series">
-        <p className="text-[13px] text-dim">No series recorded.</p>
+      <SectionCard title={__dlnsSiteText("frontend_components_team.TeamSeriesTab_Series_2")}>
+        <p className="text-[13px] text-dim">{__dlnsSiteText("frontend_components_team.TeamSeriesTab_No_series_recorded")}</p>
       </SectionCard>
     );
   }
 
   return (
     <SectionCard
-      title="Series"
+      title={__dlnsSiteText("frontend_components_team.TeamSeriesTab_Series")}
       subtitle={`${seriesCount} series · newest first · click a row for its games`}
     >
       <div className="scroll-thin -mx-2 overflow-x-auto">
@@ -149,9 +150,9 @@ function TeamSeriesTab({ team_name, matches = [] }) {
           <div
             className={`${GRID} border-b border-border px-4 pb-2.5 text-[12px] uppercase tracking-[.05em] text-muted`}
           >
-            <span>Opponent</span>
-            <span className="text-center">Score</span>
-            <span className="text-right">Date</span>
+            <span>{__dlnsSiteText("frontend_components_team.TeamSeriesTab_Opponent")}</span>
+            <span className="text-center">{__dlnsSiteText("frontend_components_team.TeamSeriesTab_Score")}</span>
+            <span className="text-right">{__dlnsSiteText("frontend_components_team.TeamSeriesTab_Date")}</span>
             <span />
           </div>
 

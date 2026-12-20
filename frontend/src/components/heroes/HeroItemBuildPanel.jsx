@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 import Panel from "../player/Panel";
 import ItemIcon from "../ItemIcon";
@@ -8,9 +9,9 @@ const DASH = "—";
 const RAIL_SECONDS = 2400;
 
 const SLOTS = [
-  { id: "weapon", label: "Weapon", dot: "bg-team-amber" },
-  { id: "vitality", label: "Vitality", dot: "bg-success" },
-  { id: "spirit", label: "Spirit", dot: "bg-accent-secondary" },
+  { id: "weapon", label: __dlnsSiteText("frontend_components_heroes.HeroItemBuildPanel_Weapon"), dot: "bg-team-amber" },
+  { id: "vitality", label: __dlnsSiteText("frontend_components_heroes.HeroItemBuildPanel_Vitality"), dot: "bg-success" },
+  { id: "spirit", label: __dlnsSiteText("frontend_components_heroes.HeroItemBuildPanel_Spirit"), dot: "bg-accent-secondary" },
 ];
 
 /**
@@ -22,14 +23,14 @@ function HeroItemBuildPanel({ slots }) {
 
   if (!hasAny) {
     return (
-      <Panel title="Item Builds" subtitle="Most-bought items with average purchase time, by slot">
-        <p className="text-[13px] text-dim">Adding Soon</p>
+      <Panel title={__dlnsSiteText("frontend_components_heroes.HeroItemBuildPanel_Item_Builds_2")} subtitle={__dlnsSiteText("frontend_components_heroes.HeroItemBuildPanel_Most_bought_items_with_average_purchase_t_2")}>
+        <p className="text-[13px] text-dim">{__dlnsSiteText("frontend_components_heroes.HeroItemBuildPanel_Adding_Soon")}</p>
       </Panel>
     );
   }
 
   return (
-    <Panel title="Item Builds" subtitle="Most-bought items with average purchase time, by slot">
+    <Panel title={__dlnsSiteText("frontend_components_heroes.HeroItemBuildPanel_Item_Builds")} subtitle={__dlnsSiteText("frontend_components_heroes.HeroItemBuildPanel_Most_bought_items_with_average_purchase_t")}>
       <div
         className="grid gap-4"
         style={{ gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}
@@ -43,7 +44,7 @@ function HeroItemBuildPanel({ slots }) {
                 <span className="font-valve-oracle text-[15px] text-primary">{slot.label}</span>
               </div>
               {items.length === 0 ? (
-                <span className="text-[12px] text-dim">Adding Soon</span>
+                <span className="text-[12px] text-dim">{__dlnsSiteText("frontend_components_heroes.HeroItemBuildPanel_Adding_Soon_2")}</span>
               ) : (
                 items.map((item) => {
                   const position =
@@ -70,9 +71,7 @@ function HeroItemBuildPanel({ slots }) {
                             />
                           )}
                         </div>
-                        <span className="text-[11px] text-dim">
-                          Bought in {formatPercent(item.share)} of games
-                        </span>
+                        <span className="text-[11px] text-dim">{__dlnsSiteText("frontend_components_heroes.HeroItemBuildPanel_Bought_in")}{formatPercent(item.share)}{__dlnsSiteText("frontend_components_heroes.HeroItemBuildPanel_of_games")}</span>
                       </div>
                     </div>
                   );
@@ -83,8 +82,8 @@ function HeroItemBuildPanel({ slots }) {
         })}
       </div>
       <div className="mt-3 flex justify-between text-[11px] text-dim">
-        <span>Timing rail: 0 min</span>
-        <span>40 min</span>
+        <span>{__dlnsSiteText("frontend_components_heroes.HeroItemBuildPanel_Timing_rail_0_min")}</span>
+        <span>{__dlnsSiteText("frontend_components_heroes.HeroItemBuildPanel_40_min")}</span>
       </div>
     </Panel>
   );

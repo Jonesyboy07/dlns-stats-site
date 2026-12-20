@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 import ErrorMessage from "../ErrorMessage";
 import LoadingSkeleton from "../LoadingSkeleton";
@@ -26,12 +27,12 @@ export default function DeathProfile({ accountId }) {
 
   const tiles = [
     {
-      label: "Deaths / game",
+      label: __dlnsSiteText("frontend_components_player.DeathProfile_Deaths_game"),
       value: data?.deaths_per_game == null ? DASH : data.deaths_per_game.toFixed(2),
       note: "lower is better",
     },
     {
-      label: "Avg death time",
+      label: __dlnsSiteText("frontend_components_player.DeathProfile_Avg_death_time"),
       value: data?.avg_death_time_s == null ? DASH : formatDuration(data.avg_death_time_s),
       note:
         data?.timed_deaths != null && data?.deaths != null && data.timed_deaths < data.deaths
@@ -39,7 +40,7 @@ export default function DeathProfile({ accountId }) {
           : "time into the game",
     },
     {
-      label: "Deaths / min",
+      label: __dlnsSiteText("frontend_components_player.DeathProfile_Deaths_min"),
       value: data?.deaths_per_min == null ? DASH : data.deaths_per_min.toFixed(2),
       note: "lower is better",
     },
@@ -47,8 +48,8 @@ export default function DeathProfile({ accountId }) {
 
   return (
     <Panel
-      title="Death Profile"
-      subtitle={deathCoverage ? `When they die · ${deathCoverage}` : "When they die"}
+      title={__dlnsSiteText("frontend_components_player.DeathProfile_Death_Profile")}
+      subtitle={deathCoverage ? `When they die · ${deathCoverage}` : __dlnsSiteText("frontend_components_player.DeathProfile_When_they_die")}
     >
       {error ? (
         <ErrorMessage message={error} onRetry={reload} />
@@ -74,9 +75,7 @@ export default function DeathProfile({ accountId }) {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <span className="text-[11px] uppercase tracking-[.05em] text-dim">
-              Deaths by game phase
-            </span>
+            <span className="text-[11px] uppercase tracking-[.05em] text-dim">{__dlnsSiteText("frontend_components_player.DeathProfile_Deaths_by_game_phase")}</span>
             <div className="grid h-[78px] grid-cols-3 items-end gap-2">
               {(data?.phases ?? []).map((phase) => {
                 const count = phase.count ?? 0;

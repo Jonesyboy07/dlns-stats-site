@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React, { Fragment } from "react";
 import { Link } from "react-router-dom";
 import HeroIcon from "../HeroIcon";
@@ -53,7 +54,7 @@ function HeroUsage({ usage, players = [] }) {
   );
 
   if (heroes.length === 0) {
-    return <p className="text-[13px] text-dim">No hero picks yet.</p>;
+    return <p className="text-[13px] text-dim">{__dlnsSiteText("frontend_components_team.HeroUsage_No_hero_picks_yet")}</p>;
   }
 
   const max = Math.max(1, ...heroes.map((hero) => hero.picks ?? 0));
@@ -70,7 +71,7 @@ function HeroUsage({ usage, players = [] }) {
               title={player.persona_name || `Player ${player.account_id}`}
               className="flex h-[34px] items-center truncate text-[13px] text-secondary"
             >
-              {player.persona_name || `Player ${player.account_id}`}
+              {player.persona_name || __dlnsSiteText("frontend_components_team.HeroUsage_Player_value1", { value1: `${player.account_id}` })}
             </span>
           ))}
         </div>
@@ -112,7 +113,7 @@ function HeroUsage({ usage, players = [] }) {
       </div>
 
       <div className="flex items-center gap-2.5 text-[12px] text-dim">
-        <span className="shrink-0">Fewer picks</span>
+        <span className="shrink-0">{__dlnsSiteText("frontend_components_team.HeroUsage_Fewer_picks")}</span>
         <span
           className="h-1.5 flex-1 rounded-full"
           style={{
@@ -120,7 +121,7 @@ function HeroUsage({ usage, players = [] }) {
               "linear-gradient(90deg, color-mix(in oklch, var(--color-accent-secondary) 15%, transparent), var(--color-accent-secondary))",
           }}
         />
-        <span className="shrink-0">More</span>
+        <span className="shrink-0">{__dlnsSiteText("frontend_components_team.HeroUsage_More")}</span>
       </div>
     </div>
   );

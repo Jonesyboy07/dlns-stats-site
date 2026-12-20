@@ -1,11 +1,12 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React, { useState } from "react";
 import { heroArtUrl, heroInitials } from "../HeroCard";
 import { formatDuration } from "../../utils/weekData";
 
 const MODES = [
-  { key: "all", label: "Picks + bans" },
-  { key: "picks", label: "Picks" },
-  { key: "bans", label: "Bans" },
+  { key: "all", label: __dlnsSiteText("frontend_components_week.HeroPicksPanel_Picks_bans") },
+  { key: "picks", label: __dlnsSiteText("frontend_components_week.HeroPicksPanel_Picks") },
+  { key: "bans", label: __dlnsSiteText("frontend_components_week.HeroPicksPanel_Bans") },
 ];
 
 const OUTCOME_DOTS = {
@@ -31,9 +32,7 @@ export default function HeroPicksPanel({ mode, onModeChange, board, anyBans, sub
     <section className="flex flex-col rounded-xl border border-border-light bg-card shadow">
       <header className="flex flex-col gap-3 border-b border-border px-4 py-3.5 md:flex-row md:items-center md:gap-4 md:px-5 md:py-4">
         <div className="flex min-w-0 flex-col gap-[3px] md:gap-1">
-          <h2 className="font-valve-oracle text-[18px] text-primary md:text-[20px]">
-            Hero Picks &amp; Bans
-          </h2>
+          <h2 className="font-valve-oracle text-[18px] text-primary md:text-[20px]">{__dlnsSiteText("frontend_components_week.HeroPicksPanel_Hero_Picks_Bans")}</h2>
           <span className="text-[12px] text-muted md:text-[13px]">{subline}</span>
         </div>
 
@@ -59,17 +58,15 @@ export default function HeroPicksPanel({ mode, onModeChange, board, anyBans, sub
       </header>
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border px-4 py-2.5 text-[11px] text-muted md:gap-x-[18px] md:px-5 md:text-[12px]">
-        <Legend colour="var(--color-success)" label="Picked, won" short="Won" />
-        <Legend colour="var(--color-muted)" label="Picked, lost" short="Lost" />
-        {anyBans && <Legend colour="var(--color-danger-text)" label="Banned" short="Banned" />}
-        <span className="ml-auto hidden text-dim md:inline">
-          One dot per game. Hover or click a hero to see its games.
-        </span>
+        <Legend colour="var(--color-success)" label={__dlnsSiteText("frontend_components_week.HeroPicksPanel_Picked_won")} short="Won" />
+        <Legend colour="var(--color-muted)" label={__dlnsSiteText("frontend_components_week.HeroPicksPanel_Picked_lost")} short="Lost" />
+        {anyBans && <Legend colour="var(--color-danger-text)" label={__dlnsSiteText("frontend_components_week.HeroPicksPanel_Banned")} short="Banned" />}
+        <span className="ml-auto hidden text-dim md:inline">{__dlnsSiteText("frontend_components_week.HeroPicksPanel_One_dot_per_game_Hover_or_click_a_hero_to_see")}</span>
       </div>
 
       <div className="flex flex-col md:gap-1 md:px-4 md:py-3">
         {board.length === 0 && (
-          <p className="px-1 py-6 text-[13px] text-muted">No picks recorded for this scope.</p>
+          <p className="px-1 py-6 text-[13px] text-muted">{__dlnsSiteText("frontend_components_week.HeroPicksPanel_No_picks_recorded_for_this_scope")}</p>
         )}
         {board.map((row) => (
           <div
@@ -196,7 +193,7 @@ function HeroTile({ entry, anyBans }) {
             <span className="text-[11px] text-muted">{summary}</span>
           </div>
           {shown.length === 0 ? (
-            <p className="px-3 py-2.5 text-[12px] text-muted">No games recorded.</p>
+            <p className="px-3 py-2.5 text-[12px] text-muted">{__dlnsSiteText("frontend_components_week.HeroPicksPanel_No_games_recorded")}</p>
           ) : (
             <ul className="scroll-thin max-h-[200px] overflow-y-auto py-1">
               {shown.map((game, index) => (
@@ -209,11 +206,10 @@ function HeroTile({ entry, anyBans }) {
                     style={{ background: OUTCOME_DOTS[game.outcome] || OUTCOME_DOTS.lost }}
                   />
                   <span className="truncate text-secondary">
-                    {game.round || "Game"}
+                    {game.round || __dlnsSiteText("frontend_components_week.HeroPicksPanel_Game")}
                     <span className="text-dim"> · {game.region || "—"}</span>
                   </span>
-                  <span className="text-muted tabular-nums">
-                    G{game.gameNo ?? index + 1} · {formatDuration(game.durationS)}
+                  <span className="text-muted tabular-nums">{__dlnsSiteText("frontend_components_week.HeroPicksPanel_G")}{game.gameNo ?? index + 1} · {formatDuration(game.durationS)}
                   </span>
                 </li>
               ))}

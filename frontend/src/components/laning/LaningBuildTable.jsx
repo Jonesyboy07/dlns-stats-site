@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 /**
  * The laning tab's build table: each lane's opponents mirrored across a row, with their
  * items on the outside and their ability order beside their names.
@@ -33,7 +34,7 @@ function ItemSlot({ slot }) {
   const src = slot.image ? staticImagePathToCdn(slot.image) : slot.icon ? cdnImage(slot.icon) : null;
   return (
     <span
-      title={slot.empty ? "Empty" : slot.name ?? "Item"}
+      title={slot.empty ? __dlnsSiteText("frontend_components_laning.LaningBuildTable_Empty") : slot.name ?? __dlnsSiteText("frontend_components_laning.LaningBuildTable_Item")}
       className="relative flex h-[26px] w-[26px] overflow-hidden rounded-[5px] border border-border-light bg-panel"
     >
       {src ? (
@@ -49,7 +50,7 @@ function ItemSlot({ slot }) {
 function AbilityTile({ ability }) {
   return (
     <span
-      title={ability.name ?? "Ability"}
+      title={ability.name ?? __dlnsSiteText("frontend_components_laning.LaningBuildTable_Ability")}
       className="relative flex h-[18px] w-[18px] items-center justify-center overflow-hidden rounded border border-border-light bg-hover"
     >
       <img
@@ -76,7 +77,7 @@ function AbilityTile({ ability }) {
  */
 function AbilityGrid({ abilities }) {
   if (!abilities.length) {
-    return <span className="text-[11px] text-dim">No ability data</span>;
+    return <span className="text-[11px] text-dim">{__dlnsSiteText("frontend_components_laning.LaningBuildTable_No_ability_data")}</span>;
   }
   return (
     <div className="grid min-w-0" style={ABILITY_GRID}>
@@ -164,19 +165,17 @@ export default function LaningBuildTable({
           <div
             className={`${ROW_GRID} border-b border-border-light bg-table font-valve-oracle text-[12px] font-semibold uppercase tracking-[.08em] text-muted`}
           >
-            <span className={TEAM_TEXT[0]}>Items</span>
-            <span>Ability order</span>
+            <span className={TEAM_TEXT[0]}>{__dlnsSiteText("frontend_components_laning.LaningBuildTable_Items")}</span>
+            <span>{__dlnsSiteText("frontend_components_laning.LaningBuildTable_Ability_order")}</span>
             <span className={`text-right ${TEAM_TEXT[0]}`}>{teamLabel(0)}</span>
             <span className="text-center tabular-nums">@{clock(time)}</span>
             <span className={TEAM_TEXT[1]}>{teamLabel(1)}</span>
-            <span>Ability order</span>
-            <span className={`text-right ${TEAM_TEXT[1]}`}>Items</span>
+            <span>{__dlnsSiteText("frontend_components_laning.LaningBuildTable_Ability_order_2")}</span>
+            <span className={`text-right ${TEAM_TEXT[1]}`}>{__dlnsSiteText("frontend_components_laning.LaningBuildTable_Items_2")}</span>
           </div>
 
           {rows.length === 0 ? (
-            <p className="px-5 py-4 text-[13px] text-dim">
-              No laning build data recorded for this match yet.
-            </p>
+            <p className="px-5 py-4 text-[13px] text-dim">{__dlnsSiteText("frontend_components_laning.LaningBuildTable_No_laning_build_data_recorded_for_this_matc")}</p>
           ) : (
             rows.map((row) => (
               <div
@@ -204,7 +203,7 @@ export default function LaningBuildTable({
                     className="h-2 w-2 rounded-full"
                     style={{ backgroundColor: row.laneColor ?? "var(--color-dim)" }}
                   />
-                  {row.laneName ?? "Unknown"}
+                  {row.laneName ?? __dlnsSiteText("frontend_components_laning.LaningBuildTable_Unknown")}
                 </div>
 
                 <PlayerCell side={row.right} heroIcon={heroIcon} heroName={heroName} />

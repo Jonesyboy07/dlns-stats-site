@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React, { useEffect, useState } from "react";
 import { formatShortDate } from "../../utils/weekData";
 import MobileWeekSheet from "./MobileWeekSheet";
@@ -53,7 +54,7 @@ export default function MobileWeekBar({
       <div className="fixed inset-x-0 bottom-0 z-[4] border-t border-border-light bg-base-glass px-4 pt-2.5 pb-[26px] shadow-[0_-8px_24px_rgba(0,0,0,.25)] backdrop-blur-[10px] md:hidden">
         <div className="grid grid-cols-[44px_minmax(0,1fr)_44px] gap-1.5">
           <StepButton
-            label="Previous week"
+            label={__dlnsSiteText("frontend_components_week.MobileWeekBar_Previous_week")}
             glyph="‹"
             disabled={first != null && week <= first}
             onClick={() => pick(week - 1)}
@@ -64,8 +65,7 @@ export default function MobileWeekBar({
             aria-expanded={open}
             className="flex min-h-11 min-w-0 flex-col items-center justify-center rounded-full border border-border-light bg-card text-primary"
           >
-            <span className="flex items-center gap-1.5 text-[14px] font-semibold">
-              Week #{week}
+            <span className="flex items-center gap-1.5 text-[14px] font-semibold">{__dlnsSiteText("frontend_components_week.MobileWeekBar_Week")}{week}
               <span aria-hidden="true" className="text-dim">
                 ▾
               </span>
@@ -73,7 +73,7 @@ export default function MobileWeekBar({
             <span className="text-[11px] text-muted">{formatShortDate(date)}</span>
           </button>
           <StepButton
-            label="Next week"
+            label={__dlnsSiteText("frontend_components_week.MobileWeekBar_Next_week")}
             glyph="›"
             disabled={last != null && week >= last}
             onClick={() => pick(week + 1)}

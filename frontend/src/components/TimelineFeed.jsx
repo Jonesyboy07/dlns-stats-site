@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 /**
  * The timeline's event feed: what has happened so far, in order, filtered to what the
  * reader is looking at.
@@ -81,7 +82,7 @@ function FeedTabs({ filter, counts, onFilter }) {
   return (
     <div
       role="tablist"
-      aria-label="Event filter"
+      aria-label={__dlnsSiteText("frontend_components.TimelineFeed_Event_filter")}
       className="flex h-[42px] items-stretch overflow-x-auto border-b border-border bg-card"
     >
       {FEED_FILTERS.map((option) => {
@@ -165,12 +166,12 @@ function RowText({ row, teamName }) {
   if (row.kind === "kill") {
     return (
       <>
-        <Name accent={row.victimSelected}>{row.victimName ?? "Unknown"}</Name>{" "}
-        <span className="font-normal text-muted">killed by</span>{" "}
+        <Name accent={row.victimSelected}>{row.victimName ?? __dlnsSiteText("frontend_components.TimelineFeed_Unknown")}</Name>{" "}
+        <span className="font-normal text-muted">{__dlnsSiteText("frontend_components.TimelineFeed_killed_by")}</span>{" "}
         {row.killerName ? (
           <Name accent={row.killerSelected}>{row.killerName}</Name>
         ) : (
-          <span className="font-normal text-muted">an unknown killer</span>
+          <span className="font-normal text-muted">{__dlnsSiteText("frontend_components.TimelineFeed_an_unknown_killer")}</span>
         )}
       </>
     );
@@ -180,9 +181,9 @@ function RowText({ row, teamName }) {
     const lane = row.objective.laneName;
     return (
       <>
-        <Name>{teamName(row.objective.team) || "Someone"}</Name>{" "}
-        <span className="font-normal text-muted">destroyed</span>{" "}
-        <Name>{row.objective.label ?? "an objective"}</Name>
+        <Name>{teamName(row.objective.team) || __dlnsSiteText("frontend_components.TimelineFeed_Someone")}</Name>{" "}
+        <span className="font-normal text-muted">{__dlnsSiteText("frontend_components.TimelineFeed_destroyed")}</span>{" "}
+        <Name>{row.objective.label ?? __dlnsSiteText("frontend_components.TimelineFeed_an_objective")}</Name>
         {lane ? <span className="font-normal text-muted"> · {lane}</span> : null}
       </>
     );
@@ -190,9 +191,9 @@ function RowText({ row, teamName }) {
 
   return (
     <>
-      <Name accent={row.playerSelected}>{row.playerName ?? "Someone"}</Name>{" "}
-      <span className="font-normal text-muted">bought</span>{" "}
-      <Name>{row.purchase.item ?? "an item"}</Name>
+      <Name accent={row.playerSelected}>{row.playerName ?? __dlnsSiteText("frontend_components.TimelineFeed_Someone_2")}</Name>{" "}
+      <span className="font-normal text-muted">{__dlnsSiteText("frontend_components.TimelineFeed_bought")}</span>{" "}
+      <Name>{row.purchase.item ?? __dlnsSiteText("frontend_components.TimelineFeed_an_item")}</Name>
     </>
   );
 }
@@ -272,13 +273,12 @@ function FightCard({ row, heroName, teamName, onFocusFight, onHoverFight }) {
   const topDamage = !inProgress ? (fight.demoStats?.topDamage ?? null) : null;
 
   const result = inProgress ? (
-    <span className="font-semibold text-accent-light">In progress</span>
+    <span className="font-semibold text-accent-light">{__dlnsSiteText("frontend_components.TimelineFeed_In_progress")}</span>
   ) : winner == null ? (
-    <span className="font-semibold text-muted">Even</span>
+    <span className="font-semibold text-muted">{__dlnsSiteText("frontend_components.TimelineFeed_Even")}</span>
   ) : (
     <span className="font-semibold" style={{ color: TEAM_TEXT[winner] }}>
-      {teamName(winner)} won
-    </span>
+      {teamName(winner)}{__dlnsSiteText("frontend_components.TimelineFeed_won")}</span>
   );
 
   return (
@@ -299,42 +299,42 @@ function FightCard({ row, heroName, teamName, onFocusFight, onHoverFight }) {
         <span className="flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">
           <Glyph shape="square" className="text-accent-light" />
           <span className="text-[11px] font-bold tabular-nums text-muted">
-            {clock(fight.startS)}–{inProgress ? "now" : clock(fight.endS)}
+            {clock(fight.startS)}–{inProgress ? __dlnsSiteText("frontend_components.TimelineFeed_now") : clock(fight.endS)}
           </span>
-          <span className="font-semibold text-primary">Team fight</span>
+          <span className="font-semibold text-primary">{__dlnsSiteText("frontend_components.TimelineFeed_Team_fight")}</span>
           <span className="font-bold tabular-nums text-accent-light">{score}</span>
           {result}
           <span className="ml-auto text-[12px] font-semibold text-accent-secondary-light">
-            {focused ? "Focused" : "Focus →"}
+            {focused ? __dlnsSiteText("frontend_components.TimelineFeed_Focused") : __dlnsSiteText("frontend_components.TimelineFeed_Focus")}
           </span>
         </span>
 
         <span className="grid w-full grid-cols-3 gap-3 border-t border-accent-border pt-2">
           <FightStat
-            label="Souls gained"
-            title={soulsGained ? "Souls each side gained between the fight's start and end" : "Needs a parsed demo for this match"}
+            label={__dlnsSiteText("frontend_components.TimelineFeed_Souls_gained")}
+            title={soulsGained ? __dlnsSiteText("frontend_components.TimelineFeed_Souls_each_side_gained_between_the_fight_s_star") : __dlnsSiteText("frontend_components.TimelineFeed_Needs_a_parsed_demo_for_this_match_2")}
           >
             {soulsGained ? (
               <span className="tabular-nums">
                 <span style={{ color: TEAM_TEXT[0] }}>{formatCompact(soulsGained[0])}</span>
-                <span className="text-muted"> vs </span>
+                <span className="text-muted">{__dlnsSiteText("frontend_components.TimelineFeed_vs")}</span>
                 <span style={{ color: TEAM_TEXT[1] }}>{formatCompact(soulsGained[1])}</span>
               </span>
             ) : (
               "—"
             )}
           </FightStat>
-          <FightStat label="Then">
+          <FightStat label={__dlnsSiteText("frontend_components.TimelineFeed_Then")}>
             {!inProgress && followUp ? followUpText(followUp, teamName) : "—"}
           </FightStat>
           <FightStat
-            label="Top damage"
-            title={topDamage ? "Most hero damage dealt during the fight" : "Needs a parsed demo for this match"}
+            label={__dlnsSiteText("frontend_components.TimelineFeed_Top_damage")}
+            title={topDamage ? __dlnsSiteText("frontend_components.TimelineFeed_Most_hero_damage_dealt_during_the_fight") : __dlnsSiteText("frontend_components.TimelineFeed_Needs_a_parsed_demo_for_this_match")}
           >
             {topDamage ? (
               <span className="inline-flex min-w-0 max-w-full items-center gap-1">
                 <span className="truncate font-semibold" style={{ color: TEAM_TEXT[topDamage.team] ?? undefined }}>
-                  {topDamage.name ?? heroName(topDamage.heroId) ?? "Unknown"}
+                  {topDamage.name ?? heroName(topDamage.heroId) ?? __dlnsSiteText("frontend_components.TimelineFeed_Unknown_2")}
                 </span>
                 <span className="shrink-0 tabular-nums text-muted">{formatCompact(topDamage.damage)}</span>
               </span>
@@ -349,25 +349,22 @@ function FightCard({ row, heroName, teamName, onFocusFight, onHoverFight }) {
         {!inProgress && (dead.length > 0 || top) ? (
           <span className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted">
             {dead.length > 0 && (
-              <span title="Total respawn time each side sat through from this fight">
-                Dead time{" "}
+              <span title={__dlnsSiteText("frontend_components.TimelineFeed_Total_respawn_time_each_side_sat_through_from_t")}>{__dlnsSiteText("frontend_components.TimelineFeed_Dead_time")}{" "}
                 {dead.map((entry, i) => (
                   <span key={entry.team}>
                     {i > 0 ? " · " : ""}
                     <span className="font-semibold" style={{ color: TEAM_TEXT[entry.team] }}>
                       {teamName(entry.team)}
                     </span>{" "}
-                    <span className="tabular-nums text-danger-text">{entry.seconds}s</span>
+                    <span className="tabular-nums text-danger-text">{entry.seconds}{__dlnsSiteText("frontend_components.TimelineFeed_s")}</span>
                   </span>
                 ))}
               </span>
             )}
             {top && (
-              <span className="flex items-center gap-1" title="Most kills in this fight">
-                Top killer
-                <HeroIcon name={heroName(top.heroId)} size="h-4 w-4" alt="" />
+              <span className="flex items-center gap-1" title={__dlnsSiteText("frontend_components.TimelineFeed_Most_kills_in_this_fight")}>{__dlnsSiteText("frontend_components.TimelineFeed_Top_killer")}<HeroIcon name={heroName(top.heroId)} size="h-4 w-4" alt="" />
                 <span className="font-semibold" style={{ color: TEAM_TEXT[top.team] ?? undefined }}>
-                  {top.name ?? "Unknown"}
+                  {top.name ?? __dlnsSiteText("frontend_components.TimelineFeed_Unknown_3")}
                 </span>
                 <span className="tabular-nums">×{top.kills}</span>
               </span>
@@ -396,13 +393,13 @@ function QuietRow({ row, onToggle }) {
         <span aria-hidden="true" className="w-3 text-muted">
           {row.expanded ? "▾" : "▸"}
         </span>
-        <span className="font-semibold text-secondary">Quiet stretch</span>
+        <span className="font-semibold text-secondary">{__dlnsSiteText("frontend_components.TimelineFeed_Quiet_stretch")}</span>
         <span className="font-bold tabular-nums text-muted">
           {clock(row.startS)}–{clock(row.endS)}
         </span>
         <span className="text-muted">{quietSummary(row)}</span>
         <span className="ml-auto font-semibold text-accent-secondary-light">
-          {row.expanded ? "Collapse" : "Expand"}
+          {row.expanded ? __dlnsSiteText("frontend_components.TimelineFeed_Collapse") : __dlnsSiteText("frontend_components.TimelineFeed_Expand")}
         </span>
       </button>
     </li>
@@ -433,12 +430,10 @@ export default function TimelineFeed({
 
       {/* At 0:00 nothing has happened yet, so the list is simply empty. `relative` makes
           the list the rows' offset parent, which auto-follow measures against. */}
-      <ol ref={listRef} className="scroll-thin relative h-[548px] overflow-y-auto" aria-label="Match events">
+      <ol ref={listRef} className="scroll-thin relative h-[548px] overflow-y-auto" aria-label={__dlnsSiteText("frontend_components.TimelineFeed_Match_events")}>
         {rows.length === 0
           ? (t ?? 0) > 0 && (
-              <li className="px-3 py-4 text-center text-[13px] text-muted">
-                Nothing for this filter yet.
-              </li>
+              <li className="px-3 py-4 text-center text-[13px] text-muted">{__dlnsSiteText("frontend_components.TimelineFeed_Nothing_for_this_filter_yet")}</li>
             )
           : rows.map((row) => {
               if (row.kind === "fight") {

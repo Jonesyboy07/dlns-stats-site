@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 /**
  * The timeline's playback transport: play/pause, the clock, the speed, and the scrubber.
  *
@@ -36,7 +37,7 @@ export default function TimelineTransport({
             onClick={onTogglePlay}
             disabled={!durationS}
           >
-            {playing ? "Pause" : "Play"}
+            {playing ? __dlnsSiteText("frontend_components.TimelineTransport_Pause") : __dlnsSiteText("frontend_components.TimelineTransport_Play")}
           </Button>
         )}
         <span className="font-valve-oracle text-[13px] font-bold tabular-nums text-secondary">
@@ -45,7 +46,7 @@ export default function TimelineTransport({
         {onSpeed && (
           <SegmentedControl
             className="ml-auto"
-            label="Speed"
+            label={__dlnsSiteText("frontend_components.TimelineTransport_Speed")}
             options={SPEED_OPTIONS}
             value={speed}
             onChange={onSpeed}
@@ -60,7 +61,7 @@ export default function TimelineTransport({
         step={1}
         value={Math.round(t ?? 0)}
         onChange={(event) => onSeek?.(Number(event.target.value))}
-        aria-label="Match time"
+        aria-label={__dlnsSiteText("frontend_components.TimelineTransport_Match_time")}
         className="w-full cursor-pointer"
         style={{ accentColor: "var(--color-accent)" }}
       />

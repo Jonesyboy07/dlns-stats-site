@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "./siteText.js";
 import { useEffect } from "react";
 
 export const BRAND = "DLNS Stats";
@@ -175,61 +176,61 @@ export function usePageMeta(meta) {
 
 const STATIC_ROUTES = {
   "/": {
-    title: "DLNS Stats — Deadlock Night Shift Match Results & Stats",
+    title: __dlnsSiteText("frontend_utils.seo_DLNS_Stats_Deadlock_Night_Shift_Match_Results_Stats"),
     description:
-      "Live Deadlock Night Shift match results, player and team stats, hero pick rates and weekly Night Shift standings.",
+      __dlnsSiteText("frontend_utils.seo_Live_Deadlock_Night_Shift_match_results_player_and_team_"),
   },
   "/matchlist": {
-    title: "Deadlock Match Results",
+    title: __dlnsSiteText("frontend_utils.seo_Deadlock_Match_Results"),
     description:
-      "Browse recent Deadlock Night Shift and Fight Night matches with scoreboards, player stats and series results.",
+      __dlnsSiteText("frontend_utils.seo_Browse_recent_Deadlock_Night_Shift_and_Fight_Night_match"),
   },
   "/players": {
-    title: "Deadlock Player Stats & Leaderboards",
+    title: __dlnsSiteText("frontend_utils.seo_Deadlock_Player_Stats_Leaderboards"),
     description:
-      "Deadlock Night Shift player leaderboards: win rates, KDA, hero pools and match histories for every DLNS player.",
+      __dlnsSiteText("frontend_utils.seo_Deadlock_Night_Shift_player_leaderboards_win_rates_KDA_h"),
   },
   "/teams": {
-    title: "Deadlock Team Records & Rosters",
+    title: __dlnsSiteText("frontend_utils.seo_Deadlock_Team_Records_Rosters"),
     description:
-      "Deadlock Night Shift team records, rosters, hero usage and weekly results for every team in the league.",
+      __dlnsSiteText("frontend_utils.seo_Deadlock_Night_Shift_team_records_rosters_hero_usage_and"),
   },
   "/heroes": {
-    title: "Deadlock Hero Stats, Pick Rates & Win Rates",
+    title: __dlnsSiteText("frontend_utils.seo_Deadlock_Hero_Stats_Pick_Rates_Win_Rates"),
     description:
-      "Deadlock hero statistics from the Night Shift league: pick rate, win rate, item builds, matchups and top players per hero.",
+      __dlnsSiteText("frontend_utils.seo_Deadlock_hero_statistics_from_the_Night_Shift_league_pic"),
   },
   "/items": {
-    title: "Deadlock Item Stats & Builds",
+    title: __dlnsSiteText("frontend_utils.seo_Deadlock_Item_Stats_Builds"),
     description:
-      "Deadlock item usage in the Night Shift league: pick rates, win rates and the most common item builds by hero.",
+      __dlnsSiteText("frontend_utils.seo_Deadlock_item_usage_in_the_Night_Shift_league_pick_rates"),
   },
   "/stats/": {
-    title: "Deadlock League Stats & Records",
+    title: __dlnsSiteText("frontend_utils.seo_Deadlock_League_Stats_Records"),
     description:
-      "League-wide Deadlock Night Shift statistics, records, averages and weekly trends across every DLNS event.",
+      __dlnsSiteText("frontend_utils.seo_League_wide_Deadlock_Night_Shift_statistics_records_aver"),
   },
   "/week": {
-    title: "Night Shift Weekly Results & Standings",
+    title: __dlnsSiteText("frontend_utils.seo_Night_Shift_Weekly_Results_Standings"),
     description:
-      "Night Shift weekly brackets, series results, standings and hero picks for the current DLNS event.",
+      __dlnsSiteText("frontend_utils.seo_Night_Shift_weekly_brackets_series_results_standings_and"),
   },
   "/community": {
-    title: "Deadlock Community Links",
-    description: "Deadlock Night Shift community links, creators, resources and ways to get involved with the league.",
+    title: __dlnsSiteText("frontend_utils.seo_Deadlock_Community_Links"),
+    description: __dlnsSiteText("frontend_utils.seo_Deadlock_Night_Shift_community_links_creators_resources_"),
   },
   "/help": {
-    title: "DLNS Stats Help & Guides",
+    title: __dlnsSiteText("frontend_utils.seo_DLNS_Stats_Help_Guides"),
     description:
-      "How to use DLNS Stats: match pages, player profiles, hero statistics and the Night Shift week view.",
+      __dlnsSiteText("frontend_utils.seo_How_to_use_DLNS_Stats_match_pages_player_profiles_hero_s"),
   },
   "/updates": {
-    title: "DLNS Stats Updates",
-    description: "The latest DLNS Stats site updates and Night Shift league announcements.",
+    title: __dlnsSiteText("frontend_utils.seo_DLNS_Stats_Updates"),
+    description: __dlnsSiteText("frontend_utils.seo_The_latest_DLNS_Stats_site_updates_and_Night_Shift_leagu"),
   },
   "/privacy": {
-    title: "Privacy Policy",
-    description: "How DLNS Stats handles analytics and visitor data.",
+    title: __dlnsSiteText("frontend_utils.seo_Privacy_Policy"),
+    description: __dlnsSiteText("frontend_utils.seo_How_DLNS_Stats_handles_analytics_and_visitor_data"),
   },
 };
 

@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 import { Link } from "react-router-dom";
 import HeroIcon from "../HeroIcon";
@@ -28,9 +29,7 @@ export default function PlayerLeaderboard({
   return (
     <section className="overflow-hidden rounded-xl border border-border-light bg-card shadow">
       <header className="flex flex-col gap-[3px] border-b border-border px-4 py-3.5 md:gap-1 md:px-5 md:py-4">
-        <h2 className="font-valve-oracle text-[18px] text-primary md:text-[20px]">
-          Player Leaderboard
-        </h2>
+        <h2 className="font-valve-oracle text-[18px] text-primary md:text-[20px]">{__dlnsSiteText("frontend_components_week.PlayerLeaderboard_Player_Leaderboard")}</h2>
         <span className="text-[12px] text-muted md:text-[13px]">{subline}</span>
       </header>
 
@@ -45,17 +44,14 @@ export default function PlayerLeaderboard({
               className={`flex min-h-11 shrink-0 items-center px-2.5 font-valve-oracle text-[13px] font-medium whitespace-nowrap transition-colors md:min-h-0 md:px-[11px] md:py-3 ${
                 active ? "text-primary shadow-[inset_0_-2px_0_var(--color-accent)]" : "text-muted hover:text-secondary"
               }`}
-            >
-              Most {stat.label}
+            >{__dlnsSiteText("frontend_components_week.PlayerLeaderboard_Most")}{stat.label}
             </button>
           );
         })}
       </div>
 
       {rows.length === 0 && (
-        <p className="px-5 py-8 text-center text-[13px] text-muted">
-          No player stats recorded for this scope.
-        </p>
+        <p className="px-5 py-8 text-center text-[13px] text-muted">{__dlnsSiteText("frontend_components_week.PlayerLeaderboard_No_player_stats_recorded_for_this_scope")}</p>
       )}
 
       {rows.map((row) => (
@@ -110,7 +106,7 @@ export default function PlayerLeaderboard({
               {/* Two lines rather than one: a 9-digit match id plus a duration does
                   not fit this column, and truncating the id hid which game it was. */}
               <span className="flex min-w-0 flex-col">
-                <span className="truncate">Game #{row.matchId}</span>
+                <span className="truncate">{__dlnsSiteText("frontend_components_week.PlayerLeaderboard_Game")}{row.matchId}</span>
                 <span className="truncate text-dim">{formatDuration(row.durationS)}</span>
               </span>
             </span>
@@ -120,15 +116,14 @@ export default function PlayerLeaderboard({
 
       {rows.length > 0 && (
         <footer className="flex items-center justify-between border-t border-border px-4 text-[13px] text-dim md:px-5 md:py-3">
-          <span className="hidden md:inline">
-            Showing {rows.length} of {total}.
+          <span className="hidden md:inline">{__dlnsSiteText("frontend_components_week.PlayerLeaderboard_Showing")}{rows.length}{__dlnsSiteText("frontend_components_week.PlayerLeaderboard_of")}{total}.
           </span>
           <button
             type="button"
             onClick={onToggle}
             className="flex min-h-11 items-center font-semibold text-accent-light transition-colors hover:text-accent md:min-h-0"
           >
-            {expanded ? "Show top 8 →" : "Show all players →"}
+            {expanded ? __dlnsSiteText("frontend_components_week.PlayerLeaderboard_Show_top_8") : __dlnsSiteText("frontend_components_week.PlayerLeaderboard_Show_all_players")}
           </button>
         </footer>
       )}

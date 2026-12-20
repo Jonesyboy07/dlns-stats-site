@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import ErrorMessage from "../ErrorMessage";
@@ -5,20 +6,20 @@ import HeroIcon from "../HeroIcon";
 import usePanelData from "../player/usePanelData";
 
 const STATS = [
-  { key: "kills", label: "Kills" },
-  { key: "assists", label: "Assists" },
-  { key: "player_damage", label: "Damage", big: true },
-  { key: "obj_damage", label: "Obj damage", big: true },
-  { key: "player_healing", label: "Healing", big: true },
-  { key: "net_worth", label: "Souls", big: true },
-  { key: "last_hits", label: "Last hits", whole: true },
-  { key: "denies", label: "Denies" },
-  { key: "kda", label: "KDA", ratio: true },
+  { key: "kills", label: __dlnsSiteText("frontend_components_stats.LeaderboardsTab_Kills") },
+  { key: "assists", label: __dlnsSiteText("frontend_components_stats.LeaderboardsTab_Assists") },
+  { key: "player_damage", label: __dlnsSiteText("frontend_components_stats.LeaderboardsTab_Damage"), big: true },
+  { key: "obj_damage", label: __dlnsSiteText("frontend_components_stats.LeaderboardsTab_Obj_damage"), big: true },
+  { key: "player_healing", label: __dlnsSiteText("frontend_components_stats.LeaderboardsTab_Healing"), big: true },
+  { key: "net_worth", label: __dlnsSiteText("frontend_components_stats.LeaderboardsTab_Souls"), big: true },
+  { key: "last_hits", label: __dlnsSiteText("frontend_components_stats.LeaderboardsTab_Last_hits"), whole: true },
+  { key: "denies", label: __dlnsSiteText("frontend_components_stats.LeaderboardsTab_Denies") },
+  { key: "kda", label: __dlnsSiteText("frontend_components_stats.LeaderboardsTab_KDA"), ratio: true },
 ];
 
 const MODES = [
-  { key: "avg", label: "Average" },
-  { key: "total", label: "Total" },
+  { key: "avg", label: __dlnsSiteText("frontend_components_stats.LeaderboardsTab_Average") },
+  { key: "total", label: __dlnsSiteText("frontend_components_stats.LeaderboardsTab_Total") },
 ];
 
 // Desktop: rank, player, games, primary, secondary, top hero. Phones drop games and
@@ -82,7 +83,7 @@ export default function LeaderboardsTab({ query }) {
 
   return (
     <section
-      aria-label="Leaderboards"
+      aria-label={__dlnsSiteText("frontend_components_stats.LeaderboardsTab_Leaderboards")}
       className="flex flex-col gap-4 rounded-xl border border-border-light bg-card px-5 py-[18px] shadow-[var(--shadow-panel)]"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -115,13 +116,13 @@ export default function LeaderboardsTab({ query }) {
           className={`grid ${COLS} items-center gap-3 px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.05em] text-dim`}
         >
           <span>#</span>
-          <span>Player</span>
-          <span className="hidden text-right md:block">Games</span>
+          <span>{__dlnsSiteText("frontend_components_stats.LeaderboardsTab_Player")}</span>
+          <span className="hidden text-right md:block">{__dlnsSiteText("frontend_components_stats.LeaderboardsTab_Games")}</span>
           <span className="text-right text-accent-light">{primaryLabel}</span>
           <span className="hidden text-right md:block">{secondaryLabel}</span>
           <span className="text-right md:text-left">
-            <span className="md:hidden">Hero</span>
-            <span className="hidden md:inline">Top hero</span>
+            <span className="md:hidden">{__dlnsSiteText("frontend_components_stats.LeaderboardsTab_Hero")}</span>
+            <span className="hidden md:inline">{__dlnsSiteText("frontend_components_stats.LeaderboardsTab_Top_hero")}</span>
           </span>
         </div>
 
@@ -130,9 +131,7 @@ export default function LeaderboardsTab({ query }) {
             <div key={i} className="mx-3 my-1 h-8 animate-pulse rounded-md bg-hover/50" aria-hidden="true" />
           ))
         ) : rows.length === 0 ? (
-          <p className="px-3 py-6 text-center text-[13px] text-dim">
-            No players with {minGames}+ games in these weeks.
-          </p>
+          <p className="px-3 py-6 text-center text-[13px] text-dim">{__dlnsSiteText("frontend_components_stats.LeaderboardsTab_No_players_with")}{minGames}{__dlnsSiteText("frontend_components_stats.LeaderboardsTab_games_in_these_weeks")}</p>
         ) : (
           rows.map((row, i) => {
             const primary = mode === "avg" ? formatAverage(stat, row.avg) : formatTotal(stat, row.total);
@@ -150,7 +149,7 @@ export default function LeaderboardsTab({ query }) {
                     {name}
                   </span>
                   <span className="text-[12px] text-dim md:hidden">
-                    {row.games} games · {secondary} {mode === "avg" ? "total" : "avg"}
+                    {row.games}{__dlnsSiteText("frontend_components_stats.LeaderboardsTab_games")}{secondary} {mode === "avg" ? __dlnsSiteText("frontend_components_stats.LeaderboardsTab_total") : __dlnsSiteText("frontend_components_stats.LeaderboardsTab_avg")}
                   </span>
                 </span>
                 <span className="hidden text-right text-muted md:block">{row.games}</span>
@@ -166,9 +165,7 @@ export default function LeaderboardsTab({ query }) {
         )}
       </div>
 
-      <p className="text-[12px] text-dim">
-        Only players with {minGames}+ games in the selected weeks are ranked, in both Average and Total.
-      </p>
+      <p className="text-[12px] text-dim">{__dlnsSiteText("frontend_components_stats.LeaderboardsTab_Only_players_with")}{minGames}{__dlnsSiteText("frontend_components_stats.LeaderboardsTab_games_in_the_selected_weeks_are_ranked_in_bo")}</p>
     </section>
   );
 }

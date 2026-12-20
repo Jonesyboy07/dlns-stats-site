@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 import { formatShortDate } from "../../utils/weekData";
 
@@ -15,7 +16,7 @@ import { formatShortDate } from "../../utils/weekData";
  */
 export default function WeekList({ groups, selectedWeek, filter, onSelectWeek, variant = "sidebar" }) {
   if (groups.length === 0) {
-    return <p className="px-3.5 py-5 text-[13px] text-muted">No weeks match that team.</p>;
+    return <p className="px-3.5 py-5 text-[13px] text-muted">{__dlnsSiteText("frontend_components_week.WeekList_No_weeks_match_that_team")}</p>;
   }
 
   return (

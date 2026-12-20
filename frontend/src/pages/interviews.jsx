@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   interviewsGetAccess,
@@ -266,10 +267,10 @@ export function InterviewsPage() {
       <div className="iv-shell">
         <div className="iv-head">
           <div>
-            <h1>Interviews by Sloan</h1>
-            <div className="iv-sub">sioaney on Discord</div>
+            <h1>{__dlnsSiteText("frontend_pages.interviews_Interviews_by_Sloan")}</h1>
+            <div className="iv-sub">{__dlnsSiteText("frontend_pages.interviews_sioaney_on_Discord")}</div>
           </div>
-          {canUpload ? <a className="iv-link" href="/interviews/upload">Manage Uploads</a> : null}
+          {canUpload ? <a className="iv-link" href="/interviews/upload">{__dlnsSiteText("frontend_pages.interviews_Manage_Uploads")}</a> : null}
         </div>
 
         {error ? <div className="iv-error">{error}</div> : null}
@@ -278,22 +279,22 @@ export function InterviewsPage() {
           <input
             className="iv-input"
             type="search"
-            placeholder="Search by title, guest, or snippet..."
+            placeholder={__dlnsSiteText("frontend_pages.interviews_Search_by_title_guest_or_snippet")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
           <select className="iv-select" value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
-            <option value="newest">Newest first</option>
-            <option value="oldest">Oldest first</option>
-            <option value="title">Title A-Z</option>
-            <option value="guest">Guest A-Z</option>
+            <option value="newest">{__dlnsSiteText("frontend_pages.interviews_Newest_first")}</option>
+            <option value="oldest">{__dlnsSiteText("frontend_pages.interviews_Oldest_first")}</option>
+            <option value="title">{__dlnsSiteText("frontend_pages.interviews_Title_A_Z")}</option>
+            <option value="guest">{__dlnsSiteText("frontend_pages.interviews_Guest_A_Z")}</option>
           </select>
         </div>
 
         <div className="iv-grid">
           <div className="iv-list">
-            {loadingList ? <div className="iv-empty">Loading interviews...</div> : null}
-            {!loadingList && filtered.length === 0 ? <div className="iv-empty">No interviews match your search.</div> : null}
+            {loadingList ? <div className="iv-empty">{__dlnsSiteText("frontend_pages.interviews_Loading_interviews")}</div> : null}
+            {!loadingList && filtered.length === 0 ? <div className="iv-empty">{__dlnsSiteText("frontend_pages.interviews_No_interviews_match_your_search")}</div> : null}
             {filtered.map((entry) => (
               <button
                 key={entry.id}
@@ -302,24 +303,23 @@ export function InterviewsPage() {
                 type="button"
               >
                 <div className="iv-title">{entry.title}</div>
-                <div className="iv-meta">#{entry.short_id || '-'} | Guest: {entry.guest} | {formatIso(entry.created_at)} | {entry.word_count || 0} words</div>
-                <div className="iv-preview">{entry.preview || 'No preview available.'}</div>
+                <div className="iv-meta">#{entry.short_id || '-'}{__dlnsSiteText("frontend_pages.interviews_Guest")}{entry.guest} | {formatIso(entry.created_at)} | {entry.word_count || 0}{__dlnsSiteText("frontend_pages.interviews_words")}</div>
+                <div className="iv-preview">{entry.preview || __dlnsSiteText("frontend_pages.interviews_No_preview_available")}</div>
               </button>
             ))}
           </div>
 
           <div className="iv-view">
-            {loadingEntry ? <div className="iv-empty">Loading entry...</div> : null}
-            {!loadingEntry && !selected ? <div className="iv-empty">Pick an interview to read.</div> : null}
+            {loadingEntry ? <div className="iv-empty">{__dlnsSiteText("frontend_pages.interviews_Loading_entry")}</div> : null}
+            {!loadingEntry && !selected ? <div className="iv-empty">{__dlnsSiteText("frontend_pages.interviews_Pick_an_interview_to_read")}</div> : null}
             {!loadingEntry && selected ? (
               <>
                 <div className="iv-actions">
-                  <button type="button" className="iv-btn" onClick={copyLink}>Copy direct link</button>
-                  <a className="iv-btn" href="/interviews" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>Back to list</a>
+                  <button type="button" className="iv-btn" onClick={copyLink}>{__dlnsSiteText("frontend_pages.interviews_Copy_direct_link")}</button>
+                  <a className="iv-btn" href="/interviews" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>{__dlnsSiteText("frontend_pages.interviews_Back_to_list")}</a>
                 </div>
                 <h2 style={{ marginTop: 0 }}>{selected.title}</h2>
-                <div className="iv-meta" style={{ marginBottom: '14px' }}>
-                  Guest: {selected.guest} | Published: {formatIso(selected.created_at)}
+                <div className="iv-meta" style={{ marginBottom: '14px' }}>{__dlnsSiteText("frontend_pages.interviews_Guest_2")}{selected.guest}{__dlnsSiteText("frontend_pages.interviews_Published")}{formatIso(selected.created_at)}
                 </div>
                 <article className="iv-content" dangerouslySetInnerHTML={{ __html: selected.html || '' }} />
               </>

@@ -130,6 +130,8 @@ def create_app() -> Flask:
     fallback_static_folder = project_root / 'static'
     
     app = Flask(__name__, template_folder=template_folder, static_folder=static_folder)
+    from .localisation import english_catalog
+    app.jinja_env.globals["site_text"] = english_catalog()
     _configure_file_logging(app, Path(os.getenv("LOG_DIR", project_root / "logs")))
 
     # Only trust X-Forwarded-* when told how many proxies sit in front, so clients

@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 import React, { useMemo } from "react";
 import ErrorMessage from "../components/ErrorMessage";
 import ItemControls from "../components/items/ItemControls";
@@ -106,7 +107,7 @@ function ItemsResults({ query, view, filters, weeks, regionText, weeksText }) {
   } else if (matches === 0) {
     body = (
       <EmptyState
-        title="No matches for these filters"
+        title={__dlnsSiteText("frontend_pages.ItemsList_No_matches_for_these_filters")}
         body={`No ${EVENT_TITLE} matches were played in ${weeksText}${regionText === "All regions" ? "" : ` in ${regionText}`}.`}
         action="Show everything"
         onAction={() => filters.setFilters([weeks[0].week, weeks[weeks.length - 1].week], "All")}
@@ -115,7 +116,7 @@ function ItemsResults({ query, view, filters, weeks, regionText, weeksText }) {
   } else if (visible.length === 0) {
     body = (
       <EmptyState
-        title="No items match"
+        title={__dlnsSiteText("frontend_pages.ItemsList_No_items_match")}
         body={
           searching
             ? `Nothing matches “${searching}” with the current slot and tier filters.`
@@ -138,17 +139,15 @@ function ItemsResults({ query, view, filters, weeks, regionText, weeksText }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="text-[13px] text-muted">{countLabel}</span>
         <div className="flex items-center gap-2.5">
-          <Toggle label="Grouping" value={group} options={[["flat", "Flat"], ["slot", "By slot"]]} onChange={view.setGroup} />
-          <Toggle label="Layout" value={layout} options={[["table", "Table"], ["grid", "Grid"]]} onChange={view.setLayout} />
+          <Toggle label={__dlnsSiteText("frontend_pages.ItemsList_Grouping")} value={group} options={[["flat", "Flat"], ["slot", "By slot"]]} onChange={view.setGroup} />
+          <Toggle label={__dlnsSiteText("frontend_pages.ItemsList_Layout")} value={layout} options={[["table", "Table"], ["grid", "Grid"]]} onChange={view.setLayout} />
         </div>
       </div>
 
       {body}
 
       {loading && data && (
-        <div className="fixed top-3 left-1/2 z-40 -translate-x-1/2 rounded-full border border-border-lighter bg-panel px-3.5 py-2 text-[13px] text-muted shadow-heavy">
-          Updating…
-        </div>
+        <div className="fixed top-3 left-1/2 z-40 -translate-x-1/2 rounded-full border border-border-lighter bg-panel px-3.5 py-2 text-[13px] text-muted shadow-heavy">{__dlnsSiteText("frontend_pages.ItemsList_Updating")}</div>
       )}
     </>
   );
@@ -187,7 +186,7 @@ export default function ItemsList() {
   return (
     <div className="flex w-full flex-col gap-4 px-4 pt-4 pb-10 md:px-6 md:pt-7 md:pb-14">
       <header className="flex flex-col gap-1">
-        <h1 className="font-valve-pulp text-[30px] leading-[1.05] text-primary md:text-[40px]">Items</h1>
+        <h1 className="font-valve-pulp text-[30px] leading-[1.05] text-primary md:text-[40px]">{__dlnsSiteText("frontend_pages.ItemsList_Items")}</h1>
         <p className="text-[14px] text-muted">{subtitle}</p>
       </header>
 

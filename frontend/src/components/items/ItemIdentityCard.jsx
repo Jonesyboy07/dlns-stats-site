@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 import ItemThumb from "./ItemThumb";
 import { formatInteger } from "../../utils/format";
@@ -48,22 +49,18 @@ export default function ItemIdentityCard({ item, showRoadmap = true }) {
             <span className={CHIP} style={{ color: slotColor(item.slot), background: slotColor(item.slot, "33") }}>
               {slotLabel(item.slot)}
             </span>
-            {item.tier != null && <span className={`${CHIP} border border-badge-border bg-badge-bg text-secondary`}>Tier {item.tier}</span>}
+            {item.tier != null && <span className={`${CHIP} border border-badge-border bg-badge-bg text-secondary`}>{__dlnsSiteText("frontend_components_items.ItemIdentityCard_Tier")}{item.tier}</span>}
             {item.cost != null && (
-              <span className={`${CHIP} border border-badge-border bg-badge-bg text-primary`}>{formatInteger(item.cost)} souls</span>
+              <span className={`${CHIP} border border-badge-border bg-badge-bg text-primary`}>{formatInteger(item.cost)}{__dlnsSiteText("frontend_components_items.ItemIdentityCard_souls")}</span>
             )}
             {!item.shopable && (
-              <span className={`${CHIP} border border-warning-border bg-warning-bg text-warning`} title="No longer in the shop">
-                Legacy
-              </span>
+              <span className={`${CHIP} border border-warning-border bg-warning-bg text-warning`} title={__dlnsSiteText("frontend_components_items.ItemIdentityCard_No_longer_in_the_shop")}>{__dlnsSiteText("frontend_components_items.ItemIdentityCard_Legacy")}</span>
             )}
             {showRoadmap && (
               <span
-                title="Rising / falling badge, needs week-over-week data"
+                title={__dlnsSiteText("frontend_components_items.ItemIdentityCard_Rising_falling_badge_needs_week_over_week_d")}
                 className={`${CHIP} border border-dashed border-border-lighter text-dim`}
-              >
-                Trend · Adding Soon
-              </span>
+              >{__dlnsSiteText("frontend_components_items.ItemIdentityCard_Trend_Adding_Soon")}</span>
             )}
           </div>
         </div>
@@ -71,9 +68,9 @@ export default function ItemIdentityCard({ item, showRoadmap = true }) {
       </div>
       {showRoadmap && (
         <div className="hidden min-w-[220px] flex-[0_1_260px] flex-col gap-1.5 md:flex rounded-xl border border-dashed border-border-lighter bg-table px-[18px] py-4">
-          <span className="font-valve-oracle text-[17px] text-primary">Trend</span>
-          <span className="text-[13px] text-muted">Pick and win rate by week or patch</span>
-          <span className="text-[13px] font-semibold text-dim">Adding Soon</span>
+          <span className="font-valve-oracle text-[17px] text-primary">{__dlnsSiteText("frontend_components_items.ItemIdentityCard_Trend")}</span>
+          <span className="text-[13px] text-muted">{__dlnsSiteText("frontend_components_items.ItemIdentityCard_Pick_and_win_rate_by_week_or_patch")}</span>
+          <span className="text-[13px] font-semibold text-dim">{__dlnsSiteText("frontend_components_items.ItemIdentityCard_Adding_Soon")}</span>
         </div>
       )}
     </section>

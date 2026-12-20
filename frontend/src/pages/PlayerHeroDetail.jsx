@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import ErrorMessage from "../components/ErrorMessage";
@@ -22,14 +23,14 @@ import { useUrlParam } from "../utils/useUrlParam";
 
 /** The metrics the trend can plot, in toggle order. */
 const TREND_METRICS = [
-  { id: "kda", label: "KDA" },
-  { id: "spm", label: "Souls/min" },
+  { id: "kda", label: __dlnsSiteText("frontend_pages.PlayerHeroDetail_KDA") },
+  { id: "spm", label: __dlnsSiteText("frontend_pages.PlayerHeroDetail_Souls_min") },
 ];
 
 /** The two views the card beside the trend can show. */
 const SIDE_TABS = [
-  { id: "lane", label: "Lane" },
-  { id: "matchups", label: "Matchups" },
+  { id: "lane", label: __dlnsSiteText("frontend_pages.PlayerHeroDetail_Lane_2") },
+  { id: "matchups", label: __dlnsSiteText("frontend_pages.PlayerHeroDetail_Matchups_2") },
 ];
 
 // Canonical values for the URL-backed switches below.
@@ -151,8 +152,7 @@ function PlayerHeroDetail() {
         <span className="min-w-0 truncate text-muted">{heroName}</span>
         <span className="ml-auto">
           <Link to={`/hero/${heroId}`} className="transition-colors hover:text-secondary">
-            {heroName} hero page →
-          </Link>
+            {heroName}{__dlnsSiteText("frontend_pages.PlayerHeroDetail_hero_page")}</Link>
         </span>
       </nav>
 
@@ -165,7 +165,7 @@ function PlayerHeroDetail() {
         </div>
 
         <div className="flex min-w-0 flex-col gap-2.5 pb-1">
-          <span className="text-[11px] uppercase tracking-[.08em] text-dim">Player on hero</span>
+          <span className="text-[11px] uppercase tracking-[.08em] text-dim">{__dlnsSiteText("frontend_pages.PlayerHeroDetail_Player_on_hero")}</span>
           <h1 className="truncate font-valve-pulp text-[40px] leading-[.95] text-primary md:text-[52px]">
             {heroName}
           </h1>
@@ -178,9 +178,9 @@ function PlayerHeroDetail() {
               <b className="truncate text-[15px] text-primary">{persona}</b>
               <span className="truncate text-[12px] text-muted">
                 {hero?.team ? `${hero.team} · ` : ""}
-                {hasGames ? `${heroMatches.length} games on ${heroName}` : `no ${heroName} games`}
+                {hasGames ? __dlnsSiteText("frontend_pages.PlayerHeroDetail_value1_games_on_value2", { value1: `${heroMatches.length}`, value2: `${heroName}` }) : __dlnsSiteText("frontend_pages.PlayerHeroDetail_no_value1_games", { value1: `${heroName}` })}
                 {hero?.first_week != null
-                  ? ` · first NS ${hero.first_week} · last NS ${hero.last_week}`
+                  ? __dlnsSiteText("frontend_pages.PlayerHeroDetail_first_NS_value1_last_NS_value2", { value1: `${hero.first_week}`, value2: `${hero.last_week}` })
                   : ""}
               </span>
             </span>
@@ -202,17 +202,14 @@ function PlayerHeroDetail() {
 
       {!hasGames ? (
         <section className="rounded-xl border border-dashed border-border-lighter px-5 py-10 text-center">
-          <h2 className="font-valve-oracle text-lg text-primary">No {heroName} games yet</h2>
+          <h2 className="font-valve-oracle text-lg text-primary">{__dlnsSiteText("frontend_pages.PlayerHeroDetail_No")}{heroName}{__dlnsSiteText("frontend_pages.PlayerHeroDetail_games_yet")}</h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-muted">
-            {persona} has not played {heroName} in a league game, so there are no numbers
-            for this pairing. The hero page holds the league-wide picture instead.
-          </p>
+            {persona}{__dlnsSiteText("frontend_pages.PlayerHeroDetail_has_not_played")}{heroName}{__dlnsSiteText("frontend_pages.PlayerHeroDetail_in_a_league_game_so_there_are_no_numbers_fo")}</p>
           <Link
             to={`/hero/${heroId}`}
             className="mt-4 inline-block rounded-lg border border-border-light bg-input px-4 py-2 text-[13px] font-semibold text-secondary transition-colors hover:bg-hover"
           >
-            {heroName} hero page
-          </Link>
+            {heroName}{__dlnsSiteText("frontend_pages.PlayerHeroDetail_hero_page_2")}</Link>
         </section>
       ) : (
         <div className="flex flex-col gap-4">
@@ -227,14 +224,14 @@ function PlayerHeroDetail() {
 
           <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
             <Panel
-              title="Performance Trend"
-              subtitle="One bar per game, oldest → newest · dashed line = average"
+              title={__dlnsSiteText("frontend_pages.PlayerHeroDetail_Performance_Trend")}
+              subtitle={__dlnsSiteText("frontend_pages.PlayerHeroDetail_One_bar_per_game_oldest_newest_dashed_line_")}
               action={
                 <SegmentedControl
                   options={TREND_METRICS}
                   value={metric}
                   onChange={setMetric}
-                  label="Trend metric"
+                  label={__dlnsSiteText("frontend_pages.PlayerHeroDetail_Trend_metric")}
                 />
               }
             >
@@ -242,10 +239,10 @@ function PlayerHeroDetail() {
             </Panel>
 
             <Panel
-              title={sideTab === "lane" ? "Lane" : "Matchups"}
+              title={sideTab === "lane" ? __dlnsSiteText("frontend_pages.PlayerHeroDetail_Lane") : __dlnsSiteText("frontend_pages.PlayerHeroDetail_Matchups")}
               subtitle={
                 sideTab === "lane"
-                  ? "Where they played · win rate per lane"
+                  ? __dlnsSiteText("frontend_pages.PlayerHeroDetail_Where_they_played_win_rate_per_lane")
                   : `Record against the heroes faced on ${heroName}`
               }
               action={
@@ -253,7 +250,7 @@ function PlayerHeroDetail() {
                   options={SIDE_TABS}
                   value={sideTab}
                   onChange={setSideTab}
-                  label="Lane or matchups"
+                  label={__dlnsSiteText("frontend_pages.PlayerHeroDetail_Lane_or_matchups")}
                 />
               }
             >
@@ -268,14 +265,14 @@ function PlayerHeroDetail() {
 
           <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
             <Panel
-              title="Ability Build"
+              title={__dlnsSiteText("frontend_pages.PlayerHeroDetail_Ability_Build")}
               subtitle={`Ability point order on ${heroName} · one column per unlock or upgrade, in order`}
             >
               <AbilityBuildBody builds={hero?.ability_builds} heroName={heroName} />
             </Panel>
 
             <Panel
-              title="Item Build"
+              title={__dlnsSiteText("frontend_pages.PlayerHeroDetail_Item_Build")}
               subtitle={`Most common order on ${heroName} · median buy time`}
             >
               <HeroItemBuildBody items={hero?.items} heroName={heroName} />

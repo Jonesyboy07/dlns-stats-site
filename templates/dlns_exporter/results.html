@@ -2,20 +2,20 @@
 {% block title %}DLNS Results{% endblock %}
 {% block content %}
 <div class="dlns-card">
-  <h1 class="dlns-title">Results</h1>
+  <h1 class="dlns-title">{{ site_text['templates']['results_Results'] }}</h1>
   <div class="dlns-actions">
-    <button id="dlnsCopyTsvBtn" class="dlns-btn" disabled>Copy TSV</button>
-    <button id="dlnsCopyTsvNoMatchIdBtn" class="dlns-btn" disabled style="display:none;">Copy TSV (No Match ID)</button>
-    <button id="dlnsCopyCsvBtn" class="dlns-btn" disabled>Copy CSV</button>
-    <button id="dlnsDownloadCsvBtn" class="dlns-btn" disabled>Download CSV</button>
+    <button id="dlnsCopyTsvBtn" class="dlns-btn" disabled>{{ site_text['templates']['results_Copy_TSV'] }}</button>
+    <button id="dlnsCopyTsvNoMatchIdBtn" class="dlns-btn" disabled style="display:none;">{{ site_text['templates']['results_Copy_TSV_No_Match_ID'] }}</button>
+    <button id="dlnsCopyCsvBtn" class="dlns-btn" disabled>{{ site_text['templates']['results_Copy_CSV'] }}</button>
+    <button id="dlnsDownloadCsvBtn" class="dlns-btn" disabled>{{ site_text['templates']['results_Download_CSV'] }}</button>
   </div>
   <div id="dlnsTableWrap" class="dlns-table-wrap" style="display:none;"></div>
   <section id="dlnsHeroBreakdownSection" class="dlns-detail-section" style="display:none;">
-    <h2 class="dlns-subtitle">Detailed Breakdown By Hero</h2>
-    <p class="dlns-note">Includes combat/econ stats and item buy/sell timeline for the selected match.</p>
+    <h2 class="dlns-subtitle">{{ site_text['templates']['results_Detailed_Breakdown_By_Hero'] }}</h2>
+    <p class="dlns-note">{{ site_text['templates']['results_Includes_combat_econ_stats_and_item_buy_sell_timelin'] }}</p>
     <div id="dlnsHeroBreakdownWrap" class="dlns-table-wrap" style="display:none;"></div>
   </section>
-  <p class="dlns-note">Note: "Obj Damage" uses boss_damage as a proxy due to lack of explicit per-player objective damage in the API.</p>
+  <p class="dlns-note">{{ site_text['templates']['results_Note_Obj_Damage_uses_boss_damage_as_a_proxy_due_to_l'] }}</p>
 </div>
 {% endblock %}
 {% block scripts %}

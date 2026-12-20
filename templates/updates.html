@@ -4,10 +4,10 @@
 <section class="card">
   <header>
     <h2>
-      <span style="color: #10b981; margin-right: 0.5rem;" aria-hidden="true">📰</span>
-      Latest Updates
+      <span style="color: #10b981; margin-right: 0.5rem;" aria-hidden="true">{{ site_text['templates']['updates'] }}</span>
+      {{ site_text['templates']['updates_Latest_Updates'] }}
     </h2>
-    <p class="muted">Stay up to date with the latest changes, improvements, and announcements for DLNS Stats.</p>
+    <p class="muted">{{ site_text['templates']['updates_Stay_up_to_date_with_the_latest_changes_improvements'] }}</p>
   </header>
   
   <div class="markdown-content">
@@ -17,12 +17,12 @@
   <footer>
     <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
       <a href="{{ url_for('index') }}" class="chip-button bounce-on-click">
-        <span aria-hidden="true">🏠</span>
-        Back to Home
+        <span aria-hidden="true">{{ site_text['templates']['updates_2'] }}</span>
+        {{ site_text['templates']['updates_Back_to_Home'] }}
       </a>
       <a href="{{ url_for('community') }}" class="chip-button bounce-on-click">
-        <span aria-hidden="true">🌟</span>
-        Community
+        <span aria-hidden="true">{{ site_text['templates']['updates_3'] }}</span>
+        {{ site_text['templates']['updates_Community'] }}
       </a>
     </div>
   </footer>

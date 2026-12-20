@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React, { useEffect, useMemo, useState } from "react";
 import Panel from "../player/Panel";
 import HeroIcon from "../HeroIcon";
@@ -67,58 +68,58 @@ function HeroHeadToHeadPanel({ heroId, heroName, perHero = [] }) {
 
   if (!self || !opponent) {
     return (
-      <Panel title="Head-to-Head" subtitle="Compare against another hero in the same scope">
-        <p className="text-[13px] text-dim">Adding Soon</p>
+      <Panel title={__dlnsSiteText("frontend_components_heroes.HeroHeadToHeadPanel_Head_to_Head_2")} subtitle={__dlnsSiteText("frontend_components_heroes.HeroHeadToHeadPanel_Compare_against_another_hero_in_the_same_2")}>
+        <p className="text-[13px] text-dim">{__dlnsSiteText("frontend_components_heroes.HeroHeadToHeadPanel_Adding_Soon")}</p>
       </Panel>
     );
   }
 
   const rows = [
     {
-      label: "Win rate",
+      label: __dlnsSiteText("frontend_components_heroes.HeroHeadToHeadPanel_Win_rate"),
       a: self.win_rate,
       b: opponent.win_rate,
       aText: formatPercent(self.win_rate),
       bText: formatPercent(opponent.win_rate),
     },
     {
-      label: "Pick rate",
+      label: __dlnsSiteText("frontend_components_heroes.HeroHeadToHeadPanel_Pick_rate"),
       a: self.pick_rate,
       b: opponent.pick_rate,
       aText: formatPercent(self.pick_rate),
       bText: formatPercent(opponent.pick_rate),
     },
-    { label: "Ban rate", soon: true },
+    { label: __dlnsSiteText("frontend_components_heroes.HeroHeadToHeadPanel_Ban_rate"), soon: true },
     {
-      label: "Games",
+      label: __dlnsSiteText("frontend_components_heroes.HeroHeadToHeadPanel_Games"),
       a: self.games,
       b: opponent.games,
       aText: String(self.games),
       bText: String(opponent.games),
     },
     {
-      label: "KDA",
+      label: __dlnsSiteText("frontend_components_heroes.HeroHeadToHeadPanel_KDA"),
       a: self.kda,
       b: opponent.kda,
       aText: formatKda(self.kda) ?? DASH,
       bText: formatKda(opponent.kda) ?? DASH,
     },
     {
-      label: "Damage",
+      label: __dlnsSiteText("frontend_components_heroes.HeroHeadToHeadPanel_Damage"),
       a: self.damage_per_game,
       b: opponent.damage_per_game,
       aText: formatInteger(self.damage_per_game) ?? DASH,
       bText: formatInteger(opponent.damage_per_game) ?? DASH,
     },
     {
-      label: "Souls",
+      label: __dlnsSiteText("frontend_components_heroes.HeroHeadToHeadPanel_Souls"),
       a: self.souls_per_game,
       b: opponent.souls_per_game,
       aText: formatInteger(self.souls_per_game) ?? DASH,
       bText: formatInteger(opponent.souls_per_game) ?? DASH,
     },
     {
-      label: "Deaths",
+      label: __dlnsSiteText("frontend_components_heroes.HeroHeadToHeadPanel_Deaths"),
       a: self.deaths_per_game,
       b: opponent.deaths_per_game,
       aText: self.deaths_per_game == null ? DASH : self.deaths_per_game.toFixed(1),
@@ -128,14 +129,14 @@ function HeroHeadToHeadPanel({ heroId, heroName, perHero = [] }) {
   ];
 
   return (
-    <Panel title="Head-to-Head" subtitle="Compare against another hero in the same scope">
+    <Panel title={__dlnsSiteText("frontend_components_heroes.HeroHeadToHeadPanel_Head_to_Head")} subtitle={__dlnsSiteText("frontend_components_heroes.HeroHeadToHeadPanel_Compare_against_another_hero_in_the_same")}>
       <div className="flex flex-col gap-3.5">
         <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
           <div className="flex min-w-0 items-center gap-2.5">
             <HeroIcon name={heroName} size="h-11 w-11" />
             <span className="truncate font-valve-oracle text-[20px] text-primary">{heroName}</span>
           </div>
-          <span className="font-valve-pulp text-[18px] text-dim">VS</span>
+          <span className="font-valve-pulp text-[18px] text-dim">{__dlnsSiteText("frontend_components_heroes.HeroHeadToHeadPanel_VS")}</span>
           <div className="flex min-w-0 items-center justify-end gap-2.5">
             <select
               value={opponent.hero_id}
@@ -159,11 +160,11 @@ function HeroHeadToHeadPanel({ heroId, heroName, perHero = [] }) {
                 key={row.label}
                 className="grid grid-cols-[minmax(0,1fr)_110px_minmax(0,1fr)] items-center gap-3 border-t border-border py-2"
               >
-                <span className="text-right text-[12px] font-semibold text-dim">Adding Soon</span>
+                <span className="text-right text-[12px] font-semibold text-dim">{__dlnsSiteText("frontend_components_heroes.HeroHeadToHeadPanel_Adding_Soon_2")}</span>
                 <span className="text-center text-[12px] uppercase tracking-[.05em] text-dim">
                   {row.label}
                 </span>
-                <span className="text-[12px] font-semibold text-dim">Adding Soon</span>
+                <span className="text-[12px] font-semibold text-dim">{__dlnsSiteText("frontend_components_heroes.HeroHeadToHeadPanel_Adding_Soon_3")}</span>
               </div>
             ) : (
               <CompareRow key={row.label} {...row} />
@@ -171,9 +172,7 @@ function HeroHeadToHeadPanel({ heroId, heroName, perHero = [] }) {
           )}
         </div>
 
-        <span className="text-[12px] text-dim">
-          Better value in each row is highlighted. Deaths: lower is better.
-        </span>
+        <span className="text-[12px] text-dim">{__dlnsSiteText("frontend_components_heroes.HeroHeadToHeadPanel_Better_value_in_each_row_is_highlighted_")}</span>
       </div>
     </Panel>
   );

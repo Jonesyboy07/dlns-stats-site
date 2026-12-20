@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import ErrorMessage from "../ErrorMessage";
@@ -35,8 +36,8 @@ export default function TeammatesPanel({ accountId }) {
 
   return (
     <Panel
-      title="Teammates"
-      subtitle="Most games together · win rate together"
+      title={__dlnsSiteText("frontend_components_player.TeammatesPanel_Teammates")}
+      subtitle={__dlnsSiteText("frontend_components_player.TeammatesPanel_Most_games_together_win_rate_together")}
       action={
         teammates.length > DEFAULT_LIMIT ? (
           <button
@@ -44,7 +45,7 @@ export default function TeammatesPanel({ accountId }) {
             onClick={() => setShowAll((current) => !current)}
             className="text-[12px] text-accent-secondary-light transition-colors hover:text-accent-secondary"
           >
-            {showAll ? "Show fewer" : `All ${teammates.length}`}
+            {showAll ? __dlnsSiteText("frontend_components_player.TeammatesPanel_Show_fewer") : __dlnsSiteText("frontend_components_player.TeammatesPanel_All_value1", { value1: `${teammates.length}` })}
           </button>
         ) : null
       }
@@ -54,7 +55,7 @@ export default function TeammatesPanel({ accountId }) {
       ) : loading && !data ? (
         <LoadingSkeleton variant="list-item" count={5} />
       ) : teammates.length === 0 ? (
-        <p className="text-sm text-muted">No teammates on record yet.</p>
+        <p className="text-sm text-muted">{__dlnsSiteText("frontend_components_player.TeammatesPanel_No_teammates_on_record_yet")}</p>
       ) : (
         <div className="flex flex-col">
           {shown.map((mate) => (
@@ -71,11 +72,11 @@ export default function TeammatesPanel({ accountId }) {
                 <span className="truncate text-[13px] font-medium text-primary" title={mate.persona_name}>
                   {mate.persona_name}
                 </span>
-                <span className="truncate text-[11px] text-dim" title={mate.team || "Unknown team"}>
+                <span className="truncate text-[11px] text-dim" title={mate.team || __dlnsSiteText("frontend_components_player.TeammatesPanel_Unknown_team")}>
                   {mate.team ?? "—"}
                 </span>
               </span>
-              <span className="text-right text-[12px] tabular-nums text-muted">{mate.games} g</span>
+              <span className="text-right text-[12px] tabular-nums text-muted">{mate.games}{__dlnsSiteText("frontend_components_player.TeammatesPanel_g")}</span>
               <span
                 className={`text-right text-[12px] font-bold tabular-nums ${rateClass(mate.win_rate)}`}
                 title={`${mate.wins}–${mate.losses} together`}

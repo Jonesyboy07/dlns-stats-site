@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   interviewsCreateCustomLink,
@@ -327,9 +328,9 @@ export function InterviewsAdminPage() {
       <div className="ia-wrap">
         <style>{styles}</style>
         <div className="ia-shell">
-          <h1>Interviews Admin</h1>
-          <div className="ia-alert error">You do not have permission to manage interviews.</div>
-          <a className="ia-link" href="/auth/login">Login with Discord</a>
+          <h1>{__dlnsSiteText("frontend_pages.interviews_admin_Interviews_Admin")}</h1>
+          <div className="ia-alert error">{__dlnsSiteText("frontend_pages.interviews_admin_You_do_not_have_permission_to_manage_interv")}</div>
+          <a className="ia-link" href="/auth/login">{__dlnsSiteText("frontend_pages.interviews_admin_Login_with_Discord")}</a>
         </div>
       </div>
     );
@@ -340,8 +341,8 @@ export function InterviewsAdminPage() {
       <style>{styles}</style>
       <div className="ia-shell">
         <div className="ia-head">
-          <h1>Interviews Admin</h1>
-          <a className="ia-link" href="/interviews">View Public Page</a>
+          <h1>{__dlnsSiteText("frontend_pages.interviews_admin_Interviews_Admin_2")}</h1>
+          <a className="ia-link" href="/interviews">{__dlnsSiteText("frontend_pages.interviews_admin_View_Public_Page")}</a>
         </div>
 
         {error ? <div className="ia-alert error">{error}</div> : null}
@@ -349,9 +350,9 @@ export function InterviewsAdminPage() {
 
         <div className="ia-grid">
           <div className="ia-panel">
-            <div style={{ marginBottom: '10px', fontWeight: 700 }}>Existing Interviews</div>
+            <div style={{ marginBottom: '10px', fontWeight: 700 }}>{__dlnsSiteText("frontend_pages.interviews_admin_Existing_Interviews")}</div>
             <div className="ia-list">
-              {entries.length === 0 ? <div className="ia-info">No interviews yet.</div> : null}
+              {entries.length === 0 ? <div className="ia-info">{__dlnsSiteText("frontend_pages.interviews_admin_No_interviews_yet")}</div> : null}
               {entries.map((entry) => (
                 <button
                   key={entry.id}
@@ -361,8 +362,8 @@ export function InterviewsAdminPage() {
                   disabled={busy}
                 >
                   <div style={{ fontWeight: 700 }}>{entry.title}</div>
-                  <div className="ia-meta">Guest: {entry.guest}</div>
-                  <div className="ia-meta">#{entry.short_id || '-'} | {formatIso(entry.created_at)} | {entry.word_count || 0} words</div>
+                  <div className="ia-meta">{__dlnsSiteText("frontend_pages.interviews_admin_Guest_2")}{entry.guest}</div>
+                  <div className="ia-meta">#{entry.short_id || '-'} | {formatIso(entry.created_at)} | {entry.word_count || 0}{__dlnsSiteText("frontend_pages.interviews_admin_words")}</div>
                 </button>
               ))}
             </div>
@@ -370,12 +371,12 @@ export function InterviewsAdminPage() {
 
           <div className="ia-panel">
             <div style={{ marginBottom: '10px', fontWeight: 700 }}>
-              {selectedId ? 'Edit Interview' : 'Create Interview'}
+              {selectedId ? __dlnsSiteText("frontend_pages.interviews_admin_Edit_Interview") : __dlnsSiteText("frontend_pages.interviews_admin_Create_Interview")}
             </div>
             <div className="ia-form">
               <div className="ia-row">
-                <input className="ia-input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title" />
-                <input className="ia-input" value={guest} onChange={(e) => setGuest(e.target.value)} placeholder="Guest" />
+                <input className="ia-input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={__dlnsSiteText("frontend_pages.interviews_admin_Title")} />
+                <input className="ia-input" value={guest} onChange={(e) => setGuest(e.target.value)} placeholder={__dlnsSiteText("frontend_pages.interviews_admin_Guest")} />
               </div>
 
               <input
@@ -390,36 +391,31 @@ export function InterviewsAdminPage() {
                   }
                 }}
               />
-              <div className="ia-info">Optional file upload. For direct .md uploads, title/guest can be left blank and defaults will be applied.</div>
+              <div className="ia-info">{__dlnsSiteText("frontend_pages.interviews_admin_Optional_file_upload_For_direct_md_uploads_")}</div>
 
               <textarea
                 className="ia-text"
                 value={mdContent}
                 onChange={(e) => setMdContent(e.target.value)}
-                placeholder="# Interview title\n\nWrite markdown here..."
+                placeholder={__dlnsSiteText("frontend_pages.interviews_admin_Markdown_placeholder")}
               />
 
-              <div className="ia-info">{stats.words} words | {stats.chars} characters</div>
+              <div className="ia-info">{stats.words}{__dlnsSiteText("frontend_pages.interviews_admin_words_2")}{stats.chars}{__dlnsSiteText("frontend_pages.interviews_admin_characters")}</div>
 
               <div className="ia-actions">
-                <button className="ia-btn" type="button" onClick={() => setMdContent((prev) => `${prev}${prev ? '\n\n' : ''}## Questions\n- Q:\n- A:`)}>
-                  Insert Q&A scaffold
-                </button>
-                <button className="ia-btn" type="button" onClick={() => setMdContent((prev) => `${prev}${prev ? '\n\n' : ''}---\n\n> End of interview.`)}>
-                  Insert footer
-                </button>
-                <button className="ia-btn" type="button" onClick={clearForm} disabled={busy}>Clear</button>
+                <button className="ia-btn" type="button" onClick={() => setMdContent((prev) => `${prev}${prev ? '\n\n' : ''}## Questions\n- Q:\n- A:`)}>{__dlnsSiteText("frontend_pages.interviews_admin_Insert_Q_A_scaffold")}</button>
+                <button className="ia-btn" type="button" onClick={() => setMdContent((prev) => `${prev}${prev ? '\n\n' : ''}---\n\n> End of interview.`)}>{__dlnsSiteText("frontend_pages.interviews_admin_Insert_footer")}</button>
+                <button className="ia-btn" type="button" onClick={clearForm} disabled={busy}>{__dlnsSiteText("frontend_pages.interviews_admin_Clear")}</button>
               </div>
 
               <div className="ia-actions">
-                <button className="ia-btn primary" type="button" onClick={handleCreate} disabled={busy}>Publish New</button>
-                <button className="ia-btn" type="button" onClick={handleUpdate} disabled={busy || !selectedId}>Save Changes</button>
-                <button className="ia-btn warn" type="button" onClick={handleDelete} disabled={busy || !selectedId}>Delete</button>
+                <button className="ia-btn primary" type="button" onClick={handleCreate} disabled={busy}>{__dlnsSiteText("frontend_pages.interviews_admin_Publish_New")}</button>
+                <button className="ia-btn" type="button" onClick={handleUpdate} disabled={busy || !selectedId}>{__dlnsSiteText("frontend_pages.interviews_admin_Save_Changes")}</button>
+                <button className="ia-btn warn" type="button" onClick={handleDelete} disabled={busy || !selectedId}>{__dlnsSiteText("frontend_pages.interviews_admin_Delete")}</button>
               </div>
 
-              <div className="ia-info">
-                Canonical short URL: {selectedId && entries.find((x) => x.id === selectedId)?.short_id
-                  ? `/interviews/${entries.find((x) => x.id === selectedId)?.short_id}`
+              <div className="ia-info">{__dlnsSiteText("frontend_pages.interviews_admin_Canonical_short_URL")}{selectedId && entries.find((x) => x.id === selectedId)?.short_id
+                  ? __dlnsSiteText("frontend_pages.interviews_admin_interviews_value1", { value1: `${entries.find((x) => x.id === selectedId)?.short_id}` })
                   : '-'}
               </div>
 
@@ -428,22 +424,22 @@ export function InterviewsAdminPage() {
                   className="ia-input"
                   value={aliasInput}
                   onChange={(e) => setAliasInput(e.target.value)}
-                  placeholder="custom alias, e.g. sloan-test"
+                  placeholder={__dlnsSiteText("frontend_pages.interviews_admin_custom_alias_e_g_sloan_test")}
                   disabled={busy}
                 />
-                <button className="ia-btn" type="button" onClick={handleCreateCustomLink} disabled={busy || !selectedId}>Add Custom Link</button>
+                <button className="ia-btn" type="button" onClick={handleCreateCustomLink} disabled={busy || !selectedId}>{__dlnsSiteText("frontend_pages.interviews_admin_Add_Custom_Link")}</button>
               </div>
 
-              <div className="ia-info">Custom links for selected interview:</div>
+              <div className="ia-info">{__dlnsSiteText("frontend_pages.interviews_admin_Custom_links_for_selected_interview")}</div>
               {(customLinks.filter((link) => link.entry_id === selectedId)).length === 0 ? (
-                <div className="ia-info">No custom links yet.</div>
+                <div className="ia-info">{__dlnsSiteText("frontend_pages.interviews_admin_No_custom_links_yet")}</div>
               ) : (
                 customLinks
                   .filter((link) => link.entry_id === selectedId)
                   .map((link) => (
                     <div key={link.alias} className="ia-actions" style={{ alignItems: 'center' }}>
                       <a className="ia-link" href={link.path} target="_blank" rel="noreferrer">{link.path}</a>
-                      <button className="ia-btn warn" type="button" onClick={() => handleDeleteCustomLink(link.alias)} disabled={busy}>Remove</button>
+                      <button className="ia-btn warn" type="button" onClick={() => handleDeleteCustomLink(link.alias)} disabled={busy}>{__dlnsSiteText("frontend_pages.interviews_admin_Remove")}</button>
                     </div>
                   ))
               )}

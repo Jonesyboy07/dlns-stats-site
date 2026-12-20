@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React, { useMemo } from "react";
 import Panel from "./Panel";
 import { heroWeekMatrix } from "../../utils/playerStats";
@@ -23,8 +24,7 @@ function EventMatrix({ group, showHeading }) {
         <p className="mb-1 text-[11px] font-semibold uppercase tracking-[.05em] text-muted">
           {group.event}
           <span className="ml-1 font-normal normal-case text-dim">
-            · {prefix} {weeks[0]} – {prefix} {weeks[weeks.length - 1]} · {group.games} games
-          </span>
+            · {prefix} {weeks[0]} – {prefix} {weeks[weeks.length - 1]} · {group.games}{__dlnsSiteText("frontend_components_player.HeroWeekMatrix_games")}</span>
         </p>
       )}
 
@@ -86,10 +86,8 @@ export default function HeroWeekMatrix({ matches = [] }) {
 
   if (events.length === 0) {
     return (
-      <Panel title="Hero × Week">
-        <p className="text-sm text-muted">
-          No league weeks to plot yet — this player has no games with a week on record.
-        </p>
+      <Panel title={__dlnsSiteText("frontend_components_player.HeroWeekMatrix_Hero_Week_2")}>
+        <p className="text-sm text-muted">{__dlnsSiteText("frontend_components_player.HeroWeekMatrix_No_league_weeks_to_plot_yet_this_player_has_n")}</p>
       </Panel>
     );
   }
@@ -102,12 +100,11 @@ export default function HeroWeekMatrix({ matches = [] }) {
 
   return (
     <Panel
-      title="Hero × Week"
+      title={__dlnsSiteText("frontend_components_player.HeroWeekMatrix_Hero_Week")}
       subtitle={subtitle}
       action={
         <span className="text-[12px] tabular-nums text-muted">
-          {events.reduce((sum, group) => sum + group.games, 0)} games
-        </span>
+          {events.reduce((sum, group) => sum + group.games, 0)}{__dlnsSiteText("frontend_components_player.HeroWeekMatrix_games_2")}</span>
       }
     >
       <div className="flex flex-col gap-5">
@@ -118,9 +115,7 @@ export default function HeroWeekMatrix({ matches = [] }) {
 
       {unplaced > 0 && (
         <p className="mt-2 text-[11px] text-dim">
-          {unplaced} pre-season game{unplaced === 1 ? "" : "s"} have no league week and are
-          not on the axis.
-        </p>
+          {unplaced}{__dlnsSiteText("frontend_components_player.HeroWeekMatrix_pre_season_game")}{unplaced === 1 ? "" : __dlnsSiteText("frontend_components_player.HeroWeekMatrix_s")}{__dlnsSiteText("frontend_components_player.HeroWeekMatrix_have_no_league_week_and_are_not_on_the_axis")}</p>
       )}
     </Panel>
   );

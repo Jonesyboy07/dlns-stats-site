@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 import React, { useMemo } from "react";
 
 function getHelpConfig() {
@@ -29,7 +30,7 @@ export default function Help() {
     <div className="bg-panel text-white p-8">
       <div className="max-w-5xl mx-auto space-y-8">
         <section className="rounded-xl border border-slate-700/50 bg-slate-900/40 p-6">
-          <h1 className="text-3xl font-bold text-white">{config.title || "Help & Contribute"}</h1>
+          <h1 className="text-3xl font-bold text-white">{config.title || __dlnsSiteText("frontend_pages.Help_Help_Contribute")}</h1>
           {config.intro ? <p className="mt-3 text-slate-300">{config.intro}</p> : null}
 
           {config.banner?.enabled ? (
@@ -55,7 +56,7 @@ export default function Help() {
                   href={config.banner.cta.url}
                   className="inline-block mt-4 rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500"
                 >
-                  {config.banner.cta.label || "Learn more"}
+                  {config.banner.cta.label || __dlnsSiteText("frontend_pages.Help_Learn_more")}
                 </a>
               ) : null}
             </div>
@@ -76,7 +77,7 @@ export default function Help() {
                 >
                   <h2 className="text-lg font-semibold flex items-center gap-2">
                     <span>{section.icon || "•"}</span>
-                    <span>{section.title || "Untitled"}</span>
+                    <span>{section.title || __dlnsSiteText("frontend_pages.Help_Untitled")}</span>
                   </h2>
 
                   {section.body ? <p className="mt-3 text-slate-300">{section.body}</p> : null}
@@ -101,7 +102,7 @@ export default function Help() {
                     <div className="mt-4 space-y-3">
                       {subsections.map((subsection, subIdx) => (
                         <div key={subIdx} className="rounded-md bg-slate-800/40 p-3">
-                          <h3 className="font-medium text-white">{subsection.title || "Details"}</h3>
+                          <h3 className="font-medium text-white">{subsection.title || __dlnsSiteText("frontend_pages.Help_Details")}</h3>
                           {Array.isArray(subsection.bullets) && subsection.bullets.length > 0 ? (
                             <ul className="mt-2 list-disc list-inside text-slate-300 space-y-1">
                               {subsection.bullets.map((item, bulletIdx) => (
@@ -121,7 +122,7 @@ export default function Help() {
                       rel={String(section.cta.url).startsWith("http") ? "noopener noreferrer" : undefined}
                       className="inline-block mt-4 rounded-md border border-slate-500/50 px-3 py-1.5 text-sm text-slate-100 hover:bg-slate-700/40"
                     >
-                      {section.cta.label || "Open"}
+                      {section.cta.label || __dlnsSiteText("frontend_pages.Help_Open")}
                     </a>
                   ) : null}
                 </article>
@@ -129,14 +130,12 @@ export default function Help() {
             })}
           </section>
         ) : (
-          <section className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-5 text-amber-100">
-            Help content is not configured yet.
-          </section>
+          <section className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-5 text-amber-100">{__dlnsSiteText("frontend_pages.Help_Help_content_is_not_configured_yet")}</section>
         )}
 
         {config.support ? (
           <section className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-6">
-            <h2 className="text-xl font-semibold">{config.support.title || "Support"}</h2>
+            <h2 className="text-xl font-semibold">{config.support.title || __dlnsSiteText("frontend_pages.Help_Support")}</h2>
             {config.support.body ? <p className="mt-2 text-slate-200">{config.support.body}</p> : null}
             {supportLinks.length > 0 ? (
               <div className="mt-4 flex flex-wrap gap-2">
@@ -149,7 +148,7 @@ export default function Help() {
                       rel="noopener noreferrer"
                       className="rounded-md bg-rose-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-rose-500"
                     >
-                      {link.label || "Support"}
+                      {link.label || __dlnsSiteText("frontend_pages.Help_Support_2")}
                     </a>
                   ) : null
                 ))}

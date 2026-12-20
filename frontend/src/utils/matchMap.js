@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "./siteText.js";
 /**
  * The match map: world coordinates -> a point on a minimap image.
  *
@@ -57,14 +58,14 @@ export const CNS_RELEASED_AT = "2026-09-29T20:00:00Z";
 export const MAP_VERSIONS = {
   pre_cns: {
     id: "pre_cns",
-    label: "Before City Never Sleeps",
+    label: __dlnsSiteText("frontend_utils.matchMap_Before_City_Never_Sleeps"),
     overlay: "mapHud/old_minimap.png",
     background: "mapHud/old_minimap_bg.png",
     radius: MAP_RADIUS,
   },
   post_cns: {
     id: "post_cns",
-    label: "City Never Sleeps",
+    label: __dlnsSiteText("frontend_utils.matchMap_City_Never_Sleeps"),
     overlay: "mapHud/cns_minimap.png",
     background: "mapHud/cns_minimap_bg.png",
     radius: MAP_RADIUS,

@@ -1,12 +1,13 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React, { useState } from "react";
 import SteamAvatar from "./SteamAvatar";
 import { formatCompact, formatKda } from "../../utils/format";
 
 /** Metrics offered by the segmented control, in tab order. */
 const METRICS = [
-  { key: "kda", label: "KDA", baselineKey: "kda", format: formatKda },
-  { key: "nw_per_game", label: "Net worth", baselineKey: "net_worth", format: formatCompact },
-  { key: "dmg_per_game", label: "Damage", baselineKey: "damage", format: formatCompact },
+  { key: "kda", label: __dlnsSiteText("frontend_components_team.Leaderboard_KDA"), baselineKey: "kda", format: formatKda },
+  { key: "nw_per_game", label: __dlnsSiteText("frontend_components_team.Leaderboard_Net_worth"), baselineKey: "net_worth", format: formatCompact },
+  { key: "dmg_per_game", label: __dlnsSiteText("frontend_components_team.Leaderboard_Damage"), baselineKey: "damage", format: formatCompact },
 ];
 
 function LeaderboardBar({ value, max, ratioLabel, muted = false }) {
@@ -71,14 +72,14 @@ function Leaderboard({ players = [], league }) {
       </div>
 
       {scored.length === 0 ? (
-        <p className="text-[13px] text-dim">No {metric.label.toLowerCase()} data.</p>
+        <p className="text-[13px] text-dim">{__dlnsSiteText("frontend_components_team.Leaderboard_No")}{metric.label.toLowerCase()}{__dlnsSiteText("frontend_components_team.Leaderboard_data")}</p>
       ) : (
         <div className="flex flex-col gap-2">
           {scored.map(({ player, value }) => (
             <div key={player.account_id} className="flex items-center gap-3">
               <SteamAvatar player={player} size="h-7 w-7" rounded="rounded-full" />
               <span className="w-24 shrink-0 truncate text-[14px] text-secondary">
-                {player.persona_name || `Player ${player.account_id}`}
+                {player.persona_name || __dlnsSiteText("frontend_components_team.Leaderboard_Player_value1", { value1: `${player.account_id}` })}
               </span>
               <LeaderboardBar
                 value={value}
@@ -94,7 +95,7 @@ function Leaderboard({ players = [], league }) {
           {hasBaseline && (
             <div className="flex items-center gap-3 border-t border-dashed border-border-light pt-2">
               <span className="h-7 w-7 shrink-0" aria-hidden="true" />
-              <span className="w-24 shrink-0 truncate text-[13px] text-dim">League avg</span>
+              <span className="w-24 shrink-0 truncate text-[13px] text-dim">{__dlnsSiteText("frontend_components_team.Leaderboard_League_avg")}</span>
               <LeaderboardBar
                 value={baseline}
                 max={max}

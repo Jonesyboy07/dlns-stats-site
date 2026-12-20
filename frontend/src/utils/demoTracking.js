@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "./siteText.js";
 /**
  * Demo tracking on the submitted-data page: what a saved game's demo state means, and
  * the "Waiting for demos" list built from /admin/brackets/api/demos.
@@ -21,11 +22,11 @@ export function demoCell(game) {
   if (!game || game.forfeit || game.unavailable || !game.ingested) return null;
   const demo = game.demo || null;
   if (demo?.status === 'ok') {
-    return { label: 'Parsed', tone: 'ok', detail: SOURCE_LABEL[demo.source] || '', canParse: false };
+    return { label: __dlnsSiteText("frontend_utils.demoTracking_Parsed"), tone: 'ok', detail: SOURCE_LABEL[demo.source] || '', canParse: false };
   }
   if (demo?.status === 'failed') {
     return {
-      label: 'Failed',
+      label: __dlnsSiteText("frontend_utils.demoTracking_Failed"),
       tone: 'error',
       detail: demo.error || '',
       // A failure is often a bad copy; one on the share now is worth another try.
@@ -33,12 +34,12 @@ export function demoCell(game) {
     };
   }
   if (game.on_share) {
-    return { label: 'Replay on share', tone: 'arrived', detail: 'On the replay share now', canParse: true };
+    return { label: __dlnsSiteText("frontend_utils.demoTracking_Replay_on_share"), tone: 'arrived', detail: 'On the replay share now', canParse: true };
   }
   if (demo?.status === 'no_demo') {
-    return { label: 'No demo yet', tone: 'warn', detail: 'Not on the replay share', canParse: false };
+    return { label: __dlnsSiteText("frontend_utils.demoTracking_No_demo_yet"), tone: 'warn', detail: 'Not on the replay share', canParse: false };
   }
-  return { label: 'Not checked', tone: 'muted', detail: 'No parse attempted yet', canParse: false };
+  return { label: __dlnsSiteText("frontend_utils.demoTracking_Not_checked"), tone: 'muted', detail: 'No parse attempted yet', canParse: false };
 }
 
 /** "Night Shift · Week 66 · EU" for a waiting game or an event. */

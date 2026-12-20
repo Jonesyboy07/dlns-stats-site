@@ -23,7 +23,7 @@
   <!-- Sidebar -->
   <nav class="sidebar" id="sidebar">
     <!-- Close button positioned on the right edge -->
-    <button class="sidebar-close-arrow" id="sidebarClose" aria-label="Close sidebar">
+    <button class="sidebar-close-arrow" id="sidebarClose" aria-label="{{ site_text['templates']['base_Close_sidebar'] }}">
       <span>→</span>
     </button>
     
@@ -34,53 +34,53 @@
         <div class="user-info">
           <span>👤 {{ current_user.username }}</span>
           <div class="user-actions">
-            <a href="/auth/profile" class="sidebar-link">Profile</a>
-            <a href="/auth/logout" class="sidebar-link logout">Logout</a>
+            <a href="/auth/profile" class="sidebar-link">{{ site_text['templates']['base_Profile'] }}</a>
+            <a href="/auth/logout" class="sidebar-link logout">{{ site_text['templates']['base_Logout'] }}</a>
           </div>
         </div>
         {% else %}
         <a href="/auth/login" class="sidebar-link login-btn">
-          <span>🔑</span> Login with Discord
+          <span>{{ site_text['templates']['base'] }}</span> {{ site_text['templates']['base_Login_with_Discord'] }}
         </a>
         {% endif %}
       </div>
       
       <!-- Navigation Links -->
       <div class="sidebar-section">
-        <h4>Navigation</h4>
-        <a href="{{ url_for('index') }}" class="sidebar-link">🏠 Home</a>
-        <a href="{{ url_for('stats.statistics') }}" class="sidebar-link">📊 Statistics</a>
-        <a href="{{ url_for('community') }}" class="sidebar-link">👥 Community</a>
-        <a href="{{ url_for('interviews.index') }}" class="sidebar-link">🎙️ Interviews</a>
-        <a href="{{ url_for('updates') }}" class="sidebar-link">📰 Updates</a>
-        <a href="{{ url_for('search') }}" class="sidebar-link">🔍 Search</a>
-        <a href="{{ url_for('help_page') }}" class="sidebar-link">❓ Help</a>
+        <h4>{{ site_text['templates']['base_Navigation'] }}</h4>
+        <a href="{{ url_for('index') }}" class="sidebar-link">🏠 {{ site_text.navigation.home }}</a>
+        <a href="{{ url_for('stats.statistics') }}" class="sidebar-link">📊 {{ site_text.navigation.statistics }}</a>
+        <a href="{{ url_for('community') }}" class="sidebar-link">👥 {{ site_text.navigation.community }}</a>
+        <a href="{{ url_for('interviews.index') }}" class="sidebar-link">🎙️ {{ site_text.navigation.interviews }}</a>
+        <a href="{{ url_for('updates') }}" class="sidebar-link">📰 {{ site_text.navigation.updates }}</a>
+        <a href="{{ url_for('search') }}" class="sidebar-link">🔍 {{ site_text.navigation.search }}</a>
+        <a href="{{ url_for('help_page') }}" class="sidebar-link">❓ {{ site_text.navigation.help }}</a>
       </div>
       
       <!-- Admin Section (only for admins) -->
       {% if is_logged_in and is_admin %}
       <div class="sidebar-section">
-        <h4>Admin</h4>
-        <a href="/admin/" class="sidebar-link admin-link">⚙️ Admin Panel</a>
-        <a href="/admin/matches" class="sidebar-link admin-link">➕ Add Match</a>
+        <h4>{{ site_text['templates']['base_Admin'] }}</h4>
+        <a href="/admin/" class="sidebar-link admin-link">{{ site_text['templates']['base_Admin_Panel'] }}</a>
+        <a href="/admin/matches" class="sidebar-link admin-link">{{ site_text['templates']['base_Add_Match'] }}</a>
       </div>
       {% endif %}
       
       <!-- Social Links -->
       <div class="sidebar-section">
-        <h4>Links</h4>
+        <h4>{{ site_text['templates']['base_Links'] }}</h4>
         <div class="social-grid">
           <a href="{{ YOUTUBE_URL }}" target="_blank" rel="noopener" class="social-link">
-            <img src="{{ cdn_image('youtube.png') }}" alt="YouTube" />
-            YouTube
+            <img src="{{ cdn_image('youtube.png') }}" alt="{{ site_text['templates']['base_YouTube'] }}" />
+            {{ site_text['templates']['base_YouTube_2'] }}
           </a>
           <a href="{{ TWITCH_URL }}" target="_blank" rel="noopener" class="social-link">
-            <img src="{{ cdn_image('twitch.png') }}" alt="Twitch" />
-            Twitch
+            <img src="{{ cdn_image('twitch.png') }}" alt="{{ site_text['templates']['base_Twitch'] }}" />
+            {{ site_text['templates']['base_Twitch_2'] }}
           </a>
           <a href="{{ DEADLOCK_URL }}" target="_blank" rel="noopener" class="social-link">
-            <img src="{{ cdn_image('deadlock.png') }}" alt="Deadlock" />
-            Deadlock
+            <img src="{{ cdn_image('deadlock.png') }}" alt="{{ site_text['templates']['base_Deadlock'] }}" />
+            {{ site_text['templates']['base_Deadlock_2'] }}
           </a>
         </div>
       </div>
@@ -88,7 +88,7 @@
       <!-- Support -->
       <div class="sidebar-section">
         <a href="{{ KOFI_URL }}" target="_blank" rel="noopener" class="support-link">
-          <img src="{{ cdn_image('support_me_on_kofi_red.png') }}" alt="Ko-fi" />
+          <img src="{{ cdn_image('support_me_on_kofi_red.png') }}" alt="{{ site_text['templates']['base_Ko_fi'] }}" />
         </a>
       </div>
     </div>
@@ -99,36 +99,36 @@
     <nav class="main-nav">
       <ul class="nav-left">
         <li>
-          <button class="menu-toggle" id="menuToggle" aria-label="Open menu">
+          <button class="menu-toggle" id="menuToggle" aria-label="{{ site_text['templates']['base_Open_menu'] }}">
             <span></span>
             <span></span>
             <span></span>
           </button>
         </li>
-        <li><a href="{{ url_for('index') }}" class="nav-logo">DLNS Stats</a></li>
+        <li><a href="{{ url_for('index') }}" class="nav-logo">{{ site_text['templates']['base_DLNS_Stats'] }}</a></li>
       </ul>
       <ul class="nav-center">
-        <li><a href="{{ url_for('index') }}">Home</a></li>
-        <li><a href="{{ url_for('stats.statistics') }}">Stats</a></li>
-        <li class="hide-on-small"><a href="{{ url_for('community') }}">Community</a></li>
-        <li class="hide-on-small"><a href="{{ url_for('interviews.index') }}">Interviews</a></li>
+        <li><a href="{{ url_for('index') }}">{{ site_text.navigation.home }}</a></li>
+        <li><a href="{{ url_for('stats.statistics') }}">{{ site_text.navigation.stats }}</a></li>
+        <li class="hide-on-small"><a href="{{ url_for('community') }}">{{ site_text.navigation.community }}</a></li>
+        <li class="hide-on-small"><a href="{{ url_for('interviews.index') }}">{{ site_text.navigation.interviews }}</a></li>
       </ul>
       <ul class="nav-right">
         <li class="search-container">
           <form action="{{ url_for('search') }}" method="get">
-            <input type="search" name="q" placeholder="Search..." aria-label="Search"/>
+            <input type="search" name="q" placeholder="{{ site_text['templates']['base_Search'] }}" aria-label="{{ site_text['templates']['base_Search_2'] }}"/>
           </form>
         </li>
         {% if is_logged_in and is_admin %}
         <li class="hide-on-mobile">
-          <a href="/admin/matches" class="admin-nav-btn" title="Admin: Add Match">⚙️ Admin</a>
+          <a href="/admin/matches" class="admin-nav-btn" title="{{ site_text['templates']['base_Admin_Add_Match'] }}">{{ site_text['templates']['base_Admin_2'] }}</a>
         </li>
         {% endif %}
         <li class="hide-on-mobile auth-quick">
           {% if is_logged_in %}
             <span class="user-greeting">👤 {{ current_user.username }}</span>
           {% else %}
-            <a href="/auth/login" class="login-quick">Login</a>
+            <a href="/auth/login" class="login-quick">{{ site_text['templates']['base_Login'] }}</a>
           {% endif %}
         </li>
       </ul>
@@ -142,30 +142,29 @@
   <footer class="container">
     <small>
       <div class="footer-nav">
-        <a href="{{ url_for('index') }}">Home</a>• 
-        <a href="{{ url_for('search') }}">Search</a> • 
-        <a href="{{ url_for('stats.statistics') }}">Statistics</a> •  
-        <a href="{{ url_for('interviews.index') }}">Interviews</a> • 
-        <a href="{{ url_for('updates') }}">Updates</a> • 
-        <a href="{{ url_for('community') }}">Community</a> • 
-        <a href="{{ url_for('help_page') }}">Help</a> &bull; 
-        <a href="{{ url_for('analytics.privacy') }}">Privacy &amp; analytics opt-out</a>
+        <a href="{{ url_for('index') }}">{{ site_text.navigation.home }}</a>•
+        <a href="{{ url_for('search') }}">{{ site_text.navigation.search }}</a> •
+        <a href="{{ url_for('stats.statistics') }}">{{ site_text.navigation.statistics }}</a> •
+        <a href="{{ url_for('interviews.index') }}">{{ site_text.navigation.interviews }}</a> •
+        <a href="{{ url_for('updates') }}">{{ site_text.navigation.updates }}</a> •
+        <a href="{{ url_for('community') }}">{{ site_text.navigation.community }}</a> •
+        <a href="{{ url_for('help_page') }}">{{ site_text.navigation.help }}</a> &bull;
+        <a href="{{ url_for('analytics.privacy') }}">{{ site_text['templates']['base_Privacy_analytics_opt_out'] }}</a>
       </div>
     </small>
     <small class="muted">
-      This is a passion project made by Jonesy and not affiliated with Valve or Deadlock Night Shift.
-      Data is presented for fun and community use. <br>
-      Please support the project if you find it useful!
+      {{ site_text['templates']['base_This_is_a_passion_project_made_by_Jonesy_and_not_affili'] }} <br>
+      {{ site_text['templates']['base_Please_support_the_project_if_you_find_it_useful'] }}
       <div>
         <a href="{{ KOFI_URL }}" target="_blank" rel="noopener" class="support-link">
-          <img src="{{ cdn_image('support_me_on_kofi_red.png') }}" alt="Ko-fi" />
+          <img src="{{ cdn_image('support_me_on_kofi_red.png') }}" alt="{{ site_text['templates']['base_Ko_fi_2'] }}" />
         </a>
       </div>
     </small>
   </footer>
   
   <!-- Scroll to top button -->
-  <button class="scroll-to-top chip-button primary" id="scrollToTop" aria-label="Scroll to top">
+  <button class="scroll-to-top chip-button primary" id="scrollToTop" aria-label="{{ site_text['templates']['base_Scroll_to_top'] }}">
     <span aria-hidden="true">↑</span>
   </button>
   

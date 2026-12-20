@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "./siteText.js";
 /**
  * The laning tab's data layer: the opening ten minutes as a playable map, a lane
  * head-to-head and a mirrored build table.
@@ -362,27 +363,27 @@ export function laneHeadToHead(players = [], valuesOf) {
     rows: [
       dualRow({
         key: "souls5",
-        label: "SOULS @5:00",
+        label: __dlnsSiteText("frontend_utils.laningTab_SOULS_5_00"),
         left: souls5.left.known ? souls5.left.total : null,
         right: souls5.right.known ? souls5.right.total : null,
         format: HEAD_TO_HEAD_FORMAT.souls,
       }),
       dualRow({
         key: "souls10",
-        label: "SOULS @10:00",
+        label: __dlnsSiteText("frontend_utils.laningTab_SOULS_10_00"),
         left: souls10.left.known ? souls10.left.total : null,
         right: souls10.right.known ? souls10.right.total : null,
       }),
       dualRow({
         key: "heroDamage",
-        label: "HERO DMG",
+        label: __dlnsSiteText("frontend_utils.laningTab_HERO_DMG"),
         left: damage.left.known ? damage.left.total : null,
         right: damage.right.known ? damage.right.total : null,
         format: HEAD_TO_HEAD_FORMAT.damage,
       }),
       dualRow({
         key: "kills",
-        label: "KILLS",
+        label: __dlnsSiteText("frontend_utils.laningTab_KILLS"),
         left: kills.left.known ? kills.left.total : null,
         right: kills.right.known ? kills.right.total : null,
         format: HEAD_TO_HEAD_FORMAT.count,

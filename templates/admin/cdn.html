@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 {% block title %}CDN uploads{% endblock %}
 {% block content %}
-<h1>CDN uploads</h1>
-<p>Owner and co-owner only. Uploaded files are public. Protected extensions and hidden paths are not allowed.</p>
-<p>Use an existing folder or enter a new folder, relative to the CDN root. Leave blank for the root.</p>
+<h1>{{ site_text['templates']['cdn_CDN_uploads'] }}</h1>
+<p>{{ site_text['templates']['cdn_Owner_and_co_owner_only_Uploaded_files_are_public_Protec'] }}</p>
+<p>{{ site_text['templates']['cdn_Use_an_existing_folder_or_enter_a_new_folder_relative_to'] }}</p>
 <form id="cdn-upload">
-  <label>Folder <input name="folder" placeholder="images/events"></label>
-  <label>File <input name="file" type="file" required></label>
-  <label><input name="replace" type="checkbox"> Replace an existing file with the same name</label>
-  <button type="submit">Upload</button>
+  <label>{{ site_text['templates']['cdn_Folder'] }} <input name="folder" placeholder="{{ site_text['templates']['cdn_images_events'] }}"></label>
+  <label>{{ site_text['templates']['cdn_File'] }} <input name="file" type="file" required></label>
+  <label><input name="replace" type="checkbox"> {{ site_text['templates']['cdn_Replace_an_existing_file_with_the_same_name'] }}</label>
+  <button type="submit">{{ site_text['templates']['cdn_Upload'] }}</button>
 </form>
 <p id="cdn-result" role="status"></p>
 <script>

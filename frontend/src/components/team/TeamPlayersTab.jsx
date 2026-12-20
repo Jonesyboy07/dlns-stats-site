@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 import HeroUsage from "./HeroUsage";
 import Leaderboard from "./Leaderboard";
@@ -47,23 +48,23 @@ function TeamPlayersTab({
         <div className="min-w-0 flex-[1_1_100%]">
           <SectionCard
             title={`Active Roster${max_week != null ? ` \u00b7 ${leadPrefix} ${max_week}` : ""}`}
-            subtitle="click a row to expand"
+            subtitle={__dlnsSiteText("frontend_components_team.TeamPlayersTab_click_a_row_to_expand")}
           >
             <RosterAccordion players={currentPlayers} maxWeek={max_week} />
           </SectionCard>
         </div>
 
         <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-6">
-          <SectionCard title="Leaderboard" subtitle="per game vs league average">
+          <SectionCard title={__dlnsSiteText("frontend_components_team.TeamPlayersTab_Leaderboard")} subtitle={__dlnsSiteText("frontend_components_team.TeamPlayersTab_per_game_vs_league_average")}>
             <Leaderboard players={currentPlayers} league={leaderboard?.league} />
           </SectionCard>
 
           <SectionCard
-            title="Hero Usage"
+            title={__dlnsSiteText("frontend_components_team.TeamPlayersTab_Hero_Usage")}
             subtitle={
               heroUsage?.heroes?.length
                 ? `games per player \u00d7 ${heroUsage.heroes.length} heroes`
-                : "games per player \u00d7 heroes"
+                : __dlnsSiteText("frontend_components_team.TeamPlayersTab_games_per_player_heroes")
             }
           >
             <HeroUsage usage={heroUsage} players={currentPlayers} />
@@ -81,7 +82,7 @@ function TeamPlayersTab({
         return (
           <SectionCard
             key={timeline.event ?? "league"}
-            title={timelines.length > 1 ? `Roster Timeline · ${timeline.event}` : "Roster Timeline"}
+            title={timelines.length > 1 ? `Roster Timeline · ${timeline.event}` : __dlnsSiteText("frontend_components_team.TeamPlayersTab_Roster_Timeline")}
             subtitle={`${span} · one cell per week · hover a week for its lineup`}
           >
             <RosterTimeline

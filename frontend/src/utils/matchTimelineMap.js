@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "./siteText.js";
 /**
  * What the timeline's map draws, and how each death is styled.
  *
@@ -97,7 +98,7 @@ export function mapModeOptions({ hasPositions = true } = {}) {
     value,
     label: MAP_MODE_LABELS[value],
     ...(value === "realtime" && !hasPositions
-      ? { disabled: true, title: "Needs position data" }
+      ? { disabled: true, title: __dlnsSiteText("frontend_utils.matchTimelineMap_Needs_position_data") }
       : {}),
   }));
 }

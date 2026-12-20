@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 import { groupIndexWeeks } from "../../utils/weekData";
 import WeekList from "./WeekList";
@@ -38,7 +39,7 @@ export default function MobileWeekSheet({
     <div className="fixed inset-0 z-50 md:hidden">
       <button
         type="button"
-        aria-label="Close the week list"
+        aria-label={__dlnsSiteText("frontend_components_week.MobileWeekSheet_Close_the_week_list")}
         onClick={onClose}
         className="absolute inset-0 h-full w-full cursor-default bg-black/40 backdrop-blur-[4px]"
       />
@@ -46,7 +47,7 @@ export default function MobileWeekSheet({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="All weeks"
+        aria-label={__dlnsSiteText("frontend_components_week.MobileWeekSheet_All_weeks")}
         className="absolute inset-x-0 bottom-0 flex h-[78vh] flex-col rounded-t-2xl border-t border-border-light bg-panel shadow-[0_-20px_60px_rgba(0,0,0,.4)]"
       >
         <div className="flex justify-center pt-2.5">
@@ -54,21 +55,17 @@ export default function MobileWeekSheet({
         </div>
 
         <div className="flex items-center justify-between gap-3 px-4 pt-2 pb-3">
-          <h2 className="font-valve-oracle text-[18px] text-primary">All weeks</h2>
+          <h2 className="font-valve-oracle text-[18px] text-primary">{__dlnsSiteText("frontend_components_week.MobileWeekSheet_All_weeks_2")}</h2>
           <button
             type="button"
             onClick={onClose}
             className="flex min-h-11 items-center px-2 text-[14px] font-semibold text-accent-light"
-          >
-            Done
-          </button>
+          >{__dlnsSiteText("frontend_components_week.MobileWeekSheet_Done")}</button>
         </div>
 
         <div className="flex flex-col gap-2.5 border-b border-border px-4 pb-3">
           {eventOptions.length > 0 && (
-            <label className="sr-only" htmlFor="sheet-event">
-              Event
-            </label>
+            <label className="sr-only" htmlFor="sheet-event">{__dlnsSiteText("frontend_components_week.MobileWeekSheet_Event")}</label>
           )}
           {eventOptions.length > 0 && (
             <select
@@ -89,8 +86,8 @@ export default function MobileWeekSheet({
             type="search"
             value={teamFilter}
             onChange={(event) => onTeamFilter(event.target.value)}
-            placeholder="Filter by team…"
-            aria-label="Filter weeks by team"
+            placeholder={__dlnsSiteText("frontend_components_week.MobileWeekSheet_Filter_by_team")}
+            aria-label={__dlnsSiteText("frontend_components_week.MobileWeekSheet_Filter_weeks_by_team")}
             className="min-h-11 rounded-full border border-border-light bg-input px-4 text-[15px] text-primary outline-none placeholder:text-dim focus:border-accent-border-strong"
           />
 
@@ -118,8 +115,8 @@ export default function MobileWeekSheet({
 
           <span className="text-[11px] text-dim">
             {filter
-              ? `${count} week${count === 1 ? "" : "s"} with “${teamFilter.trim()}”`
-              : `${weeks.length} weeks · newest first`}
+              ? __dlnsSiteText("frontend_components_week.MobileWeekSheet_value1_week_value2_with_value3", { value1: `${count}`, value2: `${count === 1 ? "" : "s"}`, value3: `${teamFilter.trim()}` })
+              : __dlnsSiteText("frontend_components_week.MobileWeekSheet_value1_weeks_newest_first", { value1: `${weeks.length}` })}
           </span>
         </div>
 

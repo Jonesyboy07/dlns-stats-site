@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import HeroCard from "../HeroCard";
@@ -29,13 +30,13 @@ const GRID =
 
 /** key === null means the column is not sortable (the hero name and chevron). */
 const COLUMNS = [
-  { label: "Hero", key: null, align: "" },
-  { label: "Games", key: "games", align: "text-right" },
-  { label: "W–L", key: "record", align: "justify-end" },
-  { label: "Win rate", key: "winRate", align: "" },
-  { label: "Avg KDA", key: "kda", align: "" },
-  { label: "Souls/min", key: "soulsPerMin", align: "text-right" },
-  { label: "Dmg/min", key: "damagePerMin", align: "text-right" },
+  { label: __dlnsSiteText("frontend_components_player.HeroPool_Hero"), key: null, align: "" },
+  { label: __dlnsSiteText("frontend_components_player.HeroPool_Games"), key: "games", align: "text-right" },
+  { label: __dlnsSiteText("frontend_components_player.HeroPool_W_L"), key: "record", align: "justify-end" },
+  { label: __dlnsSiteText("frontend_components_player.HeroPool_Win_rate"), key: "winRate", align: "" },
+  { label: __dlnsSiteText("frontend_components_player.HeroPool_Avg_KDA"), key: "kda", align: "" },
+  { label: __dlnsSiteText("frontend_components_player.HeroPool_Souls_min"), key: "soulsPerMin", align: "text-right" },
+  { label: __dlnsSiteText("frontend_components_player.HeroPool_Dmg_min"), key: "damagePerMin", align: "text-right" },
   { label: "", key: null, align: "justify-end" },
 ];
 
@@ -94,7 +95,7 @@ function PickShareBar({ share }) {
             <span className="tabular-nums text-dim">{percentOf(segment.share)}</span>
           </span>
         ))}
-        <span className="ml-auto text-dim">Top 3 = {percentOf(share.topShare)} of games</span>
+        <span className="ml-auto text-dim">{__dlnsSiteText("frontend_components_player.HeroPool_Top_3")}{percentOf(share.topShare)}{__dlnsSiteText("frontend_components_player.HeroPool_of_games")}</span>
       </div>
     </div>
   );
@@ -137,8 +138,8 @@ export default function HeroPool({ matches = [], accountId, playerName, limit = 
 
   if (pool.length === 0) {
     return (
-      <Panel title="Hero pool">
-        <p className="text-sm text-muted">No heroes recorded yet.</p>
+      <Panel title={__dlnsSiteText("frontend_components_player.HeroPool_Hero_pool_2")}>
+        <p className="text-sm text-muted">{__dlnsSiteText("frontend_components_player.HeroPool_No_heroes_recorded_yet")}</p>
       </Panel>
     );
   }
@@ -158,7 +159,7 @@ export default function HeroPool({ matches = [], accountId, playerName, limit = 
 
   return (
     <Panel
-      title="Hero pool"
+      title={__dlnsSiteText("frontend_components_player.HeroPool_Hero_pool")}
       subtitle={`${pool.length} hero${pool.length === 1 ? "" : "es"} across ${record.games} game${
         record.games === 1 ? "" : "s"
       }`}
@@ -168,7 +169,7 @@ export default function HeroPool({ matches = [], accountId, playerName, limit = 
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <Callout
-            label="Most played"
+            label={__dlnsSiteText("frontend_components_player.HeroPool_Most_played")}
             hero={callouts.mostPlayed}
             value={callouts.mostPlayed ? `${callouts.mostPlayed.games} g` : DASH}
           />
@@ -186,9 +187,7 @@ export default function HeroPool({ matches = [], accountId, playerName, limit = 
               />
             </>
           ) : (
-            <p className="rounded-lg border border-dashed border-border-lighter px-4 py-3 text-[13px] text-dim sm:col-span-1 lg:col-span-2">
-              Not enough games — needs {MIN_HERO_GAMES}+ games on a hero.
-            </p>
+            <p className="rounded-lg border border-dashed border-border-lighter px-4 py-3 text-[13px] text-dim sm:col-span-1 lg:col-span-2">{__dlnsSiteText("frontend_components_player.HeroPool_Not_enough_games_needs")}{MIN_HERO_GAMES}{__dlnsSiteText("frontend_components_player.HeroPool_games_on_a_hero")}</p>
           )}
         </div>
 
@@ -325,20 +324,18 @@ export default function HeroPool({ matches = [], accountId, playerName, limit = 
                           <HeroCard name={hero.hero_name} />
                           <div className="min-w-0 flex-1">
                             <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-                              <span className="text-[11px] uppercase tracking-[.05em] text-muted">
-                                Last {recent.length} on {hero.hero_name}
+                              <span className="text-[11px] uppercase tracking-[.05em] text-muted">{__dlnsSiteText("frontend_components_player.HeroPool_Last")}{recent.length}{__dlnsSiteText("frontend_components_player.HeroPool_on")}{hero.hero_name}
                               </span>
                               <Link
                                 to={`/player/${accountId}/hero/${hero.hero_id}`}
                                 className="text-[12px] font-semibold text-accent-secondary-light hover:underline"
-                              >
-                                Open {hero.hero_name}
+                              >{__dlnsSiteText("frontend_components_player.HeroPool_Open")}{hero.hero_name}
                                 {playerName ? ` × ${playerName}` : ""} →
                               </Link>
                             </div>
 
                             {recent.length === 0 ? (
-                              <p className="text-[13px] text-dim">No games on this hero.</p>
+                              <p className="text-[13px] text-dim">{__dlnsSiteText("frontend_components_player.HeroPool_No_games_on_this_hero")}</p>
                             ) : (
                               <ul className="divide-y divide-border">
                                 {recent.map((match) => {
@@ -350,16 +347,16 @@ export default function HeroPool({ matches = [], accountId, playerName, limit = 
                                       className="flex items-center gap-3 py-1.5 text-[13px]"
                                     >
                                       <span
-                                        title={outcome === "U" ? "No result" : outcome === "W" ? "Win" : "Loss"}
+                                        title={outcome === "U" ? __dlnsSiteText("frontend_components_player.HeroPool_No_result") : outcome === "W" ? __dlnsSiteText("frontend_components_player.HeroPool_Win") : __dlnsSiteText("frontend_components_player.HeroPool_Loss")}
                                         className={`flex h-5 w-5 shrink-0 items-center justify-center rounded text-[10px] font-bold ${RESULT_SQUARE_CLASS[outcome]}`}
                                       >
                                         {resultGlyph(outcome)}
                                       </span>
                                       <span
                                         className="min-w-0 flex-1 truncate text-secondary"
-                                        title={opponent || "Unknown opponent"}
+                                        title={opponent || __dlnsSiteText("frontend_components_player.HeroPool_Unknown_opponent")}
                                       >
-                                        {opponent ? `vs ${opponent}` : "vs —"}
+                                        {opponent ? `vs ${opponent}` : __dlnsSiteText("frontend_components_player.HeroPool_vs")}
                                       </span>
                                       <span className="shrink-0 tabular-nums text-muted">
                                         {match.kills || 0}/{match.deaths || 0}/{match.assists || 0}
@@ -372,12 +369,11 @@ export default function HeroPool({ matches = [], accountId, playerName, limit = 
                                           <Link
                                             to={`/week/${match.event_week}`}
                                             className="text-dim transition-colors hover:text-secondary"
-                                          >
-                                            NS {match.event_week}
+                                          >{__dlnsSiteText("frontend_components_player.HeroPool_NS")}{match.event_week}
                                             {match.event_game ? ` · ${match.event_game}` : ""}
                                           </Link>
                                         ) : (
-                                          <span className="text-dim">Preseason</span>
+                                          <span className="text-dim">{__dlnsSiteText("frontend_components_player.HeroPool_Preseason")}</span>
                                         )}
                                       </span>
                                     </li>
@@ -403,7 +399,7 @@ export default function HeroPool({ matches = [], accountId, playerName, limit = 
               onClick={() => setShowAll((value) => !value)}
               className="rounded-lg border border-border-light bg-input px-4 py-2 text-[13px] font-semibold text-secondary transition-colors hover:bg-hover"
             >
-              {showAll ? "Show fewer" : `Show all ${pool.length} heroes`}
+              {showAll ? __dlnsSiteText("frontend_components_player.HeroPool_Show_fewer") : __dlnsSiteText("frontend_components_player.HeroPool_Show_all_value1_heroes", { value1: `${pool.length}` })}
             </button>
           </div>
         )}

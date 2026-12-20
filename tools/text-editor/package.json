@@ -1,0 +1,20 @@
+{
+  "name": "dlns-text-editor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "test:ui": "node ui-smoke.js"
+  },
+  "dependencies": {
+    "@babel/parser": "^7.28.0",
+    "parse5": "^7.3.0"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "playwright-core": "^1.66.1"
+  }
+}

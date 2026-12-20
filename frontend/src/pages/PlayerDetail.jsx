@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import ErrorMessage from "../components/ErrorMessage";
@@ -22,11 +23,9 @@ const TABS = ["Overview", "Heroes", "Matches", "Teams", "Profile"];
 function NoGamesYet({ persona }) {
   return (
     <section className="rounded-xl border border-dashed border-border-lighter px-5 py-10 text-center">
-      <h2 className="font-valve-oracle text-lg text-primary">No league games yet</h2>
+      <h2 className="font-valve-oracle text-lg text-primary">{__dlnsSiteText("frontend_pages.PlayerDetail_No_league_games_yet")}</h2>
       <p className="mx-auto mt-2 max-w-md text-sm text-muted">
-        {persona} has no Night Shift games on record, so there are no stats to show. Their
-        matches may still be sitting in a pre-season bracket.
-      </p>
+        {persona}{__dlnsSiteText("frontend_pages.PlayerDetail_has_no_Night_Shift_games_on_record_so_there_are")}</p>
     </section>
   );
 }
@@ -114,9 +113,7 @@ function PlayerDetail() {
   return (
     <div className="w-full px-4 py-6">
       <nav className="mb-3 flex items-center gap-1.5 text-xs text-dim">
-        <Link to="/players" className="transition-colors hover:text-secondary">
-          Players
-        </Link>
+        <Link to="/players" className="transition-colors hover:text-secondary">{__dlnsSiteText("frontend_pages.PlayerDetail_Players")}</Link>
         <span>/</span>
         <span className="min-w-0 truncate text-muted" title={persona}>
           {persona}
@@ -173,7 +170,7 @@ function PlayerDetail() {
                   totalGames={matches.length}
                   heroOptions={heroOptions}
                   pageSize={8}
-                  title="Recent matches"
+                  title={__dlnsSiteText("frontend_pages.PlayerDetail_Recent_matches")}
                 />
                 <TenureTimeline matches={matches} />
               </>
@@ -197,7 +194,7 @@ function PlayerDetail() {
                 totalGames={matches.length}
                 heroOptions={heroOptions}
                 pageSize={20}
-                title="All matches"
+                title={__dlnsSiteText("frontend_pages.PlayerDetail_All_matches")}
                 syncUrl
               />
             )}

@@ -5,9 +5,9 @@
 
 <section class="card">
   <header>
-    <h2>Latest Matches</h2>
-    <p class="muted">Browse the most recent games played in DLNS and processed by the system. Games will be added when they hit the API, and processed. If a replay is not accessible in game, we will be unable to fetch that game.</p>
-    <button type="button" class="chip-button" data-open-modal="#homeFilters">Filters <span class="chev" aria-hidden="true">▾</span></button>
+    <h2>{{ site_text['templates']['home_Latest_Matches'] }}</h2>
+    <p class="muted">{{ site_text['templates']['home_Browse_the_most_recent_games_played_in_DLNS_and_process'] }}</p>
+    <button type="button" class="chip-button" data-open-modal="#homeFilters">{{ site_text['templates']['home_Filters'] }} <span class="chev" aria-hidden="true">▾</span></button>
   </header>
   
   <div id="matchesWrap">
@@ -15,10 +15,10 @@
       <table role="grid" class="striped" id="matchesTable">
         <thead>
           <tr>
-            <th>Match</th>
-            <th class="hide-on-mobile">Duration</th>
-            <th class="hide-on-mobile">Winning Team</th>
-            <th class="hide-on-mobile">Date Played</th>
+            <th>{{ site_text['templates']['home_Match'] }}</th>
+            <th class="hide-on-mobile">{{ site_text['templates']['home_Duration'] }}</th>
+            <th class="hide-on-mobile">{{ site_text['templates']['home_Winning_Team'] }}</th>
+            <th class="hide-on-mobile">{{ site_text['templates']['home_Date_Played'] }}</th>
           </tr>
         </thead>
         <tbody class="stagger-in">
@@ -45,8 +45,8 @@
           {% else %}
           <tr>
             <td colspan="4" class="table-empty">
-              <h3>No matches yet</h3>
-              <p>Check back later for the latest DLNS matches</p>
+              <h3>{{ site_text['templates']['home_No_matches_yet'] }}</h3>
+              <p>{{ site_text['templates']['home_Check_back_later_for_the_latest_DLNS_matches'] }}</p>
             </td>
           </tr>
           {% endfor %}
@@ -54,13 +54,13 @@
       </table>
     </div>
     
-    <nav id="pager" class="pager" aria-label="Pagination">
+    <nav id="pager" class="pager" aria-label="{{ site_text['templates']['home_Pagination'] }}">
       <button class="chip-button bounce-on-click" type="button" data-page="prev" disabled>
-        <span aria-hidden="true">‹</span> Prev
+        <span aria-hidden="true">‹</span> {{ site_text['templates']['home_Prev'] }}
       </button>
-      <span class="muted" id="pageStat">Page 1</span>
+      <span class="muted" id="pageStat">{{ site_text['templates']['home_Page_1'] }}</span>
       <button class="chip-button bounce-on-click" type="button" data-page="next" disabled>
-        Next <span aria-hidden="true">›</span>
+        {{ site_text['templates']['home_Next'] }} <span aria-hidden="true">›</span>
       </button>
     </nav>
   </div>
@@ -71,12 +71,12 @@
 <!-- Mobile search section -->
 <section class="card show-on-mobile" style="margin-top: 1rem;">
   <header>
-    <h3>Quick Search</h3>
+    <h3>{{ site_text['templates']['home_Quick_Search'] }}</h3>
   </header>
   <form action="{{ url_for('search') }}" method="get">
-    <input type="search" name="q" placeholder="Search match ID or username" aria-label="Search" />
+    <input type="search" name="q" placeholder="{{ site_text['templates']['home_Search_match_ID_or_username'] }}" aria-label="{{ site_text['templates']['home_Search'] }}" />
     <button type="submit" class="chip-button primary" style="margin-top: 0.5rem; width: 100%;">
-      Search
+      {{ site_text['templates']['home_Search_2'] }}
     </button>
   </form>
 </section>

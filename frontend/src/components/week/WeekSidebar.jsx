@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 import { groupIndexWeeks } from "../../utils/weekData";
 import WeekList from "./WeekList";
@@ -38,9 +39,7 @@ export default function WeekSidebar({
     <aside className="flex flex-col overflow-hidden rounded-xl border border-border-light bg-panel shadow-panel lg:sticky lg:top-4">
       <div className="flex flex-col gap-2.5 border-b border-border px-3.5 pt-3.5 pb-3">
         {eventOptions.length > 0 && (
-          <label className="sr-only" htmlFor="week-event">
-            Event
-          </label>
+          <label className="sr-only" htmlFor="week-event">{__dlnsSiteText("frontend_components_week.WeekSidebar_Event")}</label>
         )}
         {eventOptions.length > 0 && (
           <select
@@ -61,8 +60,8 @@ export default function WeekSidebar({
           type="search"
           value={teamFilter}
           onChange={(event) => onTeamFilter(event.target.value)}
-          placeholder="Filter by team…"
-          aria-label="Filter weeks by team"
+          placeholder={__dlnsSiteText("frontend_components_week.WeekSidebar_Filter_by_team")}
+          aria-label={__dlnsSiteText("frontend_components_week.WeekSidebar_Filter_weeks_by_team")}
           className="rounded-full border border-border-light bg-input px-3.5 py-2 text-[13px] text-primary outline-none placeholder:text-dim focus:border-accent-border-strong"
         />
 
@@ -90,8 +89,8 @@ export default function WeekSidebar({
 
         <span className="text-[11px] text-dim">
           {filter
-            ? `${count} week${count === 1 ? "" : "s"} with “${teamFilter.trim()}”`
-            : `${weeks.length} weeks · newest first`}
+            ? __dlnsSiteText("frontend_components_week.WeekSidebar_value1_week_value2_with_value3", { value1: `${count}`, value2: `${count === 1 ? "" : "s"}`, value3: `${teamFilter.trim()}` })
+            : __dlnsSiteText("frontend_components_week.WeekSidebar_value1_weeks_newest_first", { value1: `${weeks.length}` })}
         </span>
       </div>
 

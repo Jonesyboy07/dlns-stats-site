@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 import React from "react";
 import ErrorMessage from "../components/ErrorMessage";
 import usePanelData from "../components/player/usePanelData";
@@ -19,7 +20,7 @@ function TabBar({ tab, onChange }) {
     <div className="scroll-thin flex overflow-x-auto pt-1">
       <div
         role="tablist"
-        aria-label="Stats sections"
+        aria-label={__dlnsSiteText("frontend_pages.Stats_Stats_sections")}
         className="inline-flex gap-0.5 rounded-full border border-border-light bg-card p-1"
       >
         {STATS_TABS.map((key) => (
@@ -95,7 +96,7 @@ function Stats() {
   return (
     <div className="flex w-full flex-col gap-5 px-4 pt-4 pb-10 md:px-6 md:pt-7 md:pb-14">
       <header className="flex flex-col gap-1">
-        <h1 className="font-valve-pulp text-[30px] leading-[1.05] text-primary md:text-[40px]">Statistics</h1>
+        <h1 className="font-valve-pulp text-[30px] leading-[1.05] text-primary md:text-[40px]">{__dlnsSiteText("frontend_pages.Stats_Statistics")}</h1>
         <p className="text-[14px] text-muted">{subtitle}</p>
       </header>
 

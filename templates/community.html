@@ -5,22 +5,21 @@
 <section class="card">
   <header>
     <h2>
-      <span style="color: #8b5cf6; margin-right: 0.5rem;" aria-hidden="true">🌟</span>
-      Community Hub
+      <span style="color: #8b5cf6; margin-right: 0.5rem;" aria-hidden="true">{{ site_text['templates']['community'] }}</span>
+      {{ site_text['templates']['community_Community_Hub'] }}
     </h2>
-    <p class="muted">Support the Deadlock community and help keep it thriving. Connect with creators, streamers, and fellow players.</p>
+    <p class="muted">{{ site_text['templates']['community_Support_the_Deadlock_community_and_help_keep_it_th'] }}</p>
     <div class="alert info" style="margin-top: 1rem;">
       <p style="margin: 0;">
-        <strong>Want to be featured?</strong> If you're part of the Deadlock community and have content or resources to share, 
-        reach out to get your channel or links added to this page.
+        <strong>{{ site_text['templates']['community_Want_to_be_featured'] }}</strong> {{ site_text['templates']['community_If_you_re_part_of_the_Deadlock_community_and_have_'] }}
       </p>
     </div>
   </header>
 
   {% if not groups %}
     <div class="alert warning">
-      <h4 style="margin: 0 0 0.5rem 0;">No Community Links Yet</h4>
-      <p style="margin: 0;">Community links will appear here as they become available. Check back soon!</p>
+      <h4 style="margin: 0 0 0.5rem 0;">{{ site_text['templates']['community_No_Community_Links_Yet'] }}</h4>
+      <p style="margin: 0;">{{ site_text['templates']['community_Community_links_will_appear_here_as_they_become_av'] }}</p>
     </div>
   {% else %}
     {% macro render_groups(group_list) %}
@@ -35,7 +34,7 @@
               <header style="margin: 0; padding: 1rem; border-radius: 8px; transition: background-color 0.2s ease;" class="hover:bg-muted">
                 <h3 style="margin: 0; display: flex; align-items: center; justify-content: space-between;">
                   <span style="display: flex; align-items: center; gap: 0.75rem;">
-                    <span class="collapse-icon" style="transition: transform 0.2s ease; font-size: 0.9rem;" aria-hidden="true">▶</span>
+                    <span class="collapse-icon" style="transition: transform 0.2s ease; font-size: 0.9rem;" aria-hidden="true">{{ site_text['templates']['community_2'] }}</span>
                     {{ g.group }}
                   </span>
                   {% if total_count %}
@@ -65,8 +64,8 @@
                              rel="noopener noreferrer" 
                              class="chip-button primary bounce-on-click"
                              style="flex-shrink: 0;">
-                            <span aria-hidden="true">🔗</span>
-                            Visit
+                            <span aria-hidden="true">{{ site_text['templates']['community_3'] }}</span>
+                            {{ site_text['templates']['community_Visit'] }}
                           </a>
                         {% endif %}
                       </div>
@@ -83,7 +82,7 @@
 
               {% if not items and not subgroups %}
                 <div class="alert info">
-                  <p style="margin: 0;">No links available in this group yet. Content will be added as it becomes available.</p>
+                  <p style="margin: 0;">{{ site_text['templates']['community_No_links_available_in_this_group_yet_Content_will_'] }}</p>
                 </div>
               {% endif %}
             </div>
@@ -100,12 +99,12 @@
   <footer>
     <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
       <a href="{{ url_for('index') }}" class="chip-button bounce-on-click">
-        <span aria-hidden="true">🏠</span>
-        Back to Home
+        <span aria-hidden="true">{{ site_text['templates']['community_4'] }}</span>
+        {{ site_text['templates']['community_Back_to_Home'] }}
       </a>
       <a href="{{ url_for('help_page') }}" class="chip-button bounce-on-click">
-        <span aria-hidden="true">❤️</span>
-        Help & Contribute
+        <span aria-hidden="true">{{ site_text['templates']['community_5'] }}</span>
+        {{ site_text['templates']['community_Help_Contribute'] }}
       </a>
     </div>
   </footer>

@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import ErrorMessage from "../components/ErrorMessage";
@@ -38,38 +39,36 @@ function TeamsList() {
   return (
     <div className="w-full px-4 py-6">
       <header className="mb-4">
-        <h1 className="font-valve-oracle text-[24px] leading-tight text-primary">Teams</h1>
+        <h1 className="font-valve-oracle text-[24px] leading-tight text-primary">{__dlnsSiteText("frontend_pages.TeamsList_Teams")}</h1>
         <p className="mt-0.5 text-[13px] text-muted">
-          {teams.length} team{teams.length === 1 ? "" : "s"} recorded
-        </p>
+          {teams.length}{__dlnsSiteText("frontend_pages.TeamsList_team")}{teams.length === 1 ? "" : __dlnsSiteText("frontend_pages.TeamsList_s")}{__dlnsSiteText("frontend_pages.TeamsList_recorded")}</p>
       </header>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <input
           type="text"
-          placeholder="Search teams…"
+          placeholder={__dlnsSiteText("frontend_pages.TeamsList_Search_teams")}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="w-full rounded-lg border border-border-light bg-input px-3.5 py-2 text-[13px] text-secondary outline-none placeholder:text-dim focus:border-accent-secondary-border md:w-80"
         />
-        <span className="ml-auto text-[12px] tabular-nums text-dim">
-          Showing {filtered.length} of {teams.length}
+        <span className="ml-auto text-[12px] tabular-nums text-dim">{__dlnsSiteText("frontend_pages.TeamsList_Showing")}{filtered.length}{__dlnsSiteText("frontend_pages.TeamsList_of")}{teams.length}
         </span>
       </div>
 
       {filtered.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border-lighter px-4 py-10 text-center text-[13px] text-muted">
-          {search.trim() ? `No teams match “${search.trim()}”.` : "No teams recorded yet."}
+          {search.trim() ? __dlnsSiteText("frontend_pages.TeamsList_No_teams_match_value1", { value1: `${search.trim()}` }) : __dlnsSiteText("frontend_pages.TeamsList_No_teams_recorded_yet")}
         </div>
       ) : (
         <div className="scroll-thin overflow-x-auto rounded-xl border border-border-light bg-card shadow">
           <table className="w-full min-w-[560px]">
             <thead>
               <tr className="border-b border-border-light bg-table text-[11px] uppercase tracking-[.05em] text-muted">
-                <th className="px-4 py-2.5 text-left font-normal">Team</th>
-                <th className="px-4 py-2.5 text-right font-normal">Matches</th>
-                <th className="px-4 py-2.5 text-right font-normal">W–L</th>
-                <th className="px-4 py-2.5 text-right font-normal">Latest NS</th>
+                <th className="px-4 py-2.5 text-left font-normal">{__dlnsSiteText("frontend_pages.TeamsList_Team")}</th>
+                <th className="px-4 py-2.5 text-right font-normal">{__dlnsSiteText("frontend_pages.TeamsList_Matches")}</th>
+                <th className="px-4 py-2.5 text-right font-normal">{__dlnsSiteText("frontend_pages.TeamsList_W_L")}</th>
+                <th className="px-4 py-2.5 text-right font-normal">{__dlnsSiteText("frontend_pages.TeamsList_Latest_NS")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -116,7 +115,7 @@ function TeamsList() {
                     </td>
                     <td className="px-4 py-2.5 text-right text-[13px] tabular-nums">
                       {team.latest_week == null ? (
-                        <span className="text-dim" title="No Night Shift week recorded">
+                        <span className="text-dim" title={__dlnsSiteText("frontend_pages.TeamsList_No_Night_Shift_week_recorded")}>
                           {DASH}
                         </span>
                       ) : (
@@ -125,8 +124,7 @@ function TeamsList() {
                           title={`Night Shift ${team.latest_week}`}
                           onClick={(event) => event.stopPropagation()}
                           className="text-dim transition-colors hover:text-secondary"
-                        >
-                          NS {team.latest_week}
+                        >{__dlnsSiteText("frontend_pages.TeamsList_NS")}{team.latest_week}
                         </Link>
                       )}
                     </td>

@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 /**
  * The timeline's map: the minimap with the match's deaths on it.
  *
@@ -161,9 +162,7 @@ export default function TimelineMap({
 
   if (failed) {
     return (
-      <p className={`text-sm text-dim ${className}`}>
-        The {config.label} map image could not be loaded.
-      </p>
+      <p className={`text-sm text-dim ${className}`}>{__dlnsSiteText("frontend_components.TimelineMap_The")}{config.label}{__dlnsSiteText("frontend_components.TimelineMap_map_image_could_not_be_loaded")}</p>
     );
   }
 
@@ -180,7 +179,7 @@ export default function TimelineMap({
         />
         <img
           src={cdnImage(config.overlay)}
-          alt="Match map"
+          alt={__dlnsSiteText("frontend_components.TimelineMap_Match_map")}
           className="absolute inset-0 h-full w-full"
           style={{ filter: MAP_ART_FILTER }}
           onError={() => setFailed(true)}
@@ -276,9 +275,7 @@ export default function TimelineMap({
         caption
       ) : (
         <p className="text-xs text-dim">
-          {config.label} · {view?.deaths?.length ?? 0} death
-          {(view?.deaths?.length ?? 0) === 1 ? "" : "s"} shown
-        </p>
+          {config.label} · {view?.deaths?.length ?? 0}{__dlnsSiteText("frontend_components.TimelineMap_death")}{(view?.deaths?.length ?? 0) === 1 ? "" : __dlnsSiteText("frontend_components.TimelineMap_s")}{__dlnsSiteText("frontend_components.TimelineMap_shown")}</p>
       )}
     </div>
   );

@@ -8,54 +8,56 @@
  * `srLabel` that names its list for screen readers only; with neither, the
  * list is named after the menu. An item may carry an optional `sub` line.
  */
+import text from '../../../../localisation/en/navigation.json';
+
 export const NAV = [
   {
     id: 'nightShift',
-    label: 'Night Shift',
+    label: text.nightShift,
     match: ['/week', '/matchlist', '/match', '/matches', '/series'],
     columns: [
       {
         items: [
-          { label: 'This week', to: '/week' },
-          { label: 'Matches', to: '/matchlist' },
+          { label: text.thisWeek, to: '/week' },
+          { label: text.matches, to: '/matchlist' },
         ],
       },
     ],
   },
   {
     id: 'teams',
-    label: 'Teams',
+    label: text.teams,
     match: ['/teams', '/team', '/players', '/player', '/users'],
     columns: [
       {
         items: [
-          { label: 'Players', to: '/players' },
-          { label: 'Teams', to: '/teams' },
+          { label: text.players, to: '/players' },
+          { label: text.teams, to: '/teams' },
         ],
       },
     ],
   },
   {
     id: 'stats',
-    label: 'Stats',
+    label: text.stats,
     match: ['/stats', '/heroes', '/hero', '/items', '/item'],
     columns: [
       {
-        srLabel: 'Browse',
+        srLabel: text.browse,
         items: [
-          { label: 'Heroes', to: '/heroes' },
-          { label: 'Items', to: '/items' },
+          { label: text.heroes, to: '/heroes' },
+          { label: text.items, to: '/items' },
         ],
       },
       {
-        srLabel: 'Leaderboards',
-        items: [{ label: 'All stats', to: '/stats' }],
+        srLabel: text.leaderboards,
+        items: [{ label: text.allStats, to: '/stats' }],
       },
     ],
     /* Mobile panel footer link. */
-    footer: { label: 'All stats and leaderboards', to: '/stats' },
+    footer: { label: text.allStatsAndLeaderboards, to: '/stats' },
   },
-  { id: 'community', label: 'Community', to: '/community', match: ['/community'] },
+  { id: 'community', label: text.community, to: '/community', match: ['/community'] },
 ];
 
 /** True when `pathname` is `prefix` itself or sits under it. */

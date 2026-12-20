@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 
 const TONE = {
@@ -31,7 +32,7 @@ export default function TrendChart({ trend, metric }) {
   };
 
   if (trend.points.length === 0) {
-    return <p className="text-sm text-muted">No games on this hero yet.</p>;
+    return <p className="text-sm text-muted">{__dlnsSiteText("frontend_components_player.TrendChart_No_games_on_this_hero_yet")}</p>;
   }
 
   // Twenty bars in a half-width panel leaves ~30px per bar, which a "30.0" label
@@ -100,23 +101,16 @@ export default function TrendChart({ trend, metric }) {
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-muted">
         <span className="flex items-center gap-1.5">
-          <span aria-hidden="true" className="h-2.5 w-2.5 rounded-[2px] bg-success" />
-          Win
-        </span>
+          <span aria-hidden="true" className="h-2.5 w-2.5 rounded-[2px] bg-success" />{__dlnsSiteText("frontend_components_player.TrendChart_Win")}</span>
         <span className="flex items-center gap-1.5">
-          <span aria-hidden="true" className="h-2.5 w-2.5 rounded-[2px] bg-danger" />
-          Loss
-        </span>
+          <span aria-hidden="true" className="h-2.5 w-2.5 rounded-[2px] bg-danger" />{__dlnsSiteText("frontend_components_player.TrendChart_Loss")}</span>
         <span className="flex items-center gap-1.5">
           <span
             aria-hidden="true"
             className="h-2.5 w-2.5 rounded-[2px] border border-dashed border-muted"
-          />
-          Unknown
-        </span>
+          />{__dlnsSiteText("frontend_components_player.TrendChart_Unknown")}</span>
         <span className="ml-auto text-[11px] text-dim">
-          {trend.points.length} games · {trend.games} with data
-        </span>
+          {trend.points.length}{__dlnsSiteText("frontend_components_player.TrendChart_games")}{trend.games}{__dlnsSiteText("frontend_components_player.TrendChart_with_data")}</span>
       </div>
     </div>
   );

@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Panel from "../player/Panel";
@@ -11,8 +12,8 @@ const TOP_N = 8;
 const FULL_BAR = 0.15;
 
 const MODES = [
-  { id: "against", label: "Against" },
-  { id: "with", label: "With" },
+  { id: "against", label: __dlnsSiteText("frontend_components_heroes.HeroMatchupsPanel_Against") },
+  { id: "with", label: __dlnsSiteText("frontend_components_heroes.HeroMatchupsPanel_With") },
 ];
 
 const SORTS = {
@@ -59,12 +60,12 @@ function HeroMatchupsPanel({ matchups, overallWinRate }) {
   );
 
   return (
-    <Panel title="Matchups" subtitle="Win rate with and against other heroes, vs this hero's overall">
+    <Panel title={__dlnsSiteText("frontend_components_heroes.HeroMatchupsPanel_Matchups")} subtitle={__dlnsSiteText("frontend_components_heroes.HeroMatchupsPanel_Win_rate_with_and_against_other_heroes_vs_")}>
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <SegmentedControl options={MODES} value={mode} onChange={setMode} label="Matchup mode" />
+          <SegmentedControl options={MODES} value={mode} onChange={setMode} label={__dlnsSiteText("frontend_components_heroes.HeroMatchupsPanel_Matchup_mode")} />
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[12px] text-dim">Min games</span>
+            <span className="text-[12px] text-dim">{__dlnsSiteText("frontend_components_heroes.HeroMatchupsPanel_Min_games")}</span>
             {MIN_OPTIONS.map((option) => (
               <button
                 key={option}
@@ -85,10 +86,10 @@ function HeroMatchupsPanel({ matchups, overallWinRate }) {
 
         <div className="flex flex-col">
           <div className="grid grid-cols-[minmax(0,1.4fr)_56px_64px_minmax(0,1fr)] gap-2.5 px-2 pb-2 text-[11px] text-dim">
-            <span className="uppercase tracking-[.05em]">Hero</span>
-            {label("games", "Games")}
-            {label("win", "Win %")}
-            {label("delta", "Δ vs avg")}
+            <span className="uppercase tracking-[.05em]">{__dlnsSiteText("frontend_components_heroes.HeroMatchupsPanel_Hero")}</span>
+            {label("games", __dlnsSiteText("frontend_components_heroes.HeroMatchupsPanel_Games"))}
+            {label("win", __dlnsSiteText("frontend_components_heroes.HeroMatchupsPanel_Win"))}
+            {label("delta", __dlnsSiteText("frontend_components_heroes.HeroMatchupsPanel_Delta_vs_avg"))}
           </div>
 
           {visible.map((row) => {
@@ -131,9 +132,7 @@ function HeroMatchupsPanel({ matchups, overallWinRate }) {
           })}
 
           {rows.length === 0 && (
-            <p className="border-t border-border px-2 py-4 text-[14px] text-dim">
-              No matchups with {minGames}+ games in this scope.
-            </p>
+            <p className="border-t border-border px-2 py-4 text-[14px] text-dim">{__dlnsSiteText("frontend_components_heroes.HeroMatchupsPanel_No_matchups_with")}{minGames}{__dlnsSiteText("frontend_components_heroes.HeroMatchupsPanel_games_in_this_scope")}</p>
           )}
         </div>
 
@@ -144,7 +143,7 @@ function HeroMatchupsPanel({ matchups, overallWinRate }) {
               onClick={() => setShowAll((value) => !value)}
               className="rounded-md px-3 py-1.5 text-[12px] font-semibold text-accent-secondary-light transition-colors hover:bg-accent-secondary-bg"
             >
-              {showAll ? "Show top 8" : `Show all ${rows.length}`}
+              {showAll ? __dlnsSiteText("frontend_components_heroes.HeroMatchupsPanel_Show_top_8") : __dlnsSiteText("frontend_components_heroes.HeroMatchupsPanel_Show_all_value1", { value1: `${rows.length}` })}
             </button>
           </div>
         )}

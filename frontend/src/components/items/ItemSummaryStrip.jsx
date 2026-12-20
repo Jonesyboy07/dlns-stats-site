@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 import { Link } from "react-router-dom";
 import ItemThumb from "./ItemThumb";
@@ -33,7 +34,7 @@ export default function ItemSummaryStrip({ picks, minGames }) {
   return (
     <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-3">
       <SummaryTile
-        label="Most bought"
+        label={__dlnsSiteText("frontend_components_items.ItemSummaryStrip_Most_bought")}
         item={mostBought}
         value={pct(mostBought.pick)}
         sub={`pick rate · ${formatInteger(mostBought.games)} games`}
@@ -47,7 +48,7 @@ export default function ItemSummaryStrip({ picks, minGames }) {
         valueColor="var(--color-success)"
       />
       <SummaryTile
-        label="Most often sold"
+        label={__dlnsSiteText("frontend_components_items.ItemSummaryStrip_Most_often_sold")}
         item={mostSold}
         value={pct(mostSold.sell)}
         sub={`sell rate · ${formatInteger(mostSold.games)} games`}

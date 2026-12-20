@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import heroNamesData from "../../../data/hero_names.json";
@@ -184,7 +185,7 @@ function HeroDetail() {
 
   const tiles = [
     {
-      label: "Win rate",
+      label: __dlnsSiteText("frontend_pages.HeroDetail_Win_rate"),
       value: formatPercent(profile?.win_rate),
       delta:
         profile?.win_rate == null
@@ -199,7 +200,7 @@ function HeroDetail() {
       rankDim: sparse,
     },
     {
-      label: "Pick rate",
+      label: __dlnsSiteText("frontend_pages.HeroDetail_Pick_rate"),
       value: formatPercent(perHero.find((row) => row.hero_id === profile?.hero_id)?.pick_rate),
       delta: null,
       sub: `vs average hero (${formatPercent(league.pick_rate)})`,
@@ -208,7 +209,7 @@ function HeroDetail() {
     },
     bans?.drafted_games
       ? {
-          label: "Ban rate",
+          label: __dlnsSiteText("frontend_pages.HeroDetail_Ban_rate_2"),
           value: formatPercent(bans.ban_rate),
           delta: null,
           sub: `banned in ${bans.bans} of ${bans.drafted_games} drafted game${bans.drafted_games === 1 ? "" : "s"}`,
@@ -216,14 +217,14 @@ function HeroDetail() {
           rankDim: bans.first_bans === 0,
         }
       : {
-          label: "Ban rate",
+          label: __dlnsSiteText("frontend_pages.HeroDetail_Ban_rate"),
           value: DASH,
           sub: "of drafts banned · no drafts recorded yet",
           rank: "No drafts yet",
           rankDim: true,
         },
     {
-      label: "Games played",
+      label: __dlnsSiteText("frontend_pages.HeroDetail_Games_played"),
       value: games ? String(games) : DASH,
       sub:
         profile?.total_matches != null
@@ -233,7 +234,7 @@ function HeroDetail() {
       rankDim: sparse,
     },
     {
-      label: "Wins",
+      label: __dlnsSiteText("frontend_pages.HeroDetail_Wins"),
       value: wins ? String(wins) : DASH,
       wl: { wins, losses },
       sub: "Win–loss record in scope",
@@ -250,17 +251,17 @@ function HeroDetail() {
   const combat = profile?.combat ?? {};
   const rates = [
     {
-      label: "Damage",
+      label: __dlnsSiteText("frontend_pages.HeroDetail_Damage"),
       value: formatInteger(combat.damage) ?? DASH,
       caption: `League avg ${formatInteger(meanOf("damage_per_game")) ?? DASH} · ${rankText(damageRank)}`,
     },
     {
-      label: "Souls",
+      label: __dlnsSiteText("frontend_pages.HeroDetail_Souls"),
       value: formatInteger(combat.souls) ?? DASH,
       caption: `League avg ${formatInteger(meanOf("souls_per_game")) ?? DASH} · ${rankText(soulsRank)}`,
     },
     {
-      label: "Deaths",
+      label: __dlnsSiteText("frontend_pages.HeroDetail_Deaths"),
       value: combat.deaths == null ? DASH : combat.deaths.toFixed(1),
       caption: `League avg ${
         meanOf("deaths_per_game") == null ? DASH : meanOf("deaths_per_game").toFixed(1)
@@ -293,9 +294,7 @@ function HeroDetail() {
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2 text-[14px]">
-          <Link to="/heroes" className="text-muted no-underline transition-colors hover:text-accent-secondary-light">
-            Heroes
-          </Link>
+          <Link to="/heroes" className="text-muted no-underline transition-colors hover:text-accent-secondary-light">{__dlnsSiteText("frontend_pages.HeroDetail_Heroes")}</Link>
           <span className="text-dim">/</span>
           <span className="font-semibold text-primary">{heroName}</span>
         </div>
@@ -330,11 +329,9 @@ function HeroDetail() {
 
       {sparse && (
         <div className="rounded-xl border border-warning-border bg-warning-bg px-5 py-4">
-          <p className="m-0 font-semibold text-warning">Not enough games</p>
+          <p className="m-0 font-semibold text-warning">{__dlnsSiteText("frontend_pages.HeroDetail_Not_enough_games")}</p>
           <p className="m-0 mt-0.5 text-[13px] text-secondary">
-            {heroName} has {games} game{games === 1 ? "" : "s"} in the Night Shift league.
-            Profile panels unlock at {MIN_GAMES} games.
-          </p>
+            {heroName}{__dlnsSiteText("frontend_pages.HeroDetail_has")}{games}{__dlnsSiteText("frontend_pages.HeroDetail_game")}{games === 1 ? "" : __dlnsSiteText("frontend_pages.HeroDetail_s")}{__dlnsSiteText("frontend_pages.HeroDetail_in_the_Night_Shift_league_Profile_panels_unlock_a")}{MIN_GAMES}{__dlnsSiteText("frontend_pages.HeroDetail_games")}</p>
         </div>
       )}
 

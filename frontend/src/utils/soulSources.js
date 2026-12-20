@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "./siteText.js";
 /**
  * Soul-income source ids from deadlock-api's `gold_sources` array, user-confirmed
  * against the in-game breakdown. `player_gold_sources.source` stores the id, so
@@ -5,19 +6,19 @@
  * same map — they can never disagree about what a source id means.
  */
 export const SOUL_SOURCES = [
-  { id: 1, label: "Enemy Kills" },
-  { id: 2, label: "Troopers" },
-  { id: 3, label: "Neutral Enemies" },
-  { id: 4, label: "Objectives" },
-  { id: 5, label: "Urn" },
-  { id: 6, label: "Kill Assists" },
-  { id: 7, label: "Denies" },
-  { id: 8, label: "Team Catch-Up" },
-  { id: 9, label: "Ability Assassinate" },
-  { id: 10, label: "Trophy Collector" },
-  { id: 11, label: "Cultist Sacrifice" },
-  { id: 12, label: "Breakable Pickups" },
-  { id: 13, label: "Golden Goose Egg" },
+  { id: 1, label: __dlnsSiteText("frontend_utils.soulSources_Enemy_Kills") },
+  { id: 2, label: __dlnsSiteText("frontend_utils.soulSources_Troopers") },
+  { id: 3, label: __dlnsSiteText("frontend_utils.soulSources_Neutral_Enemies") },
+  { id: 4, label: __dlnsSiteText("frontend_utils.soulSources_Objectives") },
+  { id: 5, label: __dlnsSiteText("frontend_utils.soulSources_Urn") },
+  { id: 6, label: __dlnsSiteText("frontend_utils.soulSources_Kill_Assists") },
+  { id: 7, label: __dlnsSiteText("frontend_utils.soulSources_Denies") },
+  { id: 8, label: __dlnsSiteText("frontend_utils.soulSources_Team_Catch_Up") },
+  { id: 9, label: __dlnsSiteText("frontend_utils.soulSources_Ability_Assassinate") },
+  { id: 10, label: __dlnsSiteText("frontend_utils.soulSources_Trophy_Collector") },
+  { id: 11, label: __dlnsSiteText("frontend_utils.soulSources_Cultist_Sacrifice") },
+  { id: 12, label: __dlnsSiteText("frontend_utils.soulSources_Breakable_Pickups") },
+  { id: 13, label: __dlnsSiteText("frontend_utils.soulSources_Golden_Goose_Egg") },
 ];
 
 /** id -> label, for sparse payloads (a match only reports the sources it used). */

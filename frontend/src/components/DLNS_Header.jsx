@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import StreamStatusStrip from './StreamStatusStrip';
@@ -40,9 +41,9 @@ function useIsDesktop() {
 
 function Wordmark({ onClick }) {
   return (
-    <Link to="/home" onClick={onClick} className={`flex shrink-0 items-center gap-2.5 rounded-md ${FOCUS_RING}`} title="Home">
+    <Link to="/home" onClick={onClick} className={`flex shrink-0 items-center gap-2.5 rounded-md ${FOCUS_RING}`} title={__dlnsSiteText("frontend_components.DLNS_Header_Home")}>
       <span className="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
-      <span className="font-valve-pulp text-[20px] font-bold text-primary">DLNS Stats</span>
+      <span className="font-valve-pulp text-[20px] font-bold text-primary">{__dlnsSiteText("frontend_components.DLNS_Header_DLNS_Stats")}</span>
     </Link>
   );
 }
@@ -187,7 +188,7 @@ function DLNS_Header({ className = '' }) {
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4">
           <Wordmark onClick={close} />
 
-          <nav aria-label="Main" className="flex items-center gap-0.5">
+          <nav aria-label={__dlnsSiteText("frontend_components.DLNS_Header_Main")} className="flex items-center gap-0.5">
             {NAV.map((group) => {
               const active = isSectionActive(group, pathname);
               if (!group.columns) {
@@ -255,7 +256,7 @@ function DLNS_Header({ className = '' }) {
           <HeaderSearch variant="mobile" {...searchProps} />
         </div>
 
-        <nav aria-label="Main" className="flex flex-wrap gap-1.5 p-3">
+        <nav aria-label={__dlnsSiteText("frontend_components.DLNS_Header_Main_2")} className="flex flex-wrap gap-1.5 p-3">
           {NAV.map((group) => {
             const active = isSectionActive(group, pathname);
             if (!group.columns) {

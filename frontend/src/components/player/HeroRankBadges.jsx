@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 import { formatPercent } from "../../utils/format";
 
@@ -59,9 +60,7 @@ export default function HeroRankBadges({ rank, heroName, topN = 10 }) {
       </div>
 
       <span className="text-[11px] text-dim">
-        {rank.pool.length} players have played {heroName} in the league · the filled
-        bar is this player
-      </span>
+        {rank.pool.length}{__dlnsSiteText("frontend_components_player.HeroRankBadges_players_have_played")}{heroName}{__dlnsSiteText("frontend_components_player.HeroRankBadges_in_the_league_the_filled_bar_is_this_player")}</span>
     </div>
   );
 }

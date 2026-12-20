@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 import DeltaBadge from "./DeltaBadge";
 import { formatInteger, formatKda, formatPercent } from "../../utils/format";
@@ -30,7 +31,7 @@ export default function HeroStatTiles({ pool, own, league, rank, heroName, total
   const tiles = [
     {
       id: "games",
-      label: "Games",
+      label: __dlnsSiteText("frontend_components_player.HeroStatTiles_Games"),
       value: String(pool.games),
       notes: [
         share == null ? null : { key: "share of own games", value: formatPercent(share * 100) },
@@ -45,7 +46,7 @@ export default function HeroStatTiles({ pool, own, league, rank, heroName, total
     },
     {
       id: "record",
-      label: "W – L",
+      label: __dlnsSiteText("frontend_components_player.HeroStatTiles_W_L"),
       value: (
         <>
           <span className={pool.wins >= pool.losses ? "text-success" : "text-dim"}>{pool.wins}</span>
@@ -61,7 +62,7 @@ export default function HeroStatTiles({ pool, own, league, rank, heroName, total
     },
     {
       id: "winRate",
-      label: "Win rate",
+      label: __dlnsSiteText("frontend_components_player.HeroStatTiles_Win_rate"),
       value: pool.winRate == null ? DASH : formatPercent(pool.winRate * 100, 1),
       deltas: [
         {
@@ -80,7 +81,7 @@ export default function HeroStatTiles({ pool, own, league, rank, heroName, total
     },
     {
       id: "kda",
-      label: "Avg KDA",
+      label: __dlnsSiteText("frontend_components_player.HeroStatTiles_Avg_KDA"),
       value: pool.kda == null ? DASH : formatKda(pool.kda),
       deltas: [
         {
@@ -97,7 +98,7 @@ export default function HeroStatTiles({ pool, own, league, rank, heroName, total
     },
     {
       id: "souls",
-      label: "Souls / min",
+      label: __dlnsSiteText("frontend_components_player.HeroStatTiles_Souls_min"),
       value: pool.soulsPerMin == null ? DASH : formatInteger(pool.soulsPerMin),
       deltas: [
         {
@@ -114,7 +115,7 @@ export default function HeroStatTiles({ pool, own, league, rank, heroName, total
     },
     {
       id: "damage",
-      label: "Dmg / min",
+      label: __dlnsSiteText("frontend_components_player.HeroStatTiles_Dmg_min"),
       value: pool.damagePerMin == null ? DASH : formatInteger(pool.damagePerMin),
       deltas: [
         {

@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "./siteText.js";
 /**
  * The timeline's event feed: kills, objectives, team fights and key item buys in one
  * time-ordered list, narrowed by what the reader is looking at.
@@ -23,11 +24,11 @@
 import { killInvolves } from "./matchTimelineMap";
 
 export const FEED_FILTERS = [
-  { value: "all", label: "All events", glyph: null },
-  { value: "kills", label: "Kills", glyph: "circle" },
-  { value: "obj", label: "Objectives", glyph: "diamond" },
-  { value: "fights", label: "Team fights", glyph: "square" },
-  { value: "items", label: "Key items", glyph: "rounded" },
+  { value: "all", label: __dlnsSiteText("frontend_utils.matchTimelineFeed_All_events"), glyph: null },
+  { value: "kills", label: __dlnsSiteText("frontend_utils.matchTimelineFeed_Kills"), glyph: "circle" },
+  { value: "obj", label: __dlnsSiteText("frontend_utils.matchTimelineFeed_Objectives"), glyph: "diamond" },
+  { value: "fights", label: __dlnsSiteText("frontend_utils.matchTimelineFeed_Team_fights"), glyph: "square" },
+  { value: "items", label: __dlnsSiteText("frontend_utils.matchTimelineFeed_Key_items"), glyph: "rounded" },
 ];
 
 /** A run of this many quiet rows or more folds into one quiet-stretch row. */

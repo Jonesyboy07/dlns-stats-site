@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 import { BRACKET_SIZES, bracketLayout, roundColumns } from "../../utils/weekData";
 import BracketBoard from "./BracketBoard";
@@ -33,9 +34,7 @@ export default function MobileBracketCard({
     <section className="overflow-hidden rounded-xl border border-border-light bg-card shadow">
       <div className="flex items-center justify-between gap-3 px-4 py-3.5">
         <div className="flex min-w-0 flex-col gap-[3px]">
-          <span className="text-[11px] font-semibold tracking-[.1em] text-dim uppercase">
-            Stats showing
-          </span>
+          <span className="text-[11px] font-semibold tracking-[.1em] text-dim uppercase">{__dlnsSiteText("frontend_components_week.MobileBracketCard_Stats_showing")}</span>
           <span className="font-valve-oracle text-[15px] text-primary">{scopeLabel}</span>
         </div>
         {selectedSeries && (
@@ -43,9 +42,7 @@ export default function MobileBracketCard({
             type="button"
             onClick={() => onSelectSeries(null)}
             className="min-h-9 shrink-0 rounded-full border border-border-light bg-panel px-3.5 text-[12px] font-semibold text-secondary"
-          >
-            Whole week
-          </button>
+          >{__dlnsSiteText("frontend_components_week.MobileBracketCard_Whole_week")}</button>
         )}
       </div>
 
@@ -77,13 +74,12 @@ export default function MobileBracketCard({
                 >
                   {bracket.name}
                 </span>
-                <span className="text-[12px] text-muted">
-                  Won by{" "}
+                <span className="text-[12px] text-muted">{__dlnsSiteText("frontend_components_week.MobileBracketCard_Won_by")}{" "}
                   <span className="font-semibold text-primary">{bracket.champ || "—"}</span>
                 </span>
               </span>
               <span className="shrink-0 text-[12px] font-semibold text-accent-light">
-                {regionActive ? "Show both" : `Only ${bracket.name}`} →
+                {regionActive ? __dlnsSiteText("frontend_components_week.MobileBracketCard_Show_both") : __dlnsSiteText("frontend_components_week.MobileBracketCard_Only_value1", { value1: `${bracket.name}` })} →
               </span>
             </button>
 
@@ -114,7 +110,7 @@ export default function MobileBracketCard({
               </div>
 
               {layout.berth && (
-                <span className="text-[11px] text-dim">Final berth · {layout.berth.text}</span>
+                <span className="text-[11px] text-dim">{__dlnsSiteText("frontend_components_week.MobileBracketCard_Final_berth")}{layout.berth.text}</span>
               )}
             </div>
           </div>
@@ -122,9 +118,7 @@ export default function MobileBracketCard({
       })}
 
       <div className="border-t border-border px-4 py-2.5">
-        <span className="text-[12px] text-dim">
-          Tap a series to narrow the stats below.
-        </span>
+        <span className="text-[12px] text-dim">{__dlnsSiteText("frontend_components_week.MobileBracketCard_Tap_a_series_to_narrow_the_stats_below")}</span>
       </div>
     </section>
   );

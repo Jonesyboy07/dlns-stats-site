@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 import HeroIcon from "../HeroIcon";
 import SectionCard from "../SectionCard";
@@ -126,8 +127,8 @@ function SideTrend({ trend, range }) {
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex justify-between text-[12px] text-dim">
-        <span>Amber win % by week</span>
-        <span>50% line</span>
+        <span>{__dlnsSiteText("frontend_components_stats.OverviewTab_Amber_win_by_week")}</span>
+        <span>{__dlnsSiteText("frontend_components_stats.OverviewTab_50_line")}</span>
       </div>
       <div className="relative">
         <svg viewBox="0 0 300 90" className="block h-auto w-full overflow-visible" aria-hidden="true">
@@ -164,8 +165,7 @@ function SideTrend({ trend, range }) {
                 t.week >= range[0] && t.week <= range[1] ? "text-accent-light" : "text-dim"
               } ${(n - 1 - i) % 2 === 1 ? "hidden md:inline" : ""}`}
               style={{ left: `${x(i) / 3}%` }}
-            >
-              Wk {t.week}
+            >{__dlnsSiteText("frontend_components_stats.OverviewTab_Wk")}{t.week}
             </span>
           ))}
         </div>
@@ -179,7 +179,7 @@ function SideBalanceCard({ side, range, regionText }) {
   const amberShare = total ? (side.amber_wins / total) * 100 : 50;
 
   return (
-    <SectionCard title="Side balance" subtitle={`Hidden King vs Archmother · ${regionText}`}>
+    <SectionCard title={__dlnsSiteText("frontend_components_stats.OverviewTab_Side_balance")} subtitle={`Hidden King vs Archmother · ${regionText}`}>
       {total === 0 ? (
         <Empty />
       ) : (
@@ -188,7 +188,7 @@ function SideBalanceCard({ side, range, regionText }) {
             <div className="flex min-w-0 flex-col items-start gap-2.5 md:flex-row md:items-end">
               <img
                 src={cdnImage("teamNames/team1_patron_logo_psd.png")}
-                alt="Hidden King"
+                alt={__dlnsSiteText("frontend_components_stats.OverviewTab_Hidden_King")}
                 className="h-[18px] max-w-full md:h-[34px]"
                 style={{ filter: AMBER_LOGO_FILTER }}
               />
@@ -196,13 +196,13 @@ function SideBalanceCard({ side, range, regionText }) {
                 <span className="font-valve-pulp text-[32px] leading-none text-team-amber">
                   {Math.round(amberShare)}%
                 </span>
-                <span className="text-[12px] text-muted">{side.amber_wins} wins</span>
+                <span className="text-[12px] text-muted">{side.amber_wins}{__dlnsSiteText("frontend_components_stats.OverviewTab_wins")}</span>
               </div>
             </div>
             <div className="flex min-w-0 flex-col items-end gap-2.5 text-right md:flex-row-reverse md:items-end">
               <img
                 src={cdnImage("teamNames/team2_patron_logo_psd.png")}
-                alt="Archmother"
+                alt={__dlnsSiteText("frontend_components_stats.OverviewTab_Archmother")}
                 className="h-[18px] max-w-full md:h-[34px]"
                 style={{ filter: SAPPHIRE_LOGO_FILTER }}
               />
@@ -210,7 +210,7 @@ function SideBalanceCard({ side, range, regionText }) {
                 <span className="font-valve-pulp text-[32px] leading-none" style={{ color: SAPPHIRE_TEXT }}>
                   {Math.round(100 - amberShare)}%
                 </span>
-                <span className="text-[12px] text-muted">{side.sapphire_wins} wins</span>
+                <span className="text-[12px] text-muted">{side.sapphire_wins}{__dlnsSiteText("frontend_components_stats.OverviewTab_wins_2")}</span>
               </div>
             </div>
           </div>
@@ -232,13 +232,13 @@ function MatchLengthCard({ length }) {
   const max = Math.max(1, ...buckets.map((b) => b.count));
   const modal = buckets.findIndex((b) => b.count === max);
   const callouts = [
-    { label: "Average", value: formatDuration(length.average), sub: `Across ${length.games} games`, accent: true },
-    { label: "Shortest", value: formatDuration(length.shortest?.duration_s), sub: vs(length.shortest) },
-    { label: "Longest", value: formatDuration(length.longest?.duration_s), sub: vs(length.longest) },
+    { label: __dlnsSiteText("frontend_components_stats.OverviewTab_Average"), value: formatDuration(length.average), sub: `Across ${length.games} games`, accent: true },
+    { label: __dlnsSiteText("frontend_components_stats.OverviewTab_Shortest"), value: formatDuration(length.shortest?.duration_s), sub: vs(length.shortest) },
+    { label: __dlnsSiteText("frontend_components_stats.OverviewTab_Longest"), value: formatDuration(length.longest?.duration_s), sub: vs(length.longest) },
   ];
 
   return (
-    <SectionCard title="Match length" subtitle={`5-minute buckets · ${length.games} games`}>
+    <SectionCard title={__dlnsSiteText("frontend_components_stats.OverviewTab_Match_length")} subtitle={`5-minute buckets · ${length.games} games`}>
       {length.games === 0 ? (
         <Empty />
       ) : (
@@ -305,17 +305,17 @@ function OverviewSkeleton() {
  */
 export default function OverviewTab({ summary, loading, range, regionText }) {
   if (loading || !summary) return <OverviewSkeleton />;
-  if (!summary.range) return <Empty>No Night Shift games yet.</Empty>;
+  if (!summary.range) return <Empty>{__dlnsSiteText("frontend_components_stats.OverviewTab_No_Night_Shift_games_yet")}</Empty>;
 
   return (
-    <section className="flex flex-col gap-3.5" aria-label="Overview">
+    <section className="flex flex-col gap-3.5" aria-label={__dlnsSiteText("frontend_components_stats.OverviewTab_Overview")}>
       <ThisWeekCards thisWeek={summary.this_week} />
       <div className="grid items-start gap-3.5 md:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
         <div className="min-w-0 md:row-span-2">
           <MetaScatter
             heroes={summary.heroes?.list}
             games={summary.heroes?.matches}
-            subtitle="Each portrait is a hero. Midlines at 50%. Open Heroes for the full table."
+            subtitle={__dlnsSiteText("frontend_components_stats.OverviewTab_Each_portrait_is_a_hero_Midlines_at_50_Open_Hero")}
             plotClassName="h-[300px] md:h-[520px]"
           />
         </div>

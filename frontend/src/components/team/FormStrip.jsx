@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 import { Link } from "react-router-dom";
 
@@ -27,7 +28,7 @@ function FormStrip({ form = [], label = "Last 10 · oldest → newest" }) {
       <span className="text-[12px] uppercase tracking-[.05em] text-muted">{label}</span>
 
       {form.length === 0 ? (
-        <span className="text-[13px] text-dim">No games yet</span>
+        <span className="text-[13px] text-dim">{__dlnsSiteText("frontend_components_team.FormStrip_No_games_yet")}</span>
       ) : (
         <div className="flex gap-1">
           {form.map((game) => (
@@ -45,8 +46,7 @@ function FormStrip({ form = [], label = "Last 10 · oldest → newest" }) {
 
       {decided > 0 && (
         <span className="text-[13px] font-semibold tabular-nums text-secondary">
-          {wins} W · {losses} L
-        </span>
+          {wins}{__dlnsSiteText("frontend_components_team.FormStrip_W")}{losses}{__dlnsSiteText("frontend_components_team.FormStrip_L")}</span>
       )}
     </div>
   );

@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 import React, { Suspense, lazy, useState, useEffect, useMemo, useRef } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import heroMeta from "../../../data/hero_meta.json";
@@ -92,10 +93,10 @@ const nameShadowVars = (side) => ({
 // Metrics available in the "By Player" leaderboard. Add more entries here later
 // to extend the selector (key = the player stat field).
 const PLAYER_METRICS = [
-  { key: "net_worth", label: "Souls" },
-  { key: "player_damage", label: "Damage" },
-  { key: "obj_damage", label: "Objective Damage" },
-  { key: "player_healing", label: "Healing" },
+  { key: "net_worth", label: __dlnsSiteText("frontend_pages.MatchDetail_Souls_6") },
+  { key: "player_damage", label: __dlnsSiteText("frontend_pages.MatchDetail_Damage_2") },
+  { key: "obj_damage", label: __dlnsSiteText("frontend_pages.MatchDetail_Objective_Damage") },
+  { key: "player_healing", label: __dlnsSiteText("frontend_pages.MatchDetail_Healing") },
 ];
 
 // Section titles in the Graphs tab (design-system heading style).
@@ -999,17 +1000,17 @@ function MatchDetail() {
         to={`/player/${player.account_id}`}
         className={`block px-1 w-[120px] truncate font-semibold text-lg text-stroke-0.25 text-stroke-color-black text-shadow ${nameColor}`}
         style={shadowVars}
-        title={player.persona_name || "Anonymous"}
+        title={player.persona_name || __dlnsSiteText("frontend_pages.MatchDetail_Anonymous_14")}
       >
-        <span className="hover:underline-text">{player.persona_name || "Anonymous"}</span>
+        <span className="hover:underline-text">{player.persona_name || __dlnsSiteText("frontend_pages.MatchDetail_Anonymous")}</span>
       </Link>
     ) : (
       <span
         className={`block w-[120px] truncate font-semibold text-md text-shadow ${nameColor}`}
         style={shadowVars}
-        title={player.persona_name || "Anonymous"}
+        title={player.persona_name || __dlnsSiteText("frontend_pages.MatchDetail_Anonymous_13")}
       >
-        {player.persona_name || "Anonymous"}
+        {player.persona_name || __dlnsSiteText("frontend_pages.MatchDetail_Anonymous_2")}
       </span>
     );
     const hero = player.hero_id ? (
@@ -1070,8 +1071,7 @@ function MatchDetail() {
     <div className="w-full p-8">
       {fetchErrors.length > 0 && (
         <div className="mb-4 max-w-3xl mx-auto rounded-lg border border-warning-border bg-warning-bg p-4 text-center">
-          <p className="text-warning text-sm font-medium">
-            Some data failed to load: {fetchErrors.join(", ")}
+          <p className="text-warning text-sm font-medium">{__dlnsSiteText("frontend_pages.MatchDetail_Some_data_failed_to_load")}{fetchErrors.join(", ")}
           </p>
         </div>
       )}
@@ -1127,17 +1127,17 @@ function MatchDetail() {
             </colgroup>
             <thead>
               <tr className="font-valve-oracle font-semibold text-[12px] uppercase tracking-[0.08em] text-muted border-b border-border-light divide-x divide-border bg-table">
-                <th className="py-3 px-2 text-center border-t-2 border-t-team-amber">Heal</th>
-                <th className="py-3 px-2 text-center border-t-2 border-t-team-amber">Obj</th>
-                <th className="py-3 px-2 text-center border-t-2 border-t-team-amber">Souls</th>
-                <th className="py-3 px-2 text-center border-t-2 border-t-team-amber">DMG</th>
-                <th className="py-3 px-4 text-right border-t-2 border-t-team-amber">Player</th>
-                <th className="py-3 px-3 text-center border-t-2 border-t-border-light">Lane</th>
-                <th className="py-3 px-4 text-left border-t-2 border-t-team-sapphire">Player</th>
-                <th className="py-3 px-2 text-center border-t-2 border-t-team-sapphire">DMG</th>
-                <th className="py-3 px-2 text-center border-t-2 border-t-team-sapphire">Souls</th>
-                <th className="py-3 px-2 text-center border-t-2 border-t-team-sapphire">Obj</th>
-                <th className="py-3 px-2 text-center border-t-2 border-t-team-sapphire">Heal</th>
+                <th className="py-3 px-2 text-center border-t-2 border-t-team-amber">{__dlnsSiteText("frontend_pages.MatchDetail_Heal")}</th>
+                <th className="py-3 px-2 text-center border-t-2 border-t-team-amber">{__dlnsSiteText("frontend_pages.MatchDetail_Obj")}</th>
+                <th className="py-3 px-2 text-center border-t-2 border-t-team-amber">{__dlnsSiteText("frontend_pages.MatchDetail_Souls")}</th>
+                <th className="py-3 px-2 text-center border-t-2 border-t-team-amber">{__dlnsSiteText("frontend_pages.MatchDetail_DMG")}</th>
+                <th className="py-3 px-4 text-right border-t-2 border-t-team-amber">{__dlnsSiteText("frontend_pages.MatchDetail_Player")}</th>
+                <th className="py-3 px-3 text-center border-t-2 border-t-border-light">{__dlnsSiteText("frontend_pages.MatchDetail_Lane")}</th>
+                <th className="py-3 px-4 text-left border-t-2 border-t-team-sapphire">{__dlnsSiteText("frontend_pages.MatchDetail_Player_2")}</th>
+                <th className="py-3 px-2 text-center border-t-2 border-t-team-sapphire">{__dlnsSiteText("frontend_pages.MatchDetail_DMG_2")}</th>
+                <th className="py-3 px-2 text-center border-t-2 border-t-team-sapphire">{__dlnsSiteText("frontend_pages.MatchDetail_Souls_2")}</th>
+                <th className="py-3 px-2 text-center border-t-2 border-t-team-sapphire">{__dlnsSiteText("frontend_pages.MatchDetail_Obj_2")}</th>
+                <th className="py-3 px-2 text-center border-t-2 border-t-team-sapphire">{__dlnsSiteText("frontend_pages.MatchDetail_Heal_2")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -1216,9 +1216,7 @@ function MatchDetail() {
                   }`}
                 >
                   {totalSouls.toLocaleString()}
-                  <span className="ml-1 text-[10px] font-semibold uppercase tracking-wider opacity-70">
-                    souls
-                  </span>
+                  <span className="ml-1 text-[10px] font-semibold uppercase tracking-wider opacity-70">{__dlnsSiteText("frontend_pages.MatchDetail_souls")}</span>
                 </span>
               </div>
 
@@ -1232,10 +1230,10 @@ function MatchDetail() {
                 </colgroup>
                 <thead>
                   <tr className="font-valve-oracle font-semibold text-[11px] uppercase tracking-[0.08em] text-muted border-b border-border-light bg-table">
-                    <th className="py-1.5 pl-3 text-left">Player</th>
-                    <th className="py-1.5 text-right">K/D/A</th>
-                    <th className="py-1.5 text-right">Souls</th>
-                    <th className="py-1.5 pr-3 text-right">DMG</th>
+                    <th className="py-1.5 pl-3 text-left">{__dlnsSiteText("frontend_pages.MatchDetail_Player_3")}</th>
+                    <th className="py-1.5 text-right">{__dlnsSiteText("frontend_pages.MatchDetail_K_D_A")}</th>
+                    <th className="py-1.5 text-right">{__dlnsSiteText("frontend_pages.MatchDetail_Souls_3")}</th>
+                    <th className="py-1.5 pr-3 text-right">{__dlnsSiteText("frontend_pages.MatchDetail_DMG_3")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -1249,7 +1247,7 @@ function MatchDetail() {
                             isAmber ? "text-amber-100/90" : "text-blue-200/90"
                           }`}
                           style={nameShadowVars(isAmber ? "amber" : "sapphire")}
-                          title={player.persona_name || "Anonymous"}
+                          title={player.persona_name || __dlnsSiteText("frontend_pages.MatchDetail_Anonymous_12")}
                         >
                           <HeroIcon
                             src={getHeroIcon(player.hero_id)}
@@ -1257,7 +1255,7 @@ function MatchDetail() {
                             className="w-7 h-7 shrink-0"
                           />
                           <span className="truncate hover:underline-text">
-                            {player.persona_name || "Anonymous"}
+                            {player.persona_name || __dlnsSiteText("frontend_pages.MatchDetail_Anonymous_3")}
                           </span>
                         </Link>
                       </td>
@@ -1309,7 +1307,7 @@ function MatchDetail() {
             onClick={() => setBuildSeeAll((v) => !v)}
             className="ml-auto flex items-center gap-2.5 px-1 py-1.5 select-none"
           >
-            <span className="text-[13px] font-semibold text-secondary">See all</span>
+            <span className="text-[13px] font-semibold text-secondary">{__dlnsSiteText("frontend_pages.MatchDetail_See_all")}</span>
             <span
               className={`relative w-[38px] h-5 rounded-full border border-border-light transition-colors duration-200 ${
                 buildSeeAll ? "bg-accent" : "bg-hover"
@@ -1329,9 +1327,7 @@ function MatchDetail() {
       {activeTab === "timeline" && (
         <Suspense
           fallback={
-            <div className="mb-6 rounded-xl border border-border-light bg-card p-6 text-sm text-dim">
-              Loading timeline…
-            </div>
+            <div className="mb-6 rounded-xl border border-border-light bg-card p-6 text-sm text-dim">{__dlnsSiteText("frontend_pages.MatchDetail_Loading_timeline")}</div>
           }
         >
         <div className="mb-6 max-w-[1240px] bg-card border border-border-light rounded-xl shadow-[0_1px_3px_rgb(0_0_0/0.3),0_1px_2px_rgb(0_0_0/0.2)] p-5">
@@ -1355,7 +1351,7 @@ function MatchDetail() {
             snapshot={timelineSnapshot}
           />
           {matchEvents == null || matchPositions == null ? (
-            <p className="mt-3 text-sm text-dim">Loading…</p>
+            <p className="mt-3 text-sm text-dim">{__dlnsSiteText("frontend_pages.MatchDetail_Loading")}</p>
           ) : (
             <>
               {timelineModel.kills.length > 0 || timelineRows.length > 0 ? (
@@ -1459,7 +1455,7 @@ function MatchDetail() {
                   />
                 </>
               ) : (
-                <p className="mt-3 text-sm text-dim">No timeline recorded for this match yet.</p>
+                <p className="mt-3 text-sm text-dim">{__dlnsSiteText("frontend_pages.MatchDetail_No_timeline_recorded_for_this_match_yet")}</p>
               )}
             </>
           )}
@@ -1472,9 +1468,7 @@ function MatchDetail() {
       {activeTab === "laning" && (
         <Suspense
           fallback={
-            <div className="mb-6 rounded-xl border border-border-light bg-card p-6 text-sm text-dim">
-              Loading laning view…
-            </div>
+            <div className="mb-6 rounded-xl border border-border-light bg-card p-6 text-sm text-dim">{__dlnsSiteText("frontend_pages.MatchDetail_Loading_laning_view")}</div>
           }
         >
         <LaningTab
@@ -1500,7 +1494,7 @@ function MatchDetail() {
         <div className="mb-6 bg-card border border-border-light rounded-xl shadow-[0_1px_3px_rgb(0_0_0/0.3),0_1px_2px_rgb(0_0_0/0.2)] p-6 flex flex-col gap-8">
           {/* ---- Souls Comparison ---- */}
           <div className="flex flex-col gap-3">
-            <h3 className={GRAPH_SECTION_LABEL}>Souls Comparison</h3>
+            <h3 className={GRAPH_SECTION_LABEL}>{__dlnsSiteText("frontend_pages.MatchDetail_Souls_Comparison")}</h3>
 
             <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-4 items-end">
               <div className="flex flex-col gap-0.5 min-w-0">
@@ -1508,7 +1502,7 @@ function MatchDetail() {
                   {amberTotalSouls.toLocaleString()}
                 </span>
                 <span className="text-[12px] font-semibold text-muted truncate">
-                  {amberTeamName || "Amber"}
+                  {amberTeamName || __dlnsSiteText("frontend_pages.MatchDetail_Amber")}
                 </span>
               </div>
 
@@ -1531,15 +1525,15 @@ function MatchDetail() {
                         }`}
                       >
                         {(amberTotalSouls > sapphireTotalSouls ? amberTeamName : sapphireTeamName) ||
-                          (amberTotalSouls > sapphireTotalSouls ? "Amber" : "Sapphire")}
+                          (amberTotalSouls > sapphireTotalSouls ? __dlnsSiteText("frontend_pages.MatchDetail_Amber_2") : __dlnsSiteText("frontend_pages.MatchDetail_Sapphire"))}
                       </span>
-                      <span> lead by </span>
+                      <span>{__dlnsSiteText("frontend_pages.MatchDetail_lead_by")}</span>
                       <span className="font-bold text-primary tabular-nums">
                         {Math.abs(amberTotalSouls - sapphireTotalSouls).toLocaleString()}
                       </span>
                     </>
                   ) : (
-                    <span>Even</span>
+                    <span>{__dlnsSiteText("frontend_pages.MatchDetail_Even")}</span>
                   )}
                 </div>
               </div>
@@ -1549,7 +1543,7 @@ function MatchDetail() {
                   {sapphireTotalSouls.toLocaleString()}
                 </span>
                 <span className="text-[12px] font-semibold text-muted truncate">
-                  {sapphireTeamName || "Sapphire"}
+                  {sapphireTeamName || __dlnsSiteText("frontend_pages.MatchDetail_Sapphire_2")}
                 </span>
               </div>
             </div>
@@ -1559,8 +1553,7 @@ function MatchDetail() {
           <div className="flex flex-col gap-3.5">
             <div className="flex items-center justify-between gap-2">
               <h4 className={GRAPH_SECTION_LABEL}>
-                {PLAYER_METRICS.find((m) => m.key === activeSoulsMetric)?.label || "Souls"} by Player
-              </h4>
+                {PLAYER_METRICS.find((m) => m.key === activeSoulsMetric)?.label || __dlnsSiteText("frontend_pages.MatchDetail_Souls_5")}{__dlnsSiteText("frontend_pages.MatchDetail_by_Player")}</h4>
               <div className="flex gap-1.5 flex-wrap justify-end">
                 {PLAYER_METRICS.map((m) => (
                   <button
@@ -1620,7 +1613,7 @@ function MatchDetail() {
                         className="w-6 h-6 shrink-0"
                       />
                       <span className="truncate text-[13px] font-semibold text-secondary hover:underline-text">
-                        {player.persona_name || "Anonymous"}
+                        {player.persona_name || __dlnsSiteText("frontend_pages.MatchDetail_Anonymous_4")}
                       </span>
                     </Link>
                     <div className="h-3.5 bg-table rounded overflow-hidden">
@@ -1646,10 +1639,9 @@ function MatchDetail() {
                       {showSoulsTooltip ? (
                         <>
                           <div className="text-xs font-bold text-primary mb-1.5">
-                            {player.persona_name || "Anonymous"} — Soul Sources
-                          </div>
+                            {player.persona_name || __dlnsSiteText("frontend_pages.MatchDetail_Anonymous_5")}{__dlnsSiteText("frontend_pages.MatchDetail_Soul_Sources")}</div>
                           {soulSources.length === 0 ? (
-                            <p className="text-[11px] text-dim">No soul source data yet.</p>
+                            <p className="text-[11px] text-dim">{__dlnsSiteText("frontend_pages.MatchDetail_No_soul_source_data_yet")}</p>
                           ) : (
                             <>
                               <div className="space-y-1">
@@ -1666,7 +1658,7 @@ function MatchDetail() {
                                 ))}
                               </div>
                               <div className="flex items-center justify-between gap-3 text-[11px] border-t border-border pt-1.5 mt-1.5">
-                                <span className="text-muted font-semibold">Total Souls</span>
+                                <span className="text-muted font-semibold">{__dlnsSiteText("frontend_pages.MatchDetail_Total_Souls")}</span>
                                 <span className="font-bold tabular-nums text-primary">
                                   {(player.net_worth || 0).toLocaleString()}
                                 </span>
@@ -1677,10 +1669,9 @@ function MatchDetail() {
                       ) : (
                         <>
                           <div className="text-xs font-bold text-primary mb-1.5">
-                            {player.persona_name || "Anonymous"} — Damage Sources
-                          </div>
+                            {player.persona_name || __dlnsSiteText("frontend_pages.MatchDetail_Anonymous_6")}{__dlnsSiteText("frontend_pages.MatchDetail_Damage_Sources")}</div>
                           {damageSources.length === 0 ? (
-                            <p className="text-[11px] text-dim">No damage source data yet.</p>
+                            <p className="text-[11px] text-dim">{__dlnsSiteText("frontend_pages.MatchDetail_No_damage_source_data_yet")}</p>
                           ) : (
                             <>
                               <div className="space-y-1">
@@ -1697,7 +1688,7 @@ function MatchDetail() {
                                 ))}
                               </div>
                               <div className="flex items-center justify-between gap-3 text-[11px] border-t border-border pt-1.5 mt-1.5">
-                                <span className="text-muted font-semibold">Total Damage</span>
+                                <span className="text-muted font-semibold">{__dlnsSiteText("frontend_pages.MatchDetail_Total_Damage")}</span>
                                 <span className="font-bold tabular-nums text-primary">
                                   {(player.player_damage || 0).toLocaleString()}
                                 </span>
@@ -1746,7 +1737,7 @@ function MatchDetail() {
             // tick labels are formatted as magnitudes (no minus sign).
             const diffDatasets = [
               {
-                label: "Souls difference",
+                label: __dlnsSiteText("frontend_pages.MatchDetail_Souls_difference"),
                 data: xy((v) => v),
                 order: 2,
                 borderColor: CHART_AMBER,
@@ -1804,7 +1795,7 @@ function MatchDetail() {
             return (
               <div className="flex flex-col gap-3">
                 <div className="flex items-baseline justify-between gap-4">
-                  <h4 className={GRAPH_SECTION_LABEL}>Souls Difference</h4>
+                  <h4 className={GRAPH_SECTION_LABEL}>{__dlnsSiteText("frontend_pages.MatchDetail_Souls_Difference")}</h4>
                   <span
                     className={`font-valve-pulp text-[24px] tabular-nums ${
                       finalDiff >= 0 ? "text-team-amber" : "text-blue-300"
@@ -1906,22 +1897,18 @@ function MatchDetail() {
                   <span className="flex items-center gap-1.5">
                     <span className="w-2.5 h-2.5 rounded-[2px] bg-team-amber" />
                     <span className="text-[12px] font-semibold uppercase tracking-wide text-team-amber">
-                      {amberTeamName || "Amber"} Ahead
-                    </span>
+                      {amberTeamName || __dlnsSiteText("frontend_pages.MatchDetail_Amber_3")}{__dlnsSiteText("frontend_pages.MatchDetail_Ahead")}</span>
                   </span>
                   <span className="flex items-center gap-1.5">
                     <span className="w-2.5 h-2.5 rounded-[2px] bg-team-sapphire" />
                     <span className="text-[12px] font-semibold uppercase tracking-wide text-blue-300">
-                      {sapphireTeamName || "Sapphire"} Ahead
-                    </span>
+                      {sapphireTeamName || __dlnsSiteText("frontend_pages.MatchDetail_Sapphire_3")}{__dlnsSiteText("frontend_pages.MatchDetail_Ahead_2")}</span>
                   </span>
                 </div>
               </div>
             );
           })() : (
-            <p className="text-dim text-sm text-center">
-              Timeline data not available for this match — only recorded for matches ingested after this feature was added.
-            </p>
+            <p className="text-dim text-sm text-center">{__dlnsSiteText("frontend_pages.MatchDetail_Timeline_data_not_available_for_this_match_only_")}</p>
           )}
         </div>
       )}
@@ -1956,7 +1943,7 @@ function MatchDetail() {
 
         const renderAbilityGrid = (abilities, compact) => {
           if (!abilities.length) {
-            return <p className="text-dim text-xs">No ability data available.</p>;
+            return <p className="text-dim text-xs">{__dlnsSiteText("frontend_pages.MatchDetail_No_ability_data_available")}</p>;
           }
           // Flatten all upgrades, sort by time → each point spent gets a column (0–15).
           const events = abilities
@@ -2003,7 +1990,7 @@ function MatchDetail() {
                         {upg.tier === 0 ? (
                           <img
                             src={cdnImage("abilities/AP_Upgrades/ghost_reward_ap_png.png")}
-                            alt="unlock"
+                            alt={__dlnsSiteText("frontend_pages.MatchDetail_unlock")}
                             className={compact ? "w-3.5 h-3.5 object-contain" : "w-4 h-4 object-contain"}
                           />
                         ) : (
@@ -2119,7 +2106,7 @@ function MatchDetail() {
                             className={`w-7 h-7 shrink-0 ring-1 ${teamRing(team.side)}`}
                           />
                           <span className="flex flex-col min-w-0">
-                            <span className="text-[13px] font-semibold text-primary truncate">{p.persona_name || "Anonymous"}</span>
+                            <span className="text-[13px] font-semibold text-primary truncate">{p.persona_name || __dlnsSiteText("frontend_pages.MatchDetail_Anonymous_7")}</span>
                             <span className="text-[11px] text-muted truncate">{getHeroName(p.hero_id)}</span>
                           </span>
                         </button>
@@ -2142,14 +2129,14 @@ function MatchDetail() {
                     <div className="flex flex-col gap-0.5 min-w-0">
                       {focus.account_id ? (
                         <Link to={`/player/${focus.account_id}`} className="font-valve-pulp text-[28px] leading-none text-primary truncate hover:underline-text">
-                          {focus.persona_name || "Anonymous"}
+                          {focus.persona_name || __dlnsSiteText("frontend_pages.MatchDetail_Anonymous_8")}
                         </Link>
                       ) : (
-                        <span className="font-valve-pulp text-[28px] leading-none text-primary truncate">{focus.persona_name || "Anonymous"}</span>
+                        <span className="font-valve-pulp text-[28px] leading-none text-primary truncate">{focus.persona_name || __dlnsSiteText("frontend_pages.MatchDetail_Anonymous_9")}</span>
                       )}
                       <span className="text-[13px] text-muted">
                         <span className={`font-semibold ${teamText(fSide)}`}>
-                          {fSide === "amber" ? amberTeamName || "Amber" : sapphireTeamName || "Sapphire"}
+                          {fSide === "amber" ? amberTeamName || __dlnsSiteText("frontend_pages.MatchDetail_Amber_4") : sapphireTeamName || __dlnsSiteText("frontend_pages.MatchDetail_Sapphire_4")}
                         </span>
                         {" · "}
                         {getHeroName(focus.hero_id)}
@@ -2158,19 +2145,19 @@ function MatchDetail() {
                   </div>
                   <div className="flex gap-7">
                     <div className="flex flex-col items-end gap-0.5">
-                      <span className={statLabel}>KDA</span>
+                      <span className={statLabel}>{__dlnsSiteText("frontend_pages.MatchDetail_KDA")}</span>
                       {renderKda(focus, "text-base")}
                     </div>
                     <div className="flex flex-col items-end gap-0.5">
-                      <span className={statLabel}>Souls</span>
+                      <span className={statLabel}>{__dlnsSiteText("frontend_pages.MatchDetail_Souls_4")}</span>
                       <span className="text-base font-bold text-primary">{formatK(focus.net_worth)}</span>
                     </div>
                     <div className="flex flex-col items-end gap-0.5">
-                      <span className={statLabel}>Damage</span>
+                      <span className={statLabel}>{__dlnsSiteText("frontend_pages.MatchDetail_Damage")}</span>
                       <span className="text-base font-bold text-primary">{formatK(focus.player_damage)}</span>
                     </div>
                     <div className="flex flex-col items-end gap-0.5">
-                      <span className={statLabel}>Lane</span>
+                      <span className={statLabel}>{__dlnsSiteText("frontend_pages.MatchDetail_Lane_2")}</span>
                       <span className="flex items-center gap-1.5 text-base font-bold text-primary">
                         <span className="w-2 h-2 rounded-full" style={{ background: fLane?.color || "#4b5563" }} />
                         {fLane?.name || "—"}
@@ -2179,13 +2166,13 @@ function MatchDetail() {
                   </div>
                 </div>
                 <div className="flex flex-col gap-2.5 px-6 py-5 border-b border-border">
-                  <span className={sectionLabel}>Ability Point Order</span>
+                  <span className={sectionLabel}>{__dlnsSiteText("frontend_pages.MatchDetail_Ability_Point_Order")}</span>
                   {renderAbilityGrid(fb.abilities, false)}
                 </div>
                 <div className="flex flex-col gap-3 px-6 py-5">
-                  <span className={sectionLabel}>Final Items</span>
+                  <span className={sectionLabel}>{__dlnsSiteText("frontend_pages.MatchDetail_Final_Items")}</span>
                   {fb.items.length === 0 ? (
-                    <p className="text-dim text-xs">No item data available.</p>
+                    <p className="text-dim text-xs">{__dlnsSiteText("frontend_pages.MatchDetail_No_item_data_available")}</p>
                   ) : (
                     renderItemSlots(fb.items, false)
                   )}
@@ -2225,10 +2212,10 @@ function MatchDetail() {
                         <div className="flex flex-col gap-0.5 min-w-0">
                           {p.account_id ? (
                             <Link to={`/player/${p.account_id}`} className="font-valve-pulp text-sm text-primary break-words hover:underline-text">
-                              {p.persona_name || "Anonymous"}
+                              {p.persona_name || __dlnsSiteText("frontend_pages.MatchDetail_Anonymous_10")}
                             </Link>
                           ) : (
-                            <span className="font-valve-pulp text-sm text-primary break-words">{p.persona_name || "Anonymous"}</span>
+                            <span className="font-valve-pulp text-sm text-primary break-words">{p.persona_name || __dlnsSiteText("frontend_pages.MatchDetail_Anonymous_11")}</span>
                           )}
                           <span className="text-xs text-muted truncate">{getHeroName(p.hero_id)}</span>
                           {renderKda(p)}
@@ -2237,7 +2224,7 @@ function MatchDetail() {
                       <div className="flex flex-col gap-2.5 py-3 px-3.5 border-l border-border min-w-0">
                         {renderAbilityGrid(b.abilities, true)}
                         {b.items.length === 0 ? (
-                          <p className="text-dim text-xs">No item data available.</p>
+                          <p className="text-dim text-xs">{__dlnsSiteText("frontend_pages.MatchDetail_No_item_data_available_2")}</p>
                         ) : (
                           renderItemSlots(b.items, true)
                         )}

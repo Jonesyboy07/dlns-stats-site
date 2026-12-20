@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 import Panel from "../player/Panel";
 import { formatInteger } from "../../utils/format";
@@ -7,16 +8,16 @@ const DASH = "—";
 
 /** The Combat & Economy cells, in the design's order. */
 const CELLS = [
-  { label: "Kills", key: "kills", digits: 1 },
-  { label: "Deaths", key: "deaths", digits: 1, lower: true },
-  { label: "Assists", key: "assists", digits: 1 },
-  { label: "Last hits", key: "last_hits", digits: 1 },
-  { label: "Denies", key: "denies", digits: 1 },
-  { label: "Hit %", key: "hit_pct", percent: true },
-  { label: "Objective dmg", key: "obj_damage", integer: true },
-  { label: "Healing", key: "healing", integer: true },
-  { label: "Pings / game", key: "pings", digits: 1 },
-  { label: "Avg level", key: "level", digits: 1 },
+  { label: __dlnsSiteText("frontend_components_heroes.HeroCombatPanel_Kills"), key: "kills", digits: 1 },
+  { label: __dlnsSiteText("frontend_components_heroes.HeroCombatPanel_Deaths"), key: "deaths", digits: 1, lower: true },
+  { label: __dlnsSiteText("frontend_components_heroes.HeroCombatPanel_Assists"), key: "assists", digits: 1 },
+  { label: __dlnsSiteText("frontend_components_heroes.HeroCombatPanel_Last_hits"), key: "last_hits", digits: 1 },
+  { label: __dlnsSiteText("frontend_components_heroes.HeroCombatPanel_Denies"), key: "denies", digits: 1 },
+  { label: __dlnsSiteText("frontend_components_heroes.HeroCombatPanel_Hit"), key: "hit_pct", percent: true },
+  { label: __dlnsSiteText("frontend_components_heroes.HeroCombatPanel_Objective_dmg"), key: "obj_damage", integer: true },
+  { label: __dlnsSiteText("frontend_components_heroes.HeroCombatPanel_Healing"), key: "healing", integer: true },
+  { label: __dlnsSiteText("frontend_components_heroes.HeroCombatPanel_Pings_game"), key: "pings", digits: 1 },
+  { label: __dlnsSiteText("frontend_components_heroes.HeroCombatPanel_Avg_level"), key: "level", digits: 1 },
 ];
 
 function formatCell(cell, value) {
@@ -32,7 +33,7 @@ function formatCell(cell, value) {
  */
 function HeroCombatPanel({ combat, league }) {
   return (
-    <Panel title="Combat & Economy" subtitle="Per-game averages vs the league-average hero">
+    <Panel title={__dlnsSiteText("frontend_components_heroes.HeroCombatPanel_Combat_Economy")} subtitle={__dlnsSiteText("frontend_components_heroes.HeroCombatPanel_Per_game_averages_vs_the_league_average_hero")}>
       <div
         className="grid gap-2"
         style={{ gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))" }}
@@ -56,8 +57,7 @@ function HeroCombatPanel({ combat, league }) {
               <span className="font-valve-oracle text-[22px] leading-none text-primary">
                 {formatCell(cell, value)}
               </span>
-              <span className="whitespace-nowrap text-[12px] text-dim">
-                avg {formatCell(cell, average)}{" "}
+              <span className="whitespace-nowrap text-[12px] text-dim">{__dlnsSiteText("frontend_components_heroes.HeroCombatPanel_avg")}{formatCell(cell, average)}{" "}
                 <span
                   className={`font-semibold ${
                     good == null ? "" : good ? "text-success" : "text-danger-text"

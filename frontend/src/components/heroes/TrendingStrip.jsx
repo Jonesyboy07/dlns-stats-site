@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 import { Link } from "react-router-dom";
 import HeroIcon from "../HeroIcon";
@@ -13,12 +14,9 @@ function TrendingStrip({ items, currentWeek, previousWeek }) {
   return (
     <section className="flex flex-col gap-3 rounded-xl border border-border-light bg-card px-5 py-4 shadow">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 className="font-valve-oracle text-[18px] leading-tight text-primary">
-          Trending This Week
-        </h2>
+        <h2 className="font-valve-oracle text-[18px] leading-tight text-primary">{__dlnsSiteText("frontend_components_heroes.TrendingStrip_Trending_This_Week")}</h2>
         {currentWeek != null && previousWeek != null && (
-          <span className="text-[12px] text-dim">
-            Biggest win-rate moves, Week {previousWeek} → Week {currentWeek}
+          <span className="text-[12px] text-dim">{__dlnsSiteText("frontend_components_heroes.TrendingStrip_Biggest_win_rate_moves_Week")}{previousWeek}{__dlnsSiteText("frontend_components_heroes.TrendingStrip_Week")}{currentWeek}
           </span>
         )}
       </div>
@@ -40,8 +38,7 @@ function TrendingStrip({ items, currentWeek, previousWeek }) {
                 >
                   {item.name}
                 </span>
-                <span className="text-[12px] text-muted">
-                  Win {formatPercent(item.winRate)} · Pick {formatPercent(item.pickRate)}
+                <span className="text-[12px] text-muted">{__dlnsSiteText("frontend_components_heroes.TrendingStrip_Win")}{formatPercent(item.winRate)}{__dlnsSiteText("frontend_components_heroes.TrendingStrip_Pick")}{formatPercent(item.pickRate)}
                 </span>
               </div>
               <span
@@ -50,8 +47,7 @@ function TrendingStrip({ items, currentWeek, previousWeek }) {
                 }`}
               >
                 {up ? "▲ +" : "▼ −"}
-                {Math.abs(item.delta).toFixed(1)} pts
-              </span>
+                {Math.abs(item.delta).toFixed(1)}{__dlnsSiteText("frontend_components_heroes.TrendingStrip_pts")}</span>
             </Link>
           );
         })}

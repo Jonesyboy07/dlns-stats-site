@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 import React from "react";
 import { useSpoilerState, revealSpoiler, hideSpoiler } from "./spoilerStore";
 
@@ -49,7 +50,7 @@ export default function Spoiler({
     <Tag
       role="button"
       tabIndex={0}
-      title="Spoiler hidden. Click to reveal"
+      title={__dlnsSiteText("frontend_spoilers.Spoiler_Spoiler_hidden_Click_to_reveal")}
       className={`${base} cursor-pointer rounded bg-white/10 px-1 hover:bg-white/20`}
       onClick={doReveal}
       onKeyDown={(e) => {

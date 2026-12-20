@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 import { Link } from "react-router-dom";
 import ItemThumb from "./ItemThumb";
@@ -18,15 +19,15 @@ const ROW_GRID =
 
 const COLUMNS = [
   { key: null, label: "#", align: "left" },
-  { key: "name", label: "Item", align: "left" },
-  { key: "slot", label: "Slot", align: "left", show: "hidden lg:block" },
-  { key: "tier", label: "Tier", align: "left", show: "hidden lg:block" },
-  { key: "cost", label: "Cost", show: "hidden lg:block" },
-  { key: "pick", label: "Pick rate", short: "Pick" },
-  { key: "win", label: "Win rate", short: "Win" },
-  { key: "games", label: "Games", short: "GP" },
-  { key: "buy", label: "Med. buy", show: "hidden md:block", title: "Median time of the first purchase" },
-  { key: "sell", label: "Sell rate", show: "hidden md:block", title: "Games where every copy was sold before the end" },
+  { key: "name", label: __dlnsSiteText("frontend_components_items.ItemsTable_Item"), align: "left" },
+  { key: "slot", label: __dlnsSiteText("frontend_components_items.ItemsTable_Slot"), align: "left", show: "hidden lg:block" },
+  { key: "tier", label: __dlnsSiteText("frontend_components_items.ItemsTable_Tier"), align: "left", show: "hidden lg:block" },
+  { key: "cost", label: __dlnsSiteText("frontend_components_items.ItemsTable_Cost"), show: "hidden lg:block" },
+  { key: "pick", label: __dlnsSiteText("frontend_components_items.ItemsTable_Pick_rate"), short: __dlnsSiteText("frontend_components_items.ItemsTable_short_Pick") },
+  { key: "win", label: __dlnsSiteText("frontend_components_items.ItemsTable_Win_rate"), short: __dlnsSiteText("frontend_components_items.ItemsTable_short_Win") },
+  { key: "games", label: __dlnsSiteText("frontend_components_items.ItemsTable_Games"), short: __dlnsSiteText("frontend_components_items.ItemsTable_short_GP") },
+  { key: "buy", label: __dlnsSiteText("frontend_components_items.ItemsTable_Med_buy"), show: "hidden md:block", title: __dlnsSiteText("frontend_components_items.ItemsTable_Median_time_of_the_first_purchase") },
+  { key: "sell", label: __dlnsSiteText("frontend_components_items.ItemsTable_Sell_rate"), show: "hidden md:block", title: __dlnsSiteText("frontend_components_items.ItemsTable_Games_where_every_copy_was_sold_before_the_end") },
 ];
 
 function HeaderCell({ column, sort, onSort }) {
@@ -92,9 +93,7 @@ function LowSampleBadge({ className = "" }) {
   return (
     <span
       className={`shrink-0 rounded-full border border-warning-border bg-warning-bg px-2 py-0.5 text-[11px] text-warning ${className}`}
-    >
-      Low sample
-    </span>
+    >{__dlnsSiteText("frontend_components_items.ItemsTable_Low_sample")}</span>
   );
 }
 
@@ -115,9 +114,7 @@ function ItemRow({ row, minGames }) {
         <ItemThumb item={row} size="h-8 w-8 md:h-9 md:w-9" inLink />
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="truncate font-medium text-primary">{row.name}</span>
-          <span className="text-[12px] text-dim lg:hidden">
-            T{row.tier} · {formatInteger(row.cost)} souls
-            {row.low && <span className="md:hidden"> · low sample</span>}
+          <span className="text-[12px] text-dim lg:hidden">{__dlnsSiteText("frontend_components_items.ItemsTable_T_2")}{row.tier} · {formatInteger(row.cost)}{__dlnsSiteText("frontend_components_items.ItemsTable_souls")}{row.low && <span className="md:hidden">{__dlnsSiteText("frontend_components_items.ItemsTable_low_sample")}</span>}
           </span>
         </span>
         {row.low && <LowSampleBadge className="hidden md:inline" />}
@@ -128,7 +125,7 @@ function ItemRow({ row, minGames }) {
       >
         {slotLabel(row.slot)}
       </span>
-      <span className="hidden lg:block">T{row.tier}</span>
+      <span className="hidden lg:block">{__dlnsSiteText("frontend_components_items.ItemsTable_T")}{row.tier}</span>
       <span className="hidden text-right text-primary lg:block">{formatInteger(row.cost)}</span>
       <PickCell value={row.pick} />
       <WinCell value={row.win} low={row.low} />
@@ -144,7 +141,7 @@ function SectionHeader({ slot, count }) {
     <div className="flex items-center gap-2 border-b border-border bg-surface px-3 py-2.5 font-valve-oracle text-[15px] text-primary md:px-4">
       <span aria-hidden="true" className="h-[9px] w-[9px] rounded-[2px]" style={{ background: slotColor(slot) }} />
       {slotLabel(slot)}
-      <span className="font-fira-sans text-[12px] text-dim">{count} items</span>
+      <span className="font-fira-sans text-[12px] text-dim">{count}{__dlnsSiteText("frontend_components_items.ItemsTable_items")}</span>
     </div>
   );
 }
@@ -166,9 +163,7 @@ export default function ItemsTable({ sections, sort, onSort, minGames }) {
           {section.rows.map((row) => (
             <React.Fragment key={row.id}>
               {row.firstLow && (
-                <div className="border-y border-warning-border bg-warning-bg px-3 py-2 text-[12px] text-warning md:px-4">
-                  Low sample: fewer than {minGames} games under these filters. Shown for reference, not ranked.
-                </div>
+                <div className="border-y border-warning-border bg-warning-bg px-3 py-2 text-[12px] text-warning md:px-4">{__dlnsSiteText("frontend_components_items.ItemsTable_Low_sample_fewer_than")}{minGames}{__dlnsSiteText("frontend_components_items.ItemsTable_games_under_these_filters_Shown_for_reference_not")}</div>
               )}
               <ItemRow row={row} minGames={minGames} />
             </React.Fragment>

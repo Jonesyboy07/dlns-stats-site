@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React, { useMemo } from "react";
 import ErrorMessage from "../ErrorMessage";
 import LoadingSkeleton from "../LoadingSkeleton";
@@ -48,7 +49,7 @@ export default function SoulsProfile({ accountId }) {
       visible: rows.filter((row) => !tail.includes(row)),
       misc: {
         id: "miscellaneous",
-        label: "Miscellaneous",
+        label: __dlnsSiteText("frontend_components_player.SoulsProfile_Miscellaneous"),
         total,
         perGame: games > 0 ? total / games : null,
         share: folded.reduce((sum, row) => sum + row.share, 0),
@@ -74,15 +75,15 @@ export default function SoulsProfile({ accountId }) {
 
   return (
     <Panel
-      title="Souls Profile"
+      title={__dlnsSiteText("frontend_components_player.SoulsProfile_Souls_Profile")}
       subtitle={
         coverage
           ? `Where the souls come from · avg per game · ${coverage}`
-          : "Where the souls come from · avg per game"
+          : __dlnsSiteText("frontend_components_player.SoulsProfile_Where_the_souls_come_from_avg_per_game")
       }
       action={
         <span className="text-[12px] tabular-nums text-muted">
-          {totalPerGame == null ? DASH : `${formatCompact(totalPerGame)} / game`}
+          {totalPerGame == null ? DASH : __dlnsSiteText("frontend_components_player.SoulsProfile_value1_game", { value1: `${formatCompact(totalPerGame)}` })}
         </span>
       }
     >
@@ -129,9 +130,7 @@ export default function SoulsProfile({ accountId }) {
           })}
 
           {games === 0 && (
-            <p className="mt-1 text-[11px] text-dim">
-              No soul data for this player yet — the oldest matches have no snapshot data.
-            </p>
+            <p className="mt-1 text-[11px] text-dim">{__dlnsSiteText("frontend_components_player.SoulsProfile_No_soul_data_for_this_player_yet_the_oldest_mat")}</p>
           )}
         </div>
       )}

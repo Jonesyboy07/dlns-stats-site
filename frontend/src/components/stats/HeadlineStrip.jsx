@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 import Badge from "../Badge";
 import SectionCard from "../SectionCard";
@@ -5,11 +6,11 @@ import { formatDuration } from "../../utils/format";
 import { formatSignedDuration, formatSignedNumber } from "../../utils/statsPeriod";
 
 const METRICS = [
-  { key: "matches", label: "Matches" },
-  { key: "length", label: "Avg match length" },
-  { key: "split", label: "Side win split" },
-  { key: "heroes", label: "Unique heroes" },
-  { key: "players", label: "Unique players" },
+  { key: "matches", label: __dlnsSiteText("frontend_components_stats.HeadlineStrip_Matches") },
+  { key: "length", label: __dlnsSiteText("frontend_components_stats.HeadlineStrip_Avg_match_length") },
+  { key: "split", label: __dlnsSiteText("frontend_components_stats.HeadlineStrip_Side_win_split") },
+  { key: "heroes", label: __dlnsSiteText("frontend_components_stats.HeadlineStrip_Unique_heroes") },
+  { key: "players", label: __dlnsSiteText("frontend_components_stats.HeadlineStrip_Unique_players") },
 ];
 
 const HATCH = "repeating-linear-gradient(135deg, transparent 0 6px, oklch(100% 0 none / .03) 6px 12px)";
@@ -106,9 +107,8 @@ function RegionHead({ row, latestWeek, size }) {
     <>
       <span className={`font-valve-oracle font-semibold leading-none text-primary ${size}`}>{row.region}</span>
       <span className="text-[12px] text-dim">
-        {(row.block?.range?.matches ?? 0).toLocaleString("en-GB")} games
-      </span>
-      {row.block?.range && !row.block.latest && <Badge tone="warning">None in wk {latestWeek}</Badge>}
+        {(row.block?.range?.matches ?? 0).toLocaleString("en-GB")}{__dlnsSiteText("frontend_components_stats.HeadlineStrip_games")}</span>
+      {row.block?.range && !row.block.latest && <Badge tone="warning">{__dlnsSiteText("frontend_components_stats.HeadlineStrip_None_in_wk")}{latestWeek}</Badge>}
     </>
   );
 }
@@ -139,15 +139,11 @@ export default function HeadlineStrip({ summary, regionRows, weeksText, loading 
   const weeks = { latestWeek, previousWeek };
 
   return (
-    <section className="flex flex-col gap-2.5" aria-label="Headline">
+    <section className="flex flex-col gap-2.5" aria-label={__dlnsSiteText("frontend_components_stats.HeadlineStrip_Headline")}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-valve-oracle text-[13px] font-semibold uppercase tracking-[0.08em] text-muted">
-          Headline
-        </h2>
+        <h2 className="font-valve-oracle text-[13px] font-semibold uppercase tracking-[0.08em] text-muted">{__dlnsSiteText("frontend_components_stats.HeadlineStrip_Headline_2")}</h2>
         {summary?.range && (
-          <span className="text-[12px] text-dim">
-            Totals for {weeksText.charAt(0).toLowerCase() + weeksText.slice(1)} · change = week {latestWeek} vs
-            week {previousWeek}
+          <span className="text-[12px] text-dim">{__dlnsSiteText("frontend_components_stats.HeadlineStrip_Totals_for")}{weeksText.charAt(0).toLowerCase() + weeksText.slice(1)}{__dlnsSiteText("frontend_components_stats.HeadlineStrip_change_week")}{latestWeek}{__dlnsSiteText("frontend_components_stats.HeadlineStrip_vs_week")}{previousWeek}
           </span>
         )}
       </div>
@@ -156,7 +152,7 @@ export default function HeadlineStrip({ summary, regionRows, weeksText, loading 
         <HeadlineSkeleton />
       ) : !summary?.range ? (
         <SectionCard>
-          <p className="text-[13px] text-dim">No Night Shift games yet.</p>
+          <p className="text-[13px] text-dim">{__dlnsSiteText("frontend_components_stats.HeadlineStrip_No_Night_Shift_games_yet")}</p>
         </SectionCard>
       ) : (
         <SectionCard className="px-4! py-3! md:px-5!">

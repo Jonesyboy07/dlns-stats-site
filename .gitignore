@@ -95,3 +95,6 @@ scripts/seed_mock_event.py
 
 data/brackets.json.bak-*
 data/guesstherank.json
+extras/log.txt
+extras/replay_data.db
+extras/stats.txt

@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "./siteText.js";
 /**
  * The Items pages' rules, kept pure so the index and the detail page agree:
  * slot colours, the win-rate colour, the low-sample threshold, the index's
@@ -8,9 +9,9 @@
  */
 
 export const SLOTS = {
-  weapon: { label: "Weapon", color: "#fb923c" },
-  vitality: { label: "Vitality", color: "#4ade80" },
-  spirit: { label: "Spirit", color: "#c084fc" },
+  weapon: { label: __dlnsSiteText("frontend_utils.items_Weapon"), color: "#fb923c" },
+  vitality: { label: __dlnsSiteText("frontend_utils.items_Vitality"), color: "#4ade80" },
+  spirit: { label: __dlnsSiteText("frontend_utils.items_Spirit"), color: "#c084fc" },
 };
 export const SLOT_ORDER = ["weapon", "vitality", "spirit"];
 export const TIERS = [1, 2, 3, 4];

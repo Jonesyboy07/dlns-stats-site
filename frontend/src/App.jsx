@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "./utils/siteText.js";
 import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
 import {
   BrowserRouter,
@@ -49,13 +50,13 @@ function Navigation() {
   const location = useLocation();
 
   const navItems = [
-    { path: "/", label: "Matches" },
-    { path: "/players", label: "Players" },
-    { path: "/teams", label: "Teams" },
-    { path: "/heroes", label: "Heroes" },
-    { path: "/items", label: "Items" },
-    { path: "/stats", label: "Stats" },
-    { path: "/weeks", label: "Night Shift" },
+    { path: "/", label: __dlnsSiteText("frontend_other.App_Matches_2") },
+    { path: "/players", label: __dlnsSiteText("frontend_other.App_Players_2") },
+    { path: "/teams", label: __dlnsSiteText("frontend_other.App_Teams") },
+    { path: "/heroes", label: __dlnsSiteText("frontend_other.App_Heroes_2") },
+    { path: "/items", label: __dlnsSiteText("frontend_other.App_Items") },
+    { path: "/stats", label: __dlnsSiteText("frontend_other.App_Stats_2") },
+    { path: "/weeks", label: __dlnsSiteText("frontend_other.App_Night_Shift") },
   ];
 
   return (
@@ -183,57 +184,37 @@ function App() {
           <footer className="border-t border-gray-700/50 text-gray-400 mt-16">
             <div className="max-w-7xl mx-auto px-4 py-8 flex flex-col sm:flex-row justify-between gap-6">
               <div>
-                <p className="text-gray-200 font-semibold text-sm mb-1">
-                  DLNS Stats
-                </p>
-                <p className="text-xs">
-                  Deadlock Night Shift match statistics.
-                </p>
+                <p className="text-gray-200 font-semibold text-sm mb-1">{__dlnsSiteText("frontend_other.App_DLNS_Stats")}</p>
+                <p className="text-xs">{__dlnsSiteText("frontend_other.App_Deadlock_Night_Shift_match_statistics")}</p>
               </div>
               <div className="flex gap-8 text-sm">
                 <div className="flex flex-col gap-2">
-                  <span className="text-gray-200 font-semibold text-xs uppercase tracking-wider mb-1">
-                    Browse
-                  </span>
-                  <Link to="/" className="hover:text-white transition-colors">
-                    Matches
-                  </Link>
+                  <span className="text-gray-200 font-semibold text-xs uppercase tracking-wider mb-1">{__dlnsSiteText("frontend_other.App_Browse")}</span>
+                  <Link to="/" className="hover:text-white transition-colors">{__dlnsSiteText("frontend_other.App_Matches")}</Link>
                   <Link
                     to="/players"
                     className="hover:text-white transition-colors"
-                  >
-                    Players
-                  </Link>
+                  >{__dlnsSiteText("frontend_other.App_Players")}</Link>
                   <Link
                     to="/heroes"
                     className="hover:text-white transition-colors"
-                  >
-                    Heroes
-                  </Link>
+                  >{__dlnsSiteText("frontend_other.App_Heroes")}</Link>
                   <Link
                     to="/stats"
                     className="hover:text-white transition-colors"
-                  >
-                    Stats
-                  </Link>
+                  >{__dlnsSiteText("frontend_other.App_Stats")}</Link>
                   <Link
                     to="/community"
                     className="hover:text-white transition-colors"
-                  >
-                    Community
-                  </Link>
+                  >{__dlnsSiteText("frontend_other.App_Community")}</Link>
                   <Link
                     to="/privacy"
                     className="hover:text-white transition-colors"
-                  >
-                    Privacy &amp; analytics opt-out
-                  </Link>
+                  >{__dlnsSiteText("frontend_other.App_Privacy_analytics_opt_out")}</Link>
                 </div>
               </div>
             </div>
-            <div className="border-t border-gray-700/50 text-center text-xs py-4 text-gray-600">
-              Built with React + Flask + Tailwind CSS
-              <p>v0.0.1</p>
+            <div className="border-t border-gray-700/50 text-center text-xs py-4 text-gray-600">{__dlnsSiteText("frontend_other.App_Built_with_React_Flask_Tailwind_CSS")}<p>{__dlnsSiteText("frontend_other.App_v0_0_1")}</p>
             </div>
           </footer>
         </div>

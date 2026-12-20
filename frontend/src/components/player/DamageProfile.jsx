@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 import ErrorMessage from "../ErrorMessage";
 import LoadingSkeleton from "../LoadingSkeleton";
@@ -42,13 +43,13 @@ export default function DamageProfile({ accountId }) {
 
   return (
     <Panel
-      title="Damage Profile"
+      title={__dlnsSiteText("frontend_components_player.DamageProfile_Damage_Profile")}
       subtitle={
-        coverage ? `Hero damage by source · avg per game · ${coverage}` : "Hero damage by source · avg per game"
+        coverage ? `Hero damage by source · avg per game · ${coverage}` : __dlnsSiteText("frontend_components_player.DamageProfile_Hero_damage_by_source_avg_per_game")
       }
       action={
         <span className="text-[12px] tabular-nums text-muted">
-          {totalPerGame == null ? DASH : `${formatCompact(totalPerGame)} / game`}
+          {totalPerGame == null ? DASH : __dlnsSiteText("frontend_components_player.DamageProfile_value1_game", { value1: `${formatCompact(totalPerGame)}` })}
         </span>
       }
     >
@@ -57,9 +58,7 @@ export default function DamageProfile({ accountId }) {
       ) : loading && !data ? (
         <LoadingSkeleton variant="list-item" count={4} />
       ) : groups.length === 0 ? (
-        <p className="text-sm text-muted">
-          No damage data for this player yet — the oldest matches have no snapshot data.
-        </p>
+        <p className="text-sm text-muted">{__dlnsSiteText("frontend_components_player.DamageProfile_No_damage_data_for_this_player_yet_the_oldest_")}</p>
       ) : (
         <div className="flex flex-col gap-3">
           <div className="flex h-3 gap-[2px] overflow-hidden rounded-full">

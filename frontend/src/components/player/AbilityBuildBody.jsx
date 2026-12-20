@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React, { useState } from "react";
 import { cdnImage } from "../../utils/cdn";
 import ScoreChip from "./ScoreChip";
@@ -69,9 +70,7 @@ export default function AbilityBuildBody({ builds, heroName }) {
 
   if (list.length === 0 || abilities.length === 0) {
     return (
-      <p className="text-[12px] text-dim">
-        No ability order recorded on {heroName} yet.
-      </p>
+      <p className="text-[12px] text-dim">{__dlnsSiteText("frontend_components_player.AbilityBuildBody_No_ability_order_recorded_on")}{heroName}{__dlnsSiteText("frontend_components_player.AbilityBuildBody_yet")}</p>
     );
   }
 
@@ -88,13 +87,13 @@ export default function AbilityBuildBody({ builds, heroName }) {
         options={options}
         value={selected}
         onChange={setSelected}
-        label="Ability build"
+        label={__dlnsSiteText("frontend_components_player.AbilityBuildBody_Ability_build")}
         className="self-start"
       />
 
       <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1 text-[12px] text-muted">
         <span>
-          <b className="text-primary">{active.games}</b> of {games} games ·{" "}
+          <b className="text-primary">{active.games}</b>{__dlnsSiteText("frontend_components_player.AbilityBuildBody_of")}{games}{__dlnsSiteText("frontend_components_player.AbilityBuildBody_games")}{" "}
           <b className="text-primary">
             {active.share == null ? "—" : formatPercent(active.share * 100)}
           </b>
@@ -107,15 +106,12 @@ export default function AbilityBuildBody({ builds, heroName }) {
             title={`${active.wins}–${active.losses} on this build`}
           />
           <span>
-            {active.win_rate == null ? "—" : formatPercent(active.win_rate * 100)} win rate
-          </span>
+            {active.win_rate == null ? "—" : formatPercent(active.win_rate * 100)}{__dlnsSiteText("frontend_components_player.AbilityBuildBody_win_rate")}</span>
         </span>
-        <span>
-          Opens:{" "}
+        <span>{__dlnsSiteText("frontend_components_player.AbilityBuildBody_Opens")}{" "}
           <span className="text-secondary">{active.unlock_order.join(" → ")}</span>
         </span>
-        <span>
-          Max order:{" "}
+        <span>{__dlnsSiteText("frontend_components_player.AbilityBuildBody_Max_order")}{" "}
           <span className="text-secondary">
             {active.max_order.length > 0 ? active.max_order.join(" → ") : "—"}
           </span>
@@ -127,7 +123,7 @@ export default function AbilityBuildBody({ builds, heroName }) {
           className="grid gap-[3px] px-1 text-center text-[10px] text-dim"
           style={{ gridTemplateColumns: `120px repeat(${STEPS}, minmax(0, 1fr))` }}
         >
-          <span className="text-left uppercase tracking-[.06em]">Step</span>
+          <span className="text-left uppercase tracking-[.06em]">{__dlnsSiteText("frontend_components_player.AbilityBuildBody_Step")}</span>
           {Array.from({ length: STEPS }, (_, index) => (
             <span key={index}>{index + 1}</span>
           ))}
@@ -171,16 +167,11 @@ export default function AbilityBuildBody({ builds, heroName }) {
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12px] text-muted">
         <span className="flex items-center gap-1.5">
-          <UnlockChip />
-          Unlock
-        </span>
+          <UnlockChip />{__dlnsSiteText("frontend_components_player.AbilityBuildBody_Unlock")}</span>
         <span className="flex items-center gap-1.5">
-          <UpgradeChip cost={1} />
-          Upgrade · number = AP cost (1 / 2 / 5)
-        </span>
+          <UpgradeChip cost={1} />{__dlnsSiteText("frontend_components_player.AbilityBuildBody_Upgrade_number_AP_cost_1_2_5")}</span>
         <span className="ml-auto text-[11px] text-dim">
-          {builds.other_games} game{builds.other_games === 1 ? "" : "s"} used other
-          order{builds.other_games === 1 ? "" : "s"}
+          {builds.other_games}{__dlnsSiteText("frontend_components_player.AbilityBuildBody_game")}{builds.other_games === 1 ? "" : __dlnsSiteText("frontend_components_player.AbilityBuildBody_s")}{__dlnsSiteText("frontend_components_player.AbilityBuildBody_used_other_order")}{builds.other_games === 1 ? "" : __dlnsSiteText("frontend_components_player.AbilityBuildBody_s_2")}
         </span>
       </div>
     </div>

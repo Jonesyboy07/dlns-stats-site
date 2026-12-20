@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 import { useState, useEffect } from "react";
 import LoadingSkeleton from "../components/LoadingSkeleton";
 
@@ -23,15 +24,13 @@ export default function Community() {
 
         {/* ── header ── */}
         <div>
-          <h1 className="text-3xl font-bold text-white mb-1">Community Hub</h1>
-          <p className="text-gray-400 text-sm">
-            Links to DLNS, content creators, mods, and ways to get involved.
-          </p>
+          <h1 className="text-3xl font-bold text-white mb-1">{__dlnsSiteText("frontend_pages.Community_Community_Hub")}</h1>
+          <p className="text-gray-400 text-sm">{__dlnsSiteText("frontend_pages.Community_Links_to_DLNS_content_creators_mods_and_ways_to_ge")}</p>
         </div>
 
         {/* ── community link groups ── */}
         {groups.length === 0 ? (
-          <p className="text-gray-500 text-sm">No community links yet.</p>
+          <p className="text-gray-500 text-sm">{__dlnsSiteText("frontend_pages.Community_No_community_links_yet")}</p>
         ) : (
           <section className="space-y-6">
             {groups.map((group, idx) => (
@@ -42,44 +41,36 @@ export default function Community() {
 
         {/* ── contribute ── */}
         <section>
-          <h2 className="text-xl font-bold text-white mb-4">Contribute</h2>
+          <h2 className="text-xl font-bold text-white mb-4">{__dlnsSiteText("frontend_pages.Community_Contribute")}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="rounded-lg border border-slate-700/50 bg-slate-800/30 p-4">
-              <h3 className="font-semibold text-white text-sm mb-2">⚡ Small Contributions</h3>
-              <p className="text-gray-400 text-xs mb-3">
-                Found a bug or have a feature request? Open a PR on GitHub.
-              </p>
+              <h3 className="font-semibold text-white text-sm mb-2">{__dlnsSiteText("frontend_pages.Community_Small_Contributions")}</h3>
+              <p className="text-gray-400 text-xs mb-3">{__dlnsSiteText("frontend_pages.Community_Found_a_bug_or_have_a_feature_request_Open_a_PR_on")}</p>
               <a
                 href="https://github.com/Jonesyboy07/dlns-stats-site"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-block text-xs font-medium px-3 py-1.5 rounded bg-slate-700 text-gray-300 hover:bg-slate-600"
-              >
-                🐙 View Repository
-              </a>
+              >{__dlnsSiteText("frontend_pages.Community_View_Repository")}</a>
             </div>
             <div className="rounded-lg border border-slate-700/50 bg-slate-800/30 p-4">
-              <h3 className="font-semibold text-white text-sm mb-2">🚀 Major Contributions</h3>
-              <p className="text-gray-400 text-xs mb-3">
-                Want to help shape the project? Reach out on Discord.
-              </p>
-              <span className="inline-block text-xs font-medium px-3 py-1.5 rounded bg-purple-600/20 text-purple-300">
-                💬 Message j0nesy_
-              </span>
+              <h3 className="font-semibold text-white text-sm mb-2">{__dlnsSiteText("frontend_pages.Community_Major_Contributions")}</h3>
+              <p className="text-gray-400 text-xs mb-3">{__dlnsSiteText("frontend_pages.Community_Want_to_help_shape_the_project_Reach_out_on_Discor")}</p>
+              <span className="inline-block text-xs font-medium px-3 py-1.5 rounded bg-purple-600/20 text-purple-300">{__dlnsSiteText("frontend_pages.Community_Message_j0nesy")}</span>
             </div>
           </div>
         </section>
 
         {/* ── getting started ── */}
         <section>
-          <h2 className="text-xl font-bold text-white mb-4">🛠 Getting Started</h2>
+          <h2 className="text-xl font-bold text-white mb-4">{__dlnsSiteText("frontend_pages.Community_Getting_Started")}</h2>
           <div className="rounded-lg border border-slate-700/50 bg-slate-800/30 p-4">
             <ol className="text-gray-400 text-sm space-y-1.5 list-decimal list-inside mb-4">
-              <li>Fork the repo on GitHub</li>
-              <li>Clone your fork locally</li>
-              <li><code className="bg-slate-700/60 px-1 rounded text-purple-300 text-xs">pip install -r requirements.txt</code></li>
-              <li>Make your changes</li>
-              <li>Submit a pull request</li>
+              <li>{__dlnsSiteText("frontend_pages.Community_Fork_the_repo_on_GitHub")}</li>
+              <li>{__dlnsSiteText("frontend_pages.Community_Clone_your_fork_locally")}</li>
+              <li><code className="bg-slate-700/60 px-1 rounded text-purple-300 text-xs">{__dlnsSiteText("frontend_pages.Community_pip_install_r_requirements_txt")}</code></li>
+              <li>{__dlnsSiteText("frontend_pages.Community_Make_your_changes")}</li>
+              <li>{__dlnsSiteText("frontend_pages.Community_Submit_a_pull_request")}</li>
             </ol>
             <div className="border-t border-slate-700/50 pt-3 flex flex-wrap gap-1.5">
               {["Flask", "SQLite", "React", "Tailwind", "PicoCSS", "Jinja"].map((t) => (
@@ -91,24 +82,20 @@ export default function Community() {
 
         {/* ── support ── */}
         <section>
-          <h2 className="text-xl font-bold text-white mb-4">❤️ Support</h2>
+          <h2 className="text-xl font-bold text-white mb-4">{__dlnsSiteText("frontend_pages.Community_Support")}</h2>
           <div className="flex flex-wrap gap-3">
             <a
               href="https://ko-fi.com/jonesy_alr"
               target="_blank"
               rel="noopener noreferrer"
               className="px-4 py-2 rounded-lg bg-orange-500/10 border border-orange-500/20 text-orange-300 hover:bg-orange-500/20 text-sm"
-            >
-              ☕ Ko‑fi
-            </a>
+            >{__dlnsSiteText("frontend_pages.Community_Ko_fi")}</a>
             <a
               href="https://www.patreon.com/deadlocknightshift"
               target="_blank"
               rel="noopener noreferrer"
               className="px-4 py-2 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-300 hover:bg-amber-500/20 text-sm"
-            >
-              ⭐ Patreon
-            </a>
+            >{__dlnsSiteText("frontend_pages.Community_Patreon")}</a>
           </div>
         </section>
       </div>
@@ -146,9 +133,7 @@ function GroupSection({ group }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="shrink-0 text-xs px-2.5 py-1 rounded bg-purple-600/20 text-purple-300 hover:bg-purple-600/40"
-                >
-                  Visit
-                </a>
+                >{__dlnsSiteText("frontend_pages.Community_Visit")}</a>
               )}
             </div>
           ))}

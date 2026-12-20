@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import ErrorMessage from "../ErrorMessage";
@@ -33,9 +34,7 @@ function HolderBadge({ card, hero, size }) {
     <span
       aria-hidden="true"
       className={`${size} flex shrink-0 items-center justify-center rounded-md border border-border-light bg-hover font-valve-oracle text-[12px] font-semibold text-muted`}
-    >
-      VS
-    </span>
+    >{__dlnsSiteText("frontend_components_stats.RecordsTab_VS")}</span>
   );
 }
 
@@ -49,7 +48,7 @@ function RecordCard({ card, open, onToggle }) {
         {card.label}
       </h3>
       {!top ? (
-        <p className="text-[13px] text-dim">No games in range.</p>
+        <p className="text-[13px] text-dim">{__dlnsSiteText("frontend_components_stats.RecordsTab_No_games_in_range")}</p>
       ) : (
         <div className="flex min-w-0 flex-col gap-3">
           <span className="font-valve-pulp text-[40px] leading-none text-primary tabular-nums">
@@ -65,9 +64,7 @@ function RecordCard({ card, open, onToggle }) {
             </div>
           </div>
           <div className="flex items-center justify-between gap-2">
-            <Link to={`/match/${top.match_id}`} className="text-[13px] font-medium text-accent-light hover:text-accent">
-              View match ›
-            </Link>
+            <Link to={`/match/${top.match_id}`} className="text-[13px] font-medium text-accent-light hover:text-accent">{__dlnsSiteText("frontend_components_stats.RecordsTab_View_match")}</Link>
             {rest.length > 0 && (
               <button
                 type="button"
@@ -78,8 +75,7 @@ function RecordCard({ card, open, onToggle }) {
                     ? "border-accent-border bg-accent-bg-strong text-accent-light"
                     : "border-border-light bg-badge-bg text-secondary hover:bg-hover"
                 }`}
-              >
-                Top {card.entries.length} {open ? "▴" : "▾"}
+              >{__dlnsSiteText("frontend_components_stats.RecordsTab_Top")}{card.entries.length} {open ? "▴" : "▾"}
               </button>
             )}
           </div>
@@ -139,7 +135,7 @@ export default function RecordsTab({ query }) {
   }
 
   return (
-    <section className={GRID} aria-label="Records">
+    <section className={GRID} aria-label={__dlnsSiteText("frontend_components_stats.RecordsTab_Records")}>
       {(data?.records ?? []).map((card) => (
         <RecordCard
           key={card.id}

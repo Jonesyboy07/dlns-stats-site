@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 import React, { useEffect, useMemo, useState } from "react";
 import { parseUpdates } from "../utils/updates";
 
@@ -78,20 +79,18 @@ export default function Updates() {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8">
       <header className="flex flex-col gap-1.5">
-        <h1 className="m-0 font-valve-pulp text-[40px] leading-none text-primary">Updates</h1>
-        <p className="m-0 text-[14px] text-muted">Latest project changes and announcements.</p>
+        <h1 className="m-0 font-valve-pulp text-[40px] leading-none text-primary">{__dlnsSiteText("frontend_pages.Updates_Updates")}</h1>
+        <p className="m-0 text-[14px] text-muted">{__dlnsSiteText("frontend_pages.Updates_Latest_project_changes_and_announcements")}</p>
       </header>
 
       {loading && <SkeletonCards />}
 
       {!loading && error && (
-        <p className="rounded-xl border border-border bg-card p-5 text-[14px] text-muted">
-          Updates aren't loading right now. Try again in a moment.
-        </p>
+        <p className="rounded-xl border border-border bg-card p-5 text-[14px] text-muted">{__dlnsSiteText("frontend_pages.Updates_Updates_aren_t_loading_right_now_Try_again_in_a_mome")}</p>
       )}
 
       {!loading && !error && isEmpty && (
-        <p className="rounded-xl border border-border bg-card p-5 text-[14px] text-muted">No updates yet.</p>
+        <p className="rounded-xl border border-border bg-card p-5 text-[14px] text-muted">{__dlnsSiteText("frontend_pages.Updates_No_updates_yet")}</p>
       )}
 
       {!loading && !error && !isEmpty && (

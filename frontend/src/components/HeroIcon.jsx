@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 import React, { useState } from "react";
 import { cdnImage } from "../utils/cdn";
 
@@ -28,7 +29,7 @@ function HeroIcon({ name, size = "h-8 w-8", className = "", alt }) {
   if (!name || failed) {
     return (
       <span
-        title={name || "Unknown hero"}
+        title={name || __dlnsSiteText("frontend_components.HeroIcon_Unknown_hero")}
         aria-hidden={!name}
         className={`${size} flex shrink-0 items-center justify-center rounded border border-dashed border-gray-600 text-[10px] font-semibold uppercase text-gray-600 ${className}`}
       >

@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { cdnImage } from "../utils/cdn";
@@ -271,15 +272,11 @@ function MatchList() {
   const teamName = (team) => {
     if (team === 0)
       return (
-        <div className="flex text-team-amber items-center gap-1">
-          Hidden King
-        </div>
+        <div className="flex text-team-amber items-center gap-1">{__dlnsSiteText("frontend_pages.MatchList_Hidden_King_2")}</div>
       );
     if (team === 1)
       return (
-        <div className="flex text-team-sapphire items-center gap-1">
-          Archmother
-        </div>
+        <div className="flex text-team-sapphire items-center gap-1">{__dlnsSiteText("frontend_pages.MatchList_Archmother")}</div>
       );
     return "Unknown";
   };
@@ -294,7 +291,7 @@ function MatchList() {
             key={i}
             src={getHeroIcon(p.hero_name)}
             alt={p.hero_name || "?"}
-            title={p.hero_name || "Unknown"}
+            title={p.hero_name || __dlnsSiteText("frontend_pages.MatchList_Unknown")}
             className="w-8 h-8"
             loading="lazy"
             decoding="async"
@@ -320,8 +317,7 @@ function MatchList() {
   if (error) {
     return (
       <div className="w-full p-8">
-        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
-          Error: {error}
+        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">{__dlnsSiteText("frontend_pages.MatchList_Error")}{error}
         </div>
       </div>
     );
@@ -341,13 +337,13 @@ function MatchList() {
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div className="max-w-4xl">
               <div className="mb-3 inline-flex items-center rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-200">
-                {banner.badge || "Help wanted"}
+                {banner.badge || __dlnsSiteText("frontend_pages.MatchList_Help_wanted")}
               </div>
               <h2 className="text-2xl sm:text-3xl font-bold text-white mb-2">
-                {banner.title || "Want to help the project?"}
+                {banner.title || __dlnsSiteText("frontend_pages.MatchList_Want_to_help_the_project")}
               </h2>
               <p className="text-sm text-white max-w-3xl">
-                {banner.message || "We are looking for contributors who can help improve DLNS Stats."}
+                {banner.message || __dlnsSiteText("frontend_pages.MatchList_We_are_looking_for_contributors_who_can_help_impro")}
               </p>
               {bannerDetails.length > 0 && (
                 <ul className="mt-4 grid gap-2 text-sm text-slate-100 sm:grid-cols-2">
@@ -368,7 +364,7 @@ function MatchList() {
                 href={bannerCta.url || "/help"}
                 className="inline-flex items-center rounded-full bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-950 transition-colors hover:bg-amber-300"
               >
-                {bannerCta.label || "Read the help page"}
+                {bannerCta.label || __dlnsSiteText("frontend_pages.MatchList_Read_the_help_page")}
               </a>
             </div>
           </div>
@@ -376,7 +372,7 @@ function MatchList() {
       )}
 
       <div className="flex items-start justify-between gap-4 mb-4 sm:mb-6">
-        <h1 className="text-gray-100 text-2xl sm:text-3xl font-bold">Match List</h1>
+        <h1 className="text-gray-100 text-2xl sm:text-3xl font-bold">{__dlnsSiteText("frontend_pages.MatchList_Match_List")}</h1>
       </div>
 
       {/* Filters */}
@@ -392,7 +388,7 @@ function MatchList() {
               }}
               className="w-full px-3 py-2 bg-input border border-border-light rounded-l text-white text-sm focus:outline-none focus:border-blue-500"
             >
-              <option value="">Filter by series...</option>
+              <option value="">{__dlnsSiteText("frontend_pages.MatchList_Filter_by_series")}</option>
               {seriesOptions.map((series) => (
                 <option key={series} value={series}>
                   {series}
@@ -421,10 +417,9 @@ function MatchList() {
                 }}
                 className="w-full px-3 py-2 bg-input border border-border-light rounded-l text-white text-sm focus:outline-none focus:border-blue-500"
               >
-                <option value="">Filter by week...</option>
+                <option value="">{__dlnsSiteText("frontend_pages.MatchList_Filter_by_week")}</option>
                 {weekOptions.map((week) => (
-                  <option key={week} value={week}>
-                    Week {week}
+                  <option key={week} value={week}>{__dlnsSiteText("frontend_pages.MatchList_Week_2")}{week}
                   </option>
                 ))}
               </select>
@@ -445,7 +440,7 @@ function MatchList() {
           <div className="flex">
             <input
               type="text"
-              placeholder="Filter by hero..."
+              placeholder={__dlnsSiteText("frontend_pages.MatchList_Filter_by_hero")}
               value={heroSearch}
               onChange={(e) => {
                 setHeroSearch(e.target.value);
@@ -512,7 +507,7 @@ function MatchList() {
           <div className="flex">
             <input
               type="text"
-              placeholder="Filter by player..."
+              placeholder={__dlnsSiteText("frontend_pages.MatchList_Filter_by_player")}
               value={playerSearch}
               onChange={(e) => {
                 setPlayerSearch(e.target.value);
@@ -574,14 +569,14 @@ function MatchList() {
           <table className="w-full min-w-[600px] sm:min-w-0">
             <thead>
               <tr className="border-b border-border-light text-white">
-                <th className="text-left p-4 w-[10%]">Week</th>
-                <th className="text-left p-4 w-[15%]">Match</th>
-                <th className="text-left p-4 w-[25%]">Winner</th>
+                <th className="text-left p-4 w-[10%]">{__dlnsSiteText("frontend_pages.MatchList_Week")}</th>
+                <th className="text-left p-4 w-[15%]">{__dlnsSiteText("frontend_pages.MatchList_Match")}</th>
+                <th className="text-left p-4 w-[25%]">{__dlnsSiteText("frontend_pages.MatchList_Winner")}</th>
                 <th className="text-center p-4 w-[20%]">
                   <div className="flex justify-center gap-2">
                     <img
                       src={cdnImage("teamNames/team1_patron_logo_psd.png")}
-                      alt="Hidden King"
+                      alt={__dlnsSiteText("frontend_pages.MatchList_Hidden_King")}
                       className="h-10"
                       style={{
                         filter:
@@ -594,7 +589,7 @@ function MatchList() {
                   <div className="flex justify-center gap-2">
                     <img
                       src={cdnImage("teamNames/team2_patron_logo_psd.png")}
-                      alt="Team Sapphire"
+                      alt={__dlnsSiteText("frontend_pages.MatchList_Team_Sapphire")}
                       className="h-10"
                       style={{
                         filter:
@@ -608,9 +603,7 @@ function MatchList() {
             <tbody>
               {matches.length === 0 ? (
                 <tr>
-                  <td colSpan="5" className="p-4 text-center text-gray-500">
-                    No matches found
-                  </td>
+                  <td colSpan="5" className="p-4 text-center text-gray-500">{__dlnsSiteText("frontend_pages.MatchList_No_matches_found")}</td>
                 </tr>
               ) : (
                 matches.map((match) => {
@@ -661,28 +654,21 @@ function MatchList() {
 
         {/* Pagination Controls */}
         <div className="flex items-center justify-between mt-6 pt-4 border-t">
-          <div className="text-sm text-gray-600">
-            Showing {matches.length > 0 ? (page - 1) * perPage + 1 : 0} to{" "}
-            {Math.min(page * perPage, total)} of {total} matches
-          </div>
+          <div className="text-sm text-gray-600">{__dlnsSiteText("frontend_pages.MatchList_Showing")}{matches.length > 0 ? (page - 1) * perPage + 1 : 0}{__dlnsSiteText("frontend_pages.MatchList_to")}{" "}
+            {Math.min(page * perPage, total)}{__dlnsSiteText("frontend_pages.MatchList_of")}{total}{__dlnsSiteText("frontend_pages.MatchList_matches")}</div>
           <div className="flex gap-2">
             <button
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page === 1}
               className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed"
-            >
-              Previous
-            </button>
-            <span className="px-4 py-2 text-gray-700">
-              Page {page} of {totalPages}
+            >{__dlnsSiteText("frontend_pages.MatchList_Previous")}</button>
+            <span className="px-4 py-2 text-gray-700">{__dlnsSiteText("frontend_pages.MatchList_Page")}{page}{__dlnsSiteText("frontend_pages.MatchList_of_2")}{totalPages}
             </span>
             <button
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={page === totalPages}
               className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed"
-            >
-              Next
-            </button>
+            >{__dlnsSiteText("frontend_pages.MatchList_Next")}</button>
           </div>
         </div>
       </div>

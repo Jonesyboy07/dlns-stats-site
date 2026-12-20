@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 import React, { useState, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import ErrorMessage from "../components/ErrorMessage";
@@ -93,10 +94,8 @@ function TeamDetail() {
   return (
     <div className="w-full px-4 py-6">
       <div className="mb-6 flex flex-col gap-3">
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[13px] font-semibold">
-          <Link to="/teams" className="text-muted transition-colors hover:text-primary">
-            Teams
-          </Link>
+        <nav aria-label={__dlnsSiteText("frontend_pages.TeamDetail_Breadcrumb")} className="flex items-center gap-2 text-[13px] font-semibold">
+          <Link to="/teams" className="text-muted transition-colors hover:text-primary">{__dlnsSiteText("frontend_pages.TeamDetail_Teams")}</Link>
           <span className="text-dim">/</span>
           <span className="min-w-0 truncate text-secondary">{team_name}</span>
         </nav>

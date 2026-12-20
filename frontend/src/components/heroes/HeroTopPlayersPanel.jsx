@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Panel from "../player/Panel";
@@ -16,10 +17,10 @@ const SORTS = {
 };
 
 const COLUMNS = [
-  { key: "games", label: "Games" },
-  { key: "win", label: "Win %" },
-  { key: "kda", label: "KDA" },
-  { key: "dmg", label: "Dmg" },
+  { key: "games", label: __dlnsSiteText("frontend_components_heroes.HeroTopPlayersPanel_Games") },
+  { key: "win", label: __dlnsSiteText("frontend_components_heroes.HeroTopPlayersPanel_Win") },
+  { key: "kda", label: __dlnsSiteText("frontend_components_heroes.HeroTopPlayersPanel_KDA") },
+  { key: "dmg", label: __dlnsSiteText("frontend_components_heroes.HeroTopPlayersPanel_Dmg") },
 ];
 
 /**
@@ -40,11 +41,11 @@ function HeroTopPlayersPanel({ players = [] }) {
   );
 
   return (
-    <Panel title="Top Players" subtitle="Most successful players on this hero">
+    <Panel title={__dlnsSiteText("frontend_components_heroes.HeroTopPlayersPanel_Top_Players")} subtitle={__dlnsSiteText("frontend_components_heroes.HeroTopPlayersPanel_Most_successful_players_on_this_hero")}>
       <div className="flex flex-col">
         <div className="grid grid-cols-[22px_minmax(0,1fr)_48px_52px_44px_54px] gap-2 px-1.5 pb-2 text-[11px]">
           <span className="text-dim">#</span>
-          <span className="uppercase tracking-[.05em] text-dim">Player</span>
+          <span className="uppercase tracking-[.05em] text-dim">{__dlnsSiteText("frontend_components_heroes.HeroTopPlayersPanel_Player")}</span>
           {COLUMNS.map((column) => (
             <button
               key={column.key}
@@ -92,9 +93,7 @@ function HeroTopPlayersPanel({ players = [] }) {
         ))}
 
         {rows.length === 0 && (
-          <p className="border-t border-border px-1.5 py-4 text-[13px] text-dim">
-            No players with {MIN_GAMES}+ games in this scope.
-          </p>
+          <p className="border-t border-border px-1.5 py-4 text-[13px] text-dim">{__dlnsSiteText("frontend_components_heroes.HeroTopPlayersPanel_No_players_with")}{MIN_GAMES}{__dlnsSiteText("frontend_components_heroes.HeroTopPlayersPanel_games_in_this_scope")}</p>
         )}
       </div>
     </Panel>

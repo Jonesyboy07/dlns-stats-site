@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 import React, { useEffect, useMemo, useState } from "react";
 import heroNamesData from "../../../data/hero_names.json";
 import ErrorMessage from "../components/ErrorMessage";
@@ -7,9 +8,9 @@ import TrendingStrip from "../components/heroes/TrendingStrip";
 
 /** The sorts offered, in the order the design lays them out. Win rate is default. */
 const SORTS = [
-  { id: "win", label: "Win rate" },
-  { id: "pick", label: "Pick rate" },
-  { id: "name", label: "A–Z" },
+  { id: "win", label: __dlnsSiteText("frontend_pages.HeroesList_Win_rate") },
+  { id: "pick", label: __dlnsSiteText("frontend_pages.HeroesList_Pick_rate") },
+  { id: "name", label: __dlnsSiteText("frontend_pages.HeroesList_A_Z") },
 ];
 
 const COMPARATORS = {
@@ -145,11 +146,9 @@ function HeroesList() {
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 py-8">
       <header className="flex flex-col gap-1.5">
-        <h1 className="m-0 font-valve-pulp text-[40px] leading-none text-primary">Heroes</h1>
-        <p className="m-0 text-[14px] text-muted">
-          Live meta numbers across{" "}
-          {totalGames != null ? totalGames.toLocaleString() : "—"} DLNS games · All time
-          {trending?.current_week != null ? ` · Updated after Week ${trending.current_week}` : ""}
+        <h1 className="m-0 font-valve-pulp text-[40px] leading-none text-primary">{__dlnsSiteText("frontend_pages.HeroesList_Heroes")}</h1>
+        <p className="m-0 text-[14px] text-muted">{__dlnsSiteText("frontend_pages.HeroesList_Live_meta_numbers_across")}{" "}
+          {totalGames != null ? totalGames.toLocaleString() : "—"}{__dlnsSiteText("frontend_pages.HeroesList_DLNS_games_All_time")}{trending?.current_week != null ? __dlnsSiteText("frontend_pages.HeroesList_Updated_after_Week_value1", { value1: `${trending.current_week}` }) : ""}
         </p>
       </header>
 
@@ -165,14 +164,14 @@ function HeroesList() {
             type="text"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search heroes..."
+            placeholder={__dlnsSiteText("frontend_pages.HeroesList_Search_heroes")}
             className="min-w-0 flex-1 basis-[260px] max-w-[420px] rounded-lg border border-border-light bg-input px-3.5 py-2 text-[13px] text-secondary outline-none placeholder:text-dim focus:border-accent-secondary-border"
           />
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-[12px] uppercase tracking-[.05em] text-dim">Sort</span>
+            <span className="mr-1 text-[12px] uppercase tracking-[.05em] text-dim">{__dlnsSiteText("frontend_pages.HeroesList_Sort")}</span>
             {SORTS.map((option) => (
               <button
                 key={option.id}
@@ -189,27 +188,23 @@ function HeroesList() {
               </button>
             ))}
           </div>
-          <span className="text-[13px] text-muted">
-            Showing {filtered.length} of {heroes.length} heroes ·{" "}
+          <span className="text-[13px] text-muted">{__dlnsSiteText("frontend_pages.HeroesList_Showing")}{filtered.length}{__dlnsSiteText("frontend_pages.HeroesList_of")}{heroes.length}{__dlnsSiteText("frontend_pages.HeroesList_heroes")}{" "}
             <span className="text-success">▲</span>
-            <span className="text-danger-text">▼</span> = win-rate change vs last week
-          </span>
+            <span className="text-danger-text">▼</span>{__dlnsSiteText("frontend_pages.HeroesList_win_rate_change_vs_last_week")}</span>
         </div>
       </section>
 
       {filtered.length === 0 ? (
         <div className="flex flex-col items-center gap-2.5 rounded-xl border border-dashed border-border-lighter bg-card px-6 py-12 text-center">
           <h3 className="m-0 font-valve-oracle text-[20px] text-primary">
-            {query ? `No heroes match "${query}"` : "No heroes match these filters"}
+            {query ? __dlnsSiteText("frontend_pages.HeroesList_No_heroes_match_value1", { value1: `${query}` }) : __dlnsSiteText("frontend_pages.HeroesList_No_heroes_match_these_filters")}
           </h3>
-          <p className="m-0 text-[14px] text-muted">Try a different name.</p>
+          <p className="m-0 text-[14px] text-muted">{__dlnsSiteText("frontend_pages.HeroesList_Try_a_different_name")}</p>
           <button
             type="button"
             onClick={clearFilters}
             className="mt-1 rounded-md border border-border-light px-4 py-2 text-[13px] font-semibold text-secondary transition-colors hover:bg-hover"
-          >
-            Clear filters
-          </button>
+          >{__dlnsSiteText("frontend_pages.HeroesList_Clear_filters")}</button>
         </div>
       ) : (
         /* Four compact cards per row below 540px; auto-fill 160px cards above. */

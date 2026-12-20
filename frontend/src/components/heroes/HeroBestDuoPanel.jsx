@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 import { Link } from "react-router-dom";
 import Panel from "../player/Panel";
@@ -11,8 +12,8 @@ import { formatPercent, signedPoints } from "../../utils/heroPages";
 function HeroBestDuoPanel({ heroName, duos = [] }) {
   if (duos.length === 0) {
     return (
-      <Panel title="Best Duo" subtitle="Standout partner hero on the same team">
-        <p className="text-[13px] text-dim">Adding Soon</p>
+      <Panel title={__dlnsSiteText("frontend_components_heroes.HeroBestDuoPanel_Best_Duo_2")} subtitle={__dlnsSiteText("frontend_components_heroes.HeroBestDuoPanel_Standout_partner_hero_on_the_same_team_2")}>
+        <p className="text-[13px] text-dim">{__dlnsSiteText("frontend_components_heroes.HeroBestDuoPanel_Adding_Soon")}</p>
       </Panel>
     );
   }
@@ -20,7 +21,7 @@ function HeroBestDuoPanel({ heroName, duos = [] }) {
   const [top, ...rest] = duos;
 
   return (
-    <Panel title="Best Duo" subtitle="Standout partner hero on the same team">
+    <Panel title={__dlnsSiteText("frontend_components_heroes.HeroBestDuoPanel_Best_Duo")} subtitle={__dlnsSiteText("frontend_components_heroes.HeroBestDuoPanel_Standout_partner_hero_on_the_same_team")}>
       <div className="flex flex-col gap-3">
         <Link
           to={`/hero/${top.heroId}`}
@@ -32,11 +33,9 @@ function HeroBestDuoPanel({ heroName, duos = [] }) {
           <div className="flex min-w-0 flex-col gap-0.5">
             <span className="font-valve-oracle text-[18px] text-primary">{top.name}</span>
             <span className="text-[13px] text-secondary">
-              {formatPercent(top.winRate)} together · {top.games} games
-            </span>
+              {formatPercent(top.winRate)}{__dlnsSiteText("frontend_components_heroes.HeroBestDuoPanel_together")}{top.games}{__dlnsSiteText("frontend_components_heroes.HeroBestDuoPanel_games")}</span>
             <span className="text-[12px] font-bold text-success">
-              {signedPoints(top.delta * 100)} pts vs {heroName} overall
-            </span>
+              {signedPoints(top.delta * 100)}{__dlnsSiteText("frontend_components_heroes.HeroBestDuoPanel_pts_vs")}{heroName}{__dlnsSiteText("frontend_components_heroes.HeroBestDuoPanel_overall")}</span>
           </div>
         </Link>
 
@@ -49,8 +48,7 @@ function HeroBestDuoPanel({ heroName, duos = [] }) {
             <HeroIcon name={duo.name} size="h-7 w-7" />
             <span className="text-primary">{duo.name}</span>
             <span className="ml-auto text-muted">
-              {formatPercent(duo.winRate)} · {duo.games}g
-            </span>
+              {formatPercent(duo.winRate)} · {duo.games}{__dlnsSiteText("frontend_components_heroes.HeroBestDuoPanel_g")}</span>
             <span className="w-[62px] text-right font-semibold text-success">
               {signedPoints(duo.delta * 100)}
             </span>

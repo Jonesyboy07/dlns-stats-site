@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import ErrorMessage from "../components/ErrorMessage";
@@ -300,10 +301,8 @@ export default function WeekPage() {
         </h1>
         <p className="text-[13px] text-secondary md:text-[14px]">
           {loading
-            ? "Loading…"
-            : `${formatLongDate(detail.stats?.first_match_time)} · ${brackets.length} region${
-                brackets.length === 1 ? "" : "s"
-              } · ${detail.matches?.length ?? 0} games`}
+            ? __dlnsSiteText("frontend_pages.WeekPage_Loading")
+            : __dlnsSiteText("frontend_pages.WeekPage_value1_value2_region_value3_value4_games", { value1: `${formatLongDate(detail.stats?.first_match_time)}`, value2: `${brackets.length}`, value3: `${brackets.length === 1 ? "" : "s"}`, value4: `${detail.matches?.length ?? 0}` })}
         </p>
 
         {!loading && <WeekLinks facts={weekFacts} />}
@@ -362,12 +361,9 @@ export default function WeekPage() {
           ) : pageTab === "o" ? (
             brackets.length === 0 ? (
               <section className="rounded-xl border border-border-light bg-card px-5 py-16 text-center shadow">
-                <p className="font-valve-oracle text-[18px] text-primary">
-                  No matches recorded yet
-                </p>
+                <p className="font-valve-oracle text-[18px] text-primary">{__dlnsSiteText("frontend_pages.WeekPage_No_matches_recorded_yet")}</p>
                 <p className="mt-1.5 text-[13px] text-muted">
-                  {eventTitle} #{weekNum} has no processed games.
-                </p>
+                  {eventTitle} #{weekNum}{__dlnsSiteText("frontend_pages.WeekPage_has_no_processed_games")}</p>
               </section>
             ) : (
               <>
@@ -411,9 +407,7 @@ export default function WeekPage() {
               <span className="font-valve-oracle text-[18px] text-primary">
                 {TAB_LABELS[pageTab]}
               </span>
-              <span className="text-[13px] text-muted">
-                Placeholder. Saved for a future feature.
-              </span>
+              <span className="text-[13px] text-muted">{__dlnsSiteText("frontend_pages.WeekPage_Placeholder_Saved_for_a_future_feature")}</span>
             </section>
           )}
         </main>
@@ -514,9 +508,7 @@ function WeekLink({ caption, value, href, title, lead, note, first }) {
           </span>
         ) : null}
         <span className="max-w-[320px] truncate">{value}</span>
-        <span aria-hidden="true" className="shrink-0 text-accent-light">
-          ↗
-        </span>
+        <span aria-hidden="true" className="shrink-0 text-accent-light">{__dlnsSiteText("frontend_pages.WeekPage")}</span>
         {note ? (
           <>
             <span aria-hidden="true" className="h-[3px] w-[3px] shrink-0 rounded-full bg-dim" />

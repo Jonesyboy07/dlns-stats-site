@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, Board, followDemo, formatDuration, formatStart, useHeroes } from './BracketAdmin.jsx';
 import HeroIcon from '../components/HeroIcon.jsx';
@@ -58,7 +59,7 @@ function BanLine({ bans, series, heroes, roundBased }) {
         label: `Round ${i + 1}`,
         bans: bans.filter((b) => b.order > i * perRound && b.order <= (i + 1) * perRound),
       })).filter((group) => group.bans.length)
-    : [{ label: 'Bans', bans }];
+    : [{ label: __dlnsSiteText("frontend_pages.BracketView_Bans"), bans }];
   return (
     <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-gray-300">
       {groups.map((group) => (
@@ -93,7 +94,7 @@ function DemoCell({ game, parsing, onParse }) {
       </span>
       {cell.canParse && onParse && (
         <button type="button" disabled={busy} onClick={() => onParse([game.match_id])} className={btnSmall}>
-          {busy ? 'Parsing…' : cell.tone === 'error' ? 'Retry' : 'Parse now'}
+          {busy ? __dlnsSiteText("frontend_pages.BracketView_Parsing") : cell.tone === 'error' ? __dlnsSiteText("frontend_pages.BracketView_Retry") : __dlnsSiteText("frontend_pages.BracketView_Parse_now")}
         </button>
       )}
     </div>
@@ -102,20 +103,20 @@ function DemoCell({ game, parsing, onParse }) {
 
 function GamesTable({ series, heroes, roundBased, parsing, onParse }) {
   const games = series.games || [];
-  if (!games.length) return <p className="text-xs text-gray-500">No games entered yet.</p>;
+  if (!games.length) return <p className="text-xs text-gray-500">{__dlnsSiteText("frontend_pages.BracketView_No_games_entered_yet")}</p>;
   return (
     <div className="scroll-thin overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
           <tr className="text-left text-xs uppercase tracking-wider text-gray-500">
-            <th className="py-1 pr-3 font-normal">Game</th>
-            <th className="py-1 pr-3 font-normal">Match ID</th>
-            <th className="py-1 pr-3 font-normal">Winner</th>
-            <th className="py-1 pr-3 font-normal">In stats</th>
-            <th className="py-1 pr-3 font-normal">Length</th>
-            <th className="py-1 pr-3 font-normal">Played</th>
-            <th className="py-1 pr-3 font-normal">Demo</th>
-            <th className="py-1 font-normal">VOD</th>
+            <th className="py-1 pr-3 font-normal">{__dlnsSiteText("frontend_pages.BracketView_Game")}</th>
+            <th className="py-1 pr-3 font-normal">{__dlnsSiteText("frontend_pages.BracketView_Match_ID")}</th>
+            <th className="py-1 pr-3 font-normal">{__dlnsSiteText("frontend_pages.BracketView_Winner")}</th>
+            <th className="py-1 pr-3 font-normal">{__dlnsSiteText("frontend_pages.BracketView_In_stats")}</th>
+            <th className="py-1 pr-3 font-normal">{__dlnsSiteText("frontend_pages.BracketView_Length")}</th>
+            <th className="py-1 pr-3 font-normal">{__dlnsSiteText("frontend_pages.BracketView_Played")}</th>
+            <th className="py-1 pr-3 font-normal">{__dlnsSiteText("frontend_pages.BracketView_Demo")}</th>
+            <th className="py-1 font-normal">{__dlnsSiteText("frontend_pages.BracketView_VOD")}</th>
           </tr>
         </thead>
         <tbody>
@@ -128,34 +129,33 @@ function GamesTable({ series, heroes, roundBased, parsing, onParse }) {
               <tr className={`border-t border-gray-700/50 ${voided ? 'opacity-50' : ''}`}>
                 <td className="py-1.5 pr-3 font-mono text-gray-300">
                   {i + 1}
-                  {voided && <span className="ml-1 text-[11px] text-orange-300">void</span>}
+                  {voided && <span className="ml-1 text-[11px] text-orange-300">{__dlnsSiteText("frontend_pages.BracketView_void")}</span>}
                 </td>
                 <td className="py-1.5 pr-3 font-mono">
                   {g.forfeit ? (
-                    <span className="text-gray-400">Forfeit</span>
+                    <span className="text-gray-400">{__dlnsSiteText("frontend_pages.BracketView_Forfeit")}</span>
                   ) : g.unavailable ? (
-                    <span className="text-yellow-300" title="Private or unfetchable: counted from the winner pick only">
-                      N/A{g.match_id ? ` · ${g.match_id}` : ''}
+                    <span className="text-yellow-300" title={__dlnsSiteText("frontend_pages.BracketView_Private_or_unfetchable_counted_from_the_winner_p")}>{__dlnsSiteText("frontend_pages.BracketView_N_A")}{g.match_id ? ` · ${g.match_id}` : ''}
                     </span>
                   ) : g.match_id ? (
                     <a href={`/match/${g.match_id}`} className="text-emerald-300 hover:underline">
                       {g.match_id}
                     </a>
                   ) : (
-                    <span className="text-gray-500">none</span>
+                    <span className="text-gray-500">{__dlnsSiteText("frontend_pages.BracketView_none")}</span>
                   )}
                 </td>
                 <td className="py-1.5 pr-3 text-gray-100">
-                  {g.winner ? teamName(series, g.winner) : <span className="text-gray-500">not picked</span>}
+                  {g.winner ? teamName(series, g.winner) : <span className="text-gray-500">{__dlnsSiteText("frontend_pages.BracketView_not_picked")}</span>}
                   {mismatch && (
-                    <div className="text-[11px] text-amber-300">Stats say {teamName(series, g.result)} won</div>
+                    <div className="text-[11px] text-amber-300">{__dlnsSiteText("frontend_pages.BracketView_Stats_say")}{teamName(series, g.result)}{__dlnsSiteText("frontend_pages.BracketView_won")}</div>
                   )}
                 </td>
                 <td className="py-1.5 pr-3">
                   {g.ingested ? (
-                    <span className="text-emerald-300">{g.forfeit || g.unavailable ? 'Result only' : 'Yes'}</span>
+                    <span className="text-emerald-300">{g.forfeit || g.unavailable ? __dlnsSiteText("frontend_pages.BracketView_Result_only") : __dlnsSiteText("frontend_pages.BracketView_Yes")}</span>
                   ) : (
-                    <span className="text-amber-300">Not yet</span>
+                    <span className="text-amber-300">{__dlnsSiteText("frontend_pages.BracketView_Not_yet")}</span>
                   )}
                 </td>
                 <td className="py-1.5 pr-3 font-mono text-gray-300">{formatDuration(g.duration_s) || '-'}</td>
@@ -165,9 +165,7 @@ function GamesTable({ series, heroes, roundBased, parsing, onParse }) {
                 </td>
                 <td className="py-1.5">
                   {g.vod ? (
-                    <a href={g.vod} target="_blank" rel="noreferrer" className="text-emerald-300 hover:underline">
-                      Link
-                    </a>
+                    <a href={g.vod} target="_blank" rel="noreferrer" className="text-emerald-300 hover:underline">{__dlnsSiteText("frontend_pages.BracketView_Link")}</a>
                   ) : (
                     <span className="text-gray-500">-</span>
                   )}
@@ -200,30 +198,30 @@ function SeriesDetail({ series, roundName, heroes, roundBased, parsing, onParse 
           {roundName} · <span className="font-mono text-gray-400">{series.id}</span>
         </h3>
         <div className="flex items-center gap-2 text-xs">
-          <span className="px-2 py-0.5 rounded bg-gray-700/60 text-gray-200">Bo{series.best_of}</span>
+          <span className="px-2 py-0.5 rounded bg-gray-700/60 text-gray-200">{__dlnsSiteText("frontend_pages.BracketView_Bo")}{series.best_of}</span>
           <span className={`px-2 py-0.5 rounded ${STATUS_STYLES[series.status] || STATUS_STYLES.pending}`}>{series.status}</span>
         </div>
       </div>
 
       <div className="flex flex-wrap items-baseline gap-3 text-lg">
-        <span className={series.winner === 'team_a' ? 'font-bold text-white' : 'text-gray-300'}>{series.team_a || 'TBD'}</span>
+        <span className={series.winner === 'team_a' ? 'font-bold text-white' : 'text-gray-300'}>{series.team_a || __dlnsSiteText("frontend_pages.BracketView_TBD")}</span>
         <span className="font-mono text-gray-400">
-          {scoreless ? 'vs' : `${series.score_a} - ${series.score_b}`}
+          {scoreless ? __dlnsSiteText("frontend_pages.BracketView_vs") : `${series.score_a} - ${series.score_b}`}
         </span>
-        <span className={series.winner === 'team_b' ? 'font-bold text-white' : 'text-gray-300'}>{series.team_b || 'TBD'}</span>
-        {series.winner_name && <span className="text-sm text-emerald-300">{series.winner_name} advance</span>}
+        <span className={series.winner === 'team_b' ? 'font-bold text-white' : 'text-gray-300'}>{series.team_b || __dlnsSiteText("frontend_pages.BracketView_TBD_2")}</span>
+        {series.winner_name && <span className="text-sm text-emerald-300">{series.winner_name}{__dlnsSiteText("frontend_pages.BracketView_advance")}</span>}
       </div>
 
       {dq && (
         <div className="text-sm rounded border-l-2 border-orange-400 bg-orange-900/20 px-3 py-2 text-orange-100">
-          {teamName(series, dq.team)} disqualified after game {dq.after_game}
-          {dq.reason ? `: ${dq.reason}` : ''}. Played games {dq.played_games === 'void' ? 'voided' : 'kept in stats'}.
+          {teamName(series, dq.team)}{__dlnsSiteText("frontend_pages.BracketView_disqualified_after_game")}{dq.after_game}
+          {dq.reason ? `: ${dq.reason}` : ''}{__dlnsSiteText("frontend_pages.BracketView_Played_games")}{dq.played_games === 'void' ? __dlnsSiteText("frontend_pages.BracketView_voided") : __dlnsSiteText("frontend_pages.BracketView_kept_in_stats")}.
         </div>
       )}
 
       {series.vod && (
         <div className="text-sm">
-          <span className="text-gray-400">Series VOD: </span>
+          <span className="text-gray-400">{__dlnsSiteText("frontend_pages.BracketView_Series_VOD")}</span>
           <a href={series.vod} target="_blank" rel="noreferrer" className="text-emerald-300 hover:underline break-all">
             {series.vod}
           </a>
@@ -241,11 +239,11 @@ function WaitingTable({ games, parsing, onParse, onPickEvent }) {
       <table className="w-full text-sm">
         <thead>
           <tr className="text-left text-xs uppercase tracking-wider text-gray-500">
-            <th className="py-1 pr-3 font-normal">Match ID</th>
-            <th className="py-1 pr-3 font-normal">Event</th>
-            <th className="py-1 pr-3 font-normal">Series</th>
-            <th className="py-1 pr-3 font-normal">Played</th>
-            <th className="py-1 font-normal">Demo</th>
+            <th className="py-1 pr-3 font-normal">{__dlnsSiteText("frontend_pages.BracketView_Match_ID_2")}</th>
+            <th className="py-1 pr-3 font-normal">{__dlnsSiteText("frontend_pages.BracketView_Event")}</th>
+            <th className="py-1 pr-3 font-normal">{__dlnsSiteText("frontend_pages.BracketView_Series")}</th>
+            <th className="py-1 pr-3 font-normal">{__dlnsSiteText("frontend_pages.BracketView_Played_2")}</th>
+            <th className="py-1 font-normal">{__dlnsSiteText("frontend_pages.BracketView_Demo_2")}</th>
           </tr>
         </thead>
         <tbody>
@@ -262,10 +260,10 @@ function WaitingTable({ games, parsing, onParse, onPickEvent }) {
                 </button>
               </td>
               <td className="py-1.5 pr-3 text-gray-300">
-                {g.team_a || 'TBD'} vs {g.team_b || 'TBD'}
+                {g.team_a || __dlnsSiteText("frontend_pages.BracketView_TBD_3")}{__dlnsSiteText("frontend_pages.BracketView_vs_2")}{g.team_b || __dlnsSiteText("frontend_pages.BracketView_TBD_4")}
                 <span className="text-xs text-gray-500">
                   {' · '}
-                  {g.round_name ? `${g.round_name}, ` : ''}game {g.game}
+                  {g.round_name ? `${g.round_name}, ` : ''}{__dlnsSiteText("frontend_pages.BracketView_game")}{g.game}
                 </span>
               </td>
               <td className="py-1.5 pr-3 text-gray-300 whitespace-nowrap">{formatStart(g.start_time) || '-'}</td>
@@ -290,8 +288,7 @@ function ParseJobLine({ job }) {
   if (!demo || demo.status === 'running') {
     return (
       <div className="text-xs rounded border border-gray-700/60 px-3 py-2 text-gray-300">
-        {demo?.message || job.message || 'Starting…'} About 25 seconds a game; you can leave this page.
-      </div>
+        {demo?.message || job.message || __dlnsSiteText("frontend_pages.BracketView_Starting")}{__dlnsSiteText("frontend_pages.BracketView_About_25_seconds_a_game_you_can_leave_this_page")}</div>
     );
   }
   return <div className="text-xs rounded border border-emerald-500/40 px-3 py-2 text-emerald-200">{demo.message}</div>;
@@ -300,9 +297,9 @@ function ParseJobLine({ job }) {
 function WaitingDemos({ overview, error, job, parsing, onParse, onCheckShare, checkNote, onPickEvent }) {
   const [showAll, setShowAll] = useState(false);
   if (error) {
-    return <section className={`${sectionCls} text-sm text-red-300`}>Could not load demo status: {error}</section>;
+    return <section className={`${sectionCls} text-sm text-red-300`}>{__dlnsSiteText("frontend_pages.BracketView_Could_not_load_demo_status")}{error}</section>;
   }
-  if (!overview) return <section className={`${sectionCls} text-sm text-gray-400`}>Loading demo status…</section>;
+  if (!overview) return <section className={`${sectionCls} text-sm text-gray-400`}>{__dlnsSiteText("frontend_pages.BracketView_Loading_demo_status")}</section>;
 
   const { arrived, rest } = splitWaiting(overview.waiting);
   const restShown = showAll ? rest : rest.slice(0, REST_PREVIEW);
@@ -312,17 +309,14 @@ function WaitingDemos({ overview, error, job, parsing, onParse, onCheckShare, ch
     <section className={sectionCls} aria-labelledby="demos-heading">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 id="demos-heading" className="text-lg font-semibold text-white">Waiting for demos</h2>
+          <h2 id="demos-heading" className="text-lg font-semibold text-white">{__dlnsSiteText("frontend_pages.BracketView_Waiting_for_demos")}</h2>
           <p className="text-xs text-gray-400 mt-1">{overviewSummary(overview)}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs text-gray-400">
-            Share checked {indexAge(index.built_at)}
-            {index.refreshing ? ' · checking now…' : ''}
+          <span className="text-xs text-gray-400">{__dlnsSiteText("frontend_pages.BracketView_Share_checked")}{indexAge(index.built_at)}
+            {index.refreshing ? __dlnsSiteText("frontend_pages.BracketView_checking_now") : ''}
           </span>
-          <button type="button" onClick={onCheckShare} disabled={index.refreshing} className={btnGhost}>
-            Check the share now
-          </button>
+          <button type="button" onClick={onCheckShare} disabled={index.refreshing} className={btnGhost}>{__dlnsSiteText("frontend_pages.BracketView_Check_the_share_now")}</button>
         </div>
       </div>
       {checkNote && <p className="text-xs text-gray-300">{checkNote}</p>}
@@ -331,30 +325,24 @@ function WaitingDemos({ overview, error, job, parsing, onParse, onCheckShare, ch
       {arrived.length > 0 ? (
         <div className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold text-sky-200">Replay on the share ({arrived.length})</h3>
+            <h3 className="text-sm font-semibold text-sky-200">{__dlnsSiteText("frontend_pages.BracketView_Replay_on_the_share")}{arrived.length})</h3>
             <button type="button" disabled={busy} onClick={() => onParse(parseAllIds(overview.waiting))} className={btnPrimary}>
-              {busy ? 'Parsing…' : `Parse all${arrived.length > MAX_PARSE_NOW ? ` (first ${MAX_PARSE_NOW})` : ` ${arrived.length}`}`}
+              {busy ? __dlnsSiteText("frontend_pages.BracketView_Parsing_2") : __dlnsSiteText("frontend_pages.BracketView_Parse_all_value1", { value1: `${arrived.length > MAX_PARSE_NOW ? ` (first ${MAX_PARSE_NOW})` : ` ${arrived.length}`}` })}
             </button>
           </div>
           <WaitingTable games={arrived} parsing={parsing} onParse={onParse} onPickEvent={onPickEvent} />
         </div>
       ) : (
-        <p className="text-sm text-gray-400">
-          No new replays on the share. When one is uploaded for a game below, it moves here with a Parse now button.
-        </p>
+        <p className="text-sm text-gray-400">{__dlnsSiteText("frontend_pages.BracketView_No_new_replays_on_the_share_When_one_is_uploaded")}</p>
       )}
 
       {rest.length > 0 && (
         <details className="space-y-2">
-          <summary className="cursor-pointer text-sm text-gray-300">Still without a demo ({rest.length})</summary>
-          <p className="text-xs text-gray-400">
-            Not on the replay share yet. Valve deletes its copies within weeks, so these keep their 5-minute snapshot
-            souls unless the replay is uploaded to the share.
-          </p>
+          <summary className="cursor-pointer text-sm text-gray-300">{__dlnsSiteText("frontend_pages.BracketView_Still_without_a_demo")}{rest.length})</summary>
+          <p className="text-xs text-gray-400">{__dlnsSiteText("frontend_pages.BracketView_Not_on_the_replay_share_yet_Valve_deletes_its_co")}</p>
           <WaitingTable games={restShown} parsing={parsing} onParse={onParse} onPickEvent={onPickEvent} />
           {rest.length > restShown.length && (
-            <button type="button" onClick={() => setShowAll(true)} className={btnGhost}>
-              Show all {rest.length}
+            <button type="button" onClick={() => setShowAll(true)} className={btnGhost}>{__dlnsSiteText("frontend_pages.BracketView_Show_all")}{rest.length}
             </button>
           )}
         </details>
@@ -486,14 +474,10 @@ export function BracketView() {
     <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-white">Submitted brackets</h1>
-          <p className="text-sm text-gray-400 mt-1">
-            Each event, its series and the games saved to them, and which games still need their replay demo parsed.
-          </p>
+          <h1 className="text-2xl font-bold text-white">{__dlnsSiteText("frontend_pages.BracketView_Submitted_brackets")}</h1>
+          <p className="text-sm text-gray-400 mt-1">{__dlnsSiteText("frontend_pages.BracketView_Each_event_its_series_and_the_games_saved_to_the")}</p>
         </div>
-        <a href="/admin/brackets/" className={btnGhost}>
-          Edit brackets
-        </a>
+        <a href="/admin/brackets/" className={btnGhost}>{__dlnsSiteText("frontend_pages.BracketView_Edit_brackets")}</a>
       </div>
 
       {error && <div className="text-sm text-red-300 rounded border border-red-500/40 px-3 py-2">{error}</div>}
@@ -510,10 +494,9 @@ export function BracketView() {
       />
 
       {loading ? (
-        <p className="text-sm text-gray-400">Loading…</p>
+        <p className="text-sm text-gray-400">{__dlnsSiteText("frontend_pages.BracketView_Loading")}</p>
       ) : !events.length ? (
-        <section className={`${sectionCls} text-sm text-gray-400`}>
-          No events yet. <a href="/admin/brackets/" className="text-emerald-300 hover:underline">Create one</a>.
+        <section className={`${sectionCls} text-sm text-gray-400`}>{__dlnsSiteText("frontend_pages.BracketView_No_events_yet")}<a href="/admin/brackets/" className="text-emerald-300 hover:underline">{__dlnsSiteText("frontend_pages.BracketView_Create_one")}</a>.
         </section>
       ) : (
         <select
@@ -525,7 +508,7 @@ export function BracketView() {
           {events.map((e) => (
             <option key={e.id} value={e.id}>
               {e.title}
-              {e.week != null ? ` · Week ${e.week}` : ''}
+              {e.week != null ? __dlnsSiteText("frontend_pages.BracketView_Week_value1", { value1: `${e.week}` }) : ''}
               {e.region ? ` · ${e.region}` : ''}
             </option>
           ))}
@@ -538,17 +521,16 @@ export function BracketView() {
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="text-lg font-semibold text-white">
                 {event.title}
-                {event.week != null ? ` · Week ${event.week}` : ''}
+                {event.week != null ? __dlnsSiteText("frontend_pages.BracketView_Week_value1_2", { value1: `${event.week}` }) : ''}
                 {event.region ? ` · ${event.region}` : ''}
               </h2>
               <span className="text-xs text-gray-400">{FORMAT_NAMES[event.format] || event.format}</span>
             </div>
             {final?.winner_name && (
-              <p className="text-sm text-emerald-300">
-                Champion: <b>{final.winner_name}</b>
+              <p className="text-sm text-emerald-300">{__dlnsSiteText("frontend_pages.BracketView_Champion")}<b>{final.winner_name}</b>
               </p>
             )}
-            <p className="text-xs text-gray-400">Click a series to jump to its games.</p>
+            <p className="text-xs text-gray-400">{__dlnsSiteText("frontend_pages.BracketView_Click_a_series_to_jump_to_its_games")}</p>
             <Board event={event} selectedId="" onSelect={jumpTo} />
           </section>
 
@@ -567,7 +549,7 @@ export function BracketView() {
           </div>
 
           <details className={sectionCls}>
-            <summary className="cursor-pointer text-sm text-gray-300">Raw data (as computed from brackets.json and the DB)</summary>
+            <summary className="cursor-pointer text-sm text-gray-300">{__dlnsSiteText("frontend_pages.BracketView_Raw_data_as_computed_from_brackets_json_and_the_")}</summary>
             <pre className="scroll-thin text-xs text-gray-300 overflow-x-auto max-h-[32rem]">{JSON.stringify(event, null, 2)}</pre>
           </details>
         </>

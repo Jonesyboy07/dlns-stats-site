@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 import ErrorMessage from "../ErrorMessage";
 import usePanelData from "../player/usePanelData";
@@ -16,9 +17,9 @@ const heroNameFrom = (heroes, id) => (id ? heroes?.[id]?.name || heroes?.[id] ||
 function HeroSelection({ heroes }) {
   const { data, loading, error, reload } = usePanelData(`/db/stats/hero-selection${EVENT_QUERY}`);
   if (error) return <ErrorMessage message={error} onRetry={reload} />;
-  if (loading) return <p className="text-sm text-dim">Loading…</p>;
+  if (loading) return <p className="text-sm text-dim">{__dlnsSiteText("frontend_components_stats.LegacyStatsTab_Loading")}</p>;
   const rows = data?.heroes ?? [];
-  if (!rows.length) return <p className="text-sm text-dim">No hero selection data available.</p>;
+  if (!rows.length) return <p className="text-sm text-dim">{__dlnsSiteText("frontend_components_stats.LegacyStatsTab_No_hero_selection_data_available")}</p>;
 
   return (
     <div className="rounded-xl border border-border-light bg-card p-6 text-secondary">
@@ -26,10 +27,10 @@ function HeroSelection({ heroes }) {
         <table className="w-full border-separate border-spacing-y-2">
           <thead>
             <tr className="text-xs uppercase tracking-widest text-dim">
-              <th className="pb-2 text-left font-semibold">Hero</th>
-              <th className="hidden pb-2 text-left font-semibold sm:table-cell">Picks</th>
-              <th className="hidden pb-2 text-left font-semibold sm:table-cell">Win Rate</th>
-              <th className="pb-2 text-left font-semibold">Popularity</th>
+              <th className="pb-2 text-left font-semibold">{__dlnsSiteText("frontend_components_stats.LegacyStatsTab_Hero")}</th>
+              <th className="hidden pb-2 text-left font-semibold sm:table-cell">{__dlnsSiteText("frontend_components_stats.LegacyStatsTab_Picks")}</th>
+              <th className="hidden pb-2 text-left font-semibold sm:table-cell">{__dlnsSiteText("frontend_components_stats.LegacyStatsTab_Win_Rate")}</th>
+              <th className="pb-2 text-left font-semibold">{__dlnsSiteText("frontend_components_stats.LegacyStatsTab_Popularity")}</th>
             </tr>
           </thead>
           <tbody>
@@ -41,8 +42,7 @@ function HeroSelection({ heroes }) {
                   <td className="py-2 pr-4">
                     <div className="font-semibold text-primary">{heroNameFrom(heroes, hero.hero_id)}</div>
                     <div className="mt-1 text-xs text-dim sm:hidden">
-                      {hero.pick_count} picks • {winRate.toFixed(1)}% wins
-                    </div>
+                      {hero.pick_count}{__dlnsSiteText("frontend_components_stats.LegacyStatsTab_picks")}{winRate.toFixed(1)}{__dlnsSiteText("frontend_components_stats.LegacyStatsTab_wins")}</div>
                   </td>
                   <td className="hidden py-2 pr-4 sm:table-cell">
                     <span className="inline-flex min-w-14 justify-center rounded-full border border-border-light bg-badge-bg px-3 py-1 text-xs font-semibold text-secondary">
@@ -83,10 +83,7 @@ export default function LegacyStatsTab() {
 
   return (
     <section className="flex flex-col gap-4">
-      <p className="text-[13px] text-dim">
-        This tab still covers every Night Shift week and both regions. The Period and Region filters apply to the
-        headline, Overview, Records and Leaderboards for now.
-      </p>
+      <p className="text-[13px] text-dim">{__dlnsSiteText("frontend_components_stats.LegacyStatsTab_This_tab_still_covers_every_Night_Shift_week_")}</p>
       <HeroSelection heroes={heroes} />
     </section>
   );

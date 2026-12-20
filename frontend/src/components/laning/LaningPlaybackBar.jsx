@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 /**
  * The laning tab's transport: play/pause, the scrubber with its kill markers, the clock
  * and the speed buttons.
@@ -61,14 +62,14 @@ export default function LaningPlaybackBar({
       className={`flex flex-wrap items-center gap-5 rounded-xl border border-border-light bg-card px-5 py-3 shadow-[0_1px_3px_rgb(0_0_0/0.3),0_1px_2px_rgb(0_0_0/0.2)] ${className}`}
     >
       <Button onClick={onTogglePlay} disabled={!endS}>
-        {playing ? "Pause" : "Play"}
+        {playing ? __dlnsSiteText("frontend_components_laning.LaningPlaybackBar_Pause") : __dlnsSiteText("frontend_components_laning.LaningPlaybackBar_Play")}
       </Button>
 
       <div
         ref={trackRef}
         role="slider"
         tabIndex={0}
-        aria-label="Laning time"
+        aria-label={__dlnsSiteText("frontend_components_laning.LaningPlaybackBar_Laning_time")}
         aria-valuemin={0}
         aria-valuemax={Math.round(endS ?? 0)}
         aria-valuenow={Math.round(time ?? 0)}

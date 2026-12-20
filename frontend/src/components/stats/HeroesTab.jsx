@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React, { useMemo } from "react";
 import { Link } from "react-router-dom";
 import Button from "../Button";
@@ -16,13 +17,13 @@ const ROW_GRID =
 const LOWER_GRID = "grid items-start gap-3.5 md:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]";
 
 const COLUMNS = [
-  { key: "hero", label: "Hero", align: "left" },
-  { key: "picks", label: "Picks", desktopOnly: true },
-  { key: "pick", label: "Pick %" },
-  { key: "bans", label: "Bans", desktopOnly: true },
-  { key: "ban", label: "Ban %", desktopOnly: true },
-  { key: "contest", label: "Contest %", mobileLabel: "Contest", title: "Picked or banned, % of games" },
-  { key: "win", label: "Win %" },
+  { key: "hero", label: __dlnsSiteText("frontend_components_stats.HeroesTab_Hero"), align: "left" },
+  { key: "picks", label: __dlnsSiteText("frontend_components_stats.HeroesTab_Picks"), desktopOnly: true },
+  { key: "pick", label: __dlnsSiteText("frontend_components_stats.HeroesTab_Pick") },
+  { key: "bans", label: __dlnsSiteText("frontend_components_stats.HeroesTab_Bans"), desktopOnly: true },
+  { key: "ban", label: __dlnsSiteText("frontend_components_stats.HeroesTab_Ban"), desktopOnly: true },
+  { key: "contest", label: __dlnsSiteText("frontend_components_stats.HeroesTab_Contest"), mobileLabel: "Contest", title: __dlnsSiteText("frontend_components_stats.HeroesTab_Picked_or_banned_of_games") },
+  { key: "win", label: __dlnsSiteText("frontend_components_stats.HeroesTab_Win") },
 ];
 
 const SORT_NAMES = {
@@ -101,7 +102,7 @@ function HeroMetaTable({ rows, games, sort, onSort }) {
   const subtitle = `${rows.length} heroes · ${games} games · sorted by ${SORT_NAMES[sort.column]} · click a row to open the hero`;
 
   return (
-    <SectionCard title="Hero meta" subtitle={subtitle}>
+    <SectionCard title={__dlnsSiteText("frontend_components_stats.HeroesTab_Hero_meta_2")} subtitle={subtitle}>
       <div className="-mx-3 flex flex-col gap-0.5">
         <div className={`${ROW_GRID} items-center px-3 pb-2 text-[11px] font-semibold tracking-[0.05em]`}>
           {COLUMNS.map((column) => (
@@ -139,7 +140,7 @@ function MoverList({ title, movers, className }) {
     <div className="flex min-w-0 flex-col gap-2">
       <span className={`text-[11px] font-semibold uppercase tracking-[0.05em] ${className}`}>{title}</span>
       {movers.length === 0 ? (
-        <span className="text-[13px] text-dim">None</span>
+        <span className="text-[13px] text-dim">{__dlnsSiteText("frontend_components_stats.HeroesTab_None")}</span>
       ) : (
         movers.map((mover) => (
           <Link
@@ -160,14 +161,14 @@ function MoverList({ title, movers, className }) {
 
 function RisersFallers({ movers, previousWeek }) {
   return (
-    <SectionCard title="Risers & fallers" subtitle={`Change in pick % vs week ${previousWeek}`}>
+    <SectionCard title={__dlnsSiteText("frontend_components_stats.HeroesTab_Risers_fallers_2")} subtitle={`Change in pick % vs week ${previousWeek}`}>
       {movers ? (
         <div className="grid grid-cols-2 gap-[18px]">
-          <MoverList title="▲ Rising" movers={movers.rising} className="text-success" />
-          <MoverList title="▼ Falling" movers={movers.falling} className="text-danger-text" />
+          <MoverList title={__dlnsSiteText("frontend_components_stats.HeroesTab_Rising")} movers={movers.rising} className="text-success" />
+          <MoverList title={__dlnsSiteText("frontend_components_stats.HeroesTab_Falling")} movers={movers.falling} className="text-danger-text" />
         </div>
       ) : (
-        <p className="py-4 text-center text-[13px] text-dim">Needs at least two weeks</p>
+        <p className="py-4 text-center text-[13px] text-dim">{__dlnsSiteText("frontend_components_stats.HeroesTab_Needs_at_least_two_weeks")}</p>
       )}
     </SectionCard>
   );
@@ -179,9 +180,9 @@ function MostBanned({ rows, totalBans, games }) {
   const top = mostBanned(rows);
   const max = top[0]?.bans || 1;
   return (
-    <SectionCard title="Most banned" subtitle={`${totalBans} bans across ${games} games`}>
+    <SectionCard title={__dlnsSiteText("frontend_components_stats.HeroesTab_Most_banned")} subtitle={`${totalBans} bans across ${games} games`}>
       {top.length === 0 ? (
-        <p className="py-4 text-center text-[13px] text-dim">No bans recorded for these games.</p>
+        <p className="py-4 text-center text-[13px] text-dim">{__dlnsSiteText("frontend_components_stats.HeroesTab_No_bans_recorded_for_these_games")}</p>
       ) : (
         <ol className="flex flex-col gap-2">
           {top.map((hero, i) => (
@@ -215,7 +216,7 @@ function Pulse({ className }) {
 function HeroesSkeleton({ weeksText }) {
   return (
     <div className="flex flex-col gap-3.5" aria-hidden="true">
-      <SectionCard title="Hero meta" subtitle={weeksText ? `Loading ${weeksText.toLowerCase()}…` : "Loading…"}>
+      <SectionCard title={__dlnsSiteText("frontend_components_stats.HeroesTab_Hero_meta")} subtitle={weeksText ? `Loading ${weeksText.toLowerCase()}…` : __dlnsSiteText("frontend_components_stats.HeroesTab_Loading")}>
         <div className="flex flex-col gap-3">
           {Array.from({ length: 10 }, (_, i) => (
             <div key={i} className="flex items-center gap-3">
@@ -226,12 +227,12 @@ function HeroesSkeleton({ weeksText }) {
         </div>
       </SectionCard>
       <div className={LOWER_GRID}>
-        <SectionCard title="Pick rate vs win rate">
+        <SectionCard title={__dlnsSiteText("frontend_components_stats.HeroesTab_Pick_rate_vs_win_rate")}>
           <div className="flex h-[300px] items-center justify-center rounded-lg bg-table md:h-[460px]">
             <Pulse className="h-4 w-48" />
           </div>
         </SectionCard>
-        <SectionCard title="Risers & fallers">
+        <SectionCard title={__dlnsSiteText("frontend_components_stats.HeroesTab_Risers_fallers")}>
           <div className="flex flex-col gap-3">
             {Array.from({ length: 5 }, (_, i) => (
               <Pulse key={i} className="h-5 w-full" />
@@ -249,16 +250,13 @@ function NoMatches({ region, weeksText, onLatest, onAllRegions }) {
   return (
     <SectionCard>
       <div className="flex flex-col items-center gap-2.5 px-3 py-12 text-center">
-        <span className="font-valve-oracle text-[22px] font-semibold text-primary">No matches for these filters</span>
-        <span className="max-w-[440px] text-pretty leading-normal text-muted">
-          No {where}games have been processed for {when} yet.{" "}
-          {region === "All" ? "Widen the week range." : "Widen the week range or switch region."}
+        <span className="font-valve-oracle text-[22px] font-semibold text-primary">{__dlnsSiteText("frontend_components_stats.HeroesTab_No_matches_for_these_filters")}</span>
+        <span className="max-w-[440px] text-pretty leading-normal text-muted">{__dlnsSiteText("frontend_components_stats.HeroesTab_No")}{where}{__dlnsSiteText("frontend_components_stats.HeroesTab_games_have_been_processed_for")}{when}{__dlnsSiteText("frontend_components_stats.HeroesTab_yet")}{" "}
+          {region === "All" ? __dlnsSiteText("frontend_components_stats.HeroesTab_Widen_the_week_range") : __dlnsSiteText("frontend_components_stats.HeroesTab_Widen_the_week_range_or_switch_region")}
         </span>
         <div className="mt-2 flex flex-wrap justify-center gap-2">
-          <Button variant="accent" onClick={onLatest}>
-            Go to latest weeks
-          </Button>
-          {region !== "All" && <Button onClick={onAllRegions}>Show all regions</Button>}
+          <Button variant="accent" onClick={onLatest}>{__dlnsSiteText("frontend_components_stats.HeroesTab_Go_to_latest_weeks")}</Button>
+          {region !== "All" && <Button onClick={onAllRegions}>{__dlnsSiteText("frontend_components_stats.HeroesTab_Show_all_regions")}</Button>}
         </div>
       </div>
     </SectionCard>
@@ -284,7 +282,7 @@ export default function HeroesTab({ query, region, weeksText, sort, onSort, onLa
   }
 
   return (
-    <section className="flex flex-col gap-3.5" aria-label="Heroes">
+    <section className="flex flex-col gap-3.5" aria-label={__dlnsSiteText("frontend_components_stats.HeroesTab_Heroes")}>
       <HeroMetaTable rows={rows} games={games} sort={sort} onSort={onSort} />
       <div className={LOWER_GRID}>
         <div className="min-w-0">

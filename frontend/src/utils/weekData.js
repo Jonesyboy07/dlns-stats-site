@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "./siteText.js";
 /**
  * Derivations for the merged Night Shift week page (`/week/:n`).
  *
@@ -16,12 +17,12 @@
 export const REGION_ORDER = ["NA", "EU"];
 
 export const WEEK_STATS = [
-  { key: "k", label: "Kills", column: "kills" },
-  { key: "a", label: "Assists", column: "assists" },
-  { key: "d", label: "Deaths", column: "deaths" },
-  { key: "obj", label: "Obj Damage", column: "player_damage" },
-  { key: "heal", label: "Healing", column: "player_healing" },
-  { key: "souls", label: "Souls", column: "net_worth" },
+  { key: "k", label: __dlnsSiteText("frontend_utils.weekData_Kills"), column: "kills" },
+  { key: "a", label: __dlnsSiteText("frontend_utils.weekData_Assists"), column: "assists" },
+  { key: "d", label: __dlnsSiteText("frontend_utils.weekData_Deaths"), column: "deaths" },
+  { key: "obj", label: __dlnsSiteText("frontend_utils.weekData_Obj_Damage"), column: "player_damage" },
+  { key: "heal", label: __dlnsSiteText("frontend_utils.weekData_Healing"), column: "player_healing" },
+  { key: "souls", label: __dlnsSiteText("frontend_utils.weekData_Souls"), column: "net_worth" },
 ];
 
 export const LEADERBOARD_PREVIEW = 8;

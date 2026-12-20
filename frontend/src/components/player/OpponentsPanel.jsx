@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import ErrorMessage from "../ErrorMessage";
@@ -9,8 +10,8 @@ import usePanelData from "./usePanelData";
 import { formatPercent } from "../../utils/format";
 
 const MODES = [
-  { id: "players", label: "Players" },
-  { id: "teams", label: "Teams" },
+  { id: "players", label: __dlnsSiteText("frontend_components_player.OpponentsPanel_Players") },
+  { id: "teams", label: __dlnsSiteText("frontend_components_player.OpponentsPanel_Teams") },
 ];
 /** One win against a hero is not evidence, so a record needs this many games. */
 const MIN_GAMES = 3;
@@ -78,33 +79,31 @@ export default function OpponentsPanel({ accountId }) {
 
   return (
     <Panel
-      title="Opponents"
+      title={__dlnsSiteText("frontend_components_player.OpponentsPanel_Opponents")}
       subtitle={`Best and worst records · min ${MIN_GAMES} games against`}
-      action={<SegmentedControl options={MODES} value={mode} onChange={setMode} label="Opponent type" />}
+      action={<SegmentedControl options={MODES} value={mode} onChange={setMode} label={__dlnsSiteText("frontend_components_player.OpponentsPanel_Opponent_type")} />}
     >
       {error ? (
         <ErrorMessage message={error} onRetry={reload} />
       ) : loading && !data ? (
         <LoadingSkeleton variant="list-item" count={5} />
       ) : empty ? (
-        <p className="text-sm text-muted">No opponents on record yet.</p>
+        <p className="text-sm text-muted">{__dlnsSiteText("frontend_components_player.OpponentsPanel_No_opponents_on_record_yet")}</p>
       ) : groups.rated === 0 ? (
-        <p className="text-[12px] text-dim">
-          Not enough games — a record needs {MIN_GAMES}+ games against, and none of the{" "}
-          {rows.length} faced qualify yet.
-        </p>
+        <p className="text-[12px] text-dim">{__dlnsSiteText("frontend_components_player.OpponentsPanel_Not_enough_games_a_record_needs")}{MIN_GAMES}{__dlnsSiteText("frontend_components_player.OpponentsPanel_games_against_and_none_of_the")}{" "}
+          {rows.length}{__dlnsSiteText("frontend_components_player.OpponentsPanel_faced_qualify_yet")}</p>
       ) : (
         <div className="flex flex-col gap-3">
           {[
-            { id: "best", label: "Best records", className: "text-success", items: groups.best },
-            { id: "worst", label: "Worst records", className: "text-danger-text", items: groups.worst },
+            { id: "best", label: __dlnsSiteText("frontend_components_player.OpponentsPanel_Best_records"), className: "text-success", items: groups.best },
+            { id: "worst", label: __dlnsSiteText("frontend_components_player.OpponentsPanel_Worst_records"), className: "text-danger-text", items: groups.worst },
           ].map((group) => (
             <div key={group.id} className="flex flex-col gap-0.5">
               <span className={`text-[10px] uppercase tracking-[.06em] ${group.className}`}>
                 {group.label}
               </span>
               {group.items.length === 0 ? (
-                <span className="text-[12px] text-dim">Nobody left after the best three.</span>
+                <span className="text-[12px] text-dim">{__dlnsSiteText("frontend_components_player.OpponentsPanel_Nobody_left_after_the_best_three")}</span>
               ) : (
                 group.items.map(renderRow)
               )}
@@ -113,9 +112,7 @@ export default function OpponentsPanel({ accountId }) {
 
           {mode === "teams" && data?.unresolved_games > 0 && (
             <span className="text-[11px] text-dim">
-              {data.unresolved_games} game{data.unresolved_games === 1 ? "" : "s"} had no
-              opponent team recorded, so they are in neither list.
-            </span>
+              {data.unresolved_games}{__dlnsSiteText("frontend_components_player.OpponentsPanel_game")}{data.unresolved_games === 1 ? "" : __dlnsSiteText("frontend_components_player.OpponentsPanel_s")}{__dlnsSiteText("frontend_components_player.OpponentsPanel_had_no_opponent_team_recorded_so_they_are_in_")}</span>
           )}
         </div>
       )}

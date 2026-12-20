@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 /**
  * The timeline's header: the section title, the scoreline at the current second, the
  * soul lead, the share button -- and the turning points that let a reader jump to the
@@ -46,13 +47,12 @@ function TeamScore({ team, teamName, kills, souls, alive, align = "left" }) {
       </span>
       <span className={`text-[12px] text-muted ${MONO}`}>
         {`${soulsText} · `}
-        {alive ?? 0} alive
-      </span>
+        {alive ?? 0}{__dlnsSiteText("frontend_components.TimelineHeader_alive")}</span>
       <span className="flex items-baseline gap-1.5">
         <span className="font-valve-pulp text-[44px] font-bold leading-none" style={{ color }}>
           {kills ?? 0}
         </span>
-        <span className={LABEL}>Kills</span>
+        <span className={LABEL}>{__dlnsSiteText("frontend_components.TimelineHeader_Kills")}</span>
       </span>
     </div>
   );
@@ -77,10 +77,8 @@ function SoulsSourceBadge({ source, intervalS }) {
     return (
       <span
         className="rounded border border-border-light px-1.5 py-0.5 text-[11px] text-muted"
-        title="Souls, assists and fight stats are read from the parsed replay, every second."
-      >
-        Souls: every second
-      </span>
+        title={__dlnsSiteText("frontend_components.TimelineHeader_Souls_assists_and_fight_stats_are_read_from_t")}
+      >{__dlnsSiteText("frontend_components.TimelineHeader_Souls_every_second")}</span>
     );
   }
   if (source !== "snapshot") return null;
@@ -93,8 +91,7 @@ function SoulsSourceBadge({ source, intervalS }) {
         (spacing ? `, taken ${spacing}` : "") +
         ". Each figure is the latest snapshot at or before the playhead, not a per-second value."
       }
-    >
-      Souls: snapshots{spacing ? `, ${spacing}` : ""}
+    >{__dlnsSiteText("frontend_components.TimelineHeader_Souls_snapshots")}{spacing ? `, ${spacing}` : ""}
     </span>
   );
 }
@@ -145,9 +142,8 @@ function TurningPointChip({ point, active, teamName, onSelect, onHover }) {
     >
       <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: color }} />
       <span className={`text-muted ${MONO}`}>{clock(point.endS)}</span>
-      <span className="font-semibold text-primary">+{formatCompact(point.swingSouls)} swing</span>
-      <span className="font-semibold" style={{ color: TEAM_TEXT[point.team] ?? color }}>
-        to {teamName}
+      <span className="font-semibold text-primary">+{formatCompact(point.swingSouls)}{__dlnsSiteText("frontend_components.TimelineHeader_swing")}</span>
+      <span className="font-semibold" style={{ color: TEAM_TEXT[point.team] ?? color }}>{__dlnsSiteText("frontend_components.TimelineHeader_to")}{teamName}
       </span>
     </button>
   );
@@ -211,7 +207,7 @@ export default function TimelineHeader({
     <div className={`rounded-lg border border-border bg-table px-4 py-3.5 ${className}`}>
       {/* Section label, match meta and the two actions. */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <span className={LABEL}>Timeline</span>
+        <span className={LABEL}>{__dlnsSiteText("frontend_components.TimelineHeader_Timeline")}</span>
         {meta ? <span className={`text-[12px] text-muted ${MONO}`}>{meta}</span> : null}
         <SoulsSourceBadge source={soulsSource} intervalS={snapshot?.intervalS ?? null} />
         <div className="ml-auto flex items-center gap-2">
@@ -223,15 +219,14 @@ export default function TimelineHeader({
               onClick={() => onToggleSpoiler(!spoilerSafe)}
               title={
                 spoilerSafe
-                  ? "Spoiler-safe is on: turning points stay hidden until revealed"
-                  : "Turn spoiler-safe on to hide results while you watch the match play out"
+                  ? __dlnsSiteText("frontend_components.TimelineHeader_Spoiler_safe_is_on_turning_points_stay_hidden")
+                  : __dlnsSiteText("frontend_components.TimelineHeader_Turn_spoiler_safe_on_to_hide_results_while_yo")
               }
-            >
-              Spoiler-safe: {spoilerSafe ? "on" : "off"}
+            >{__dlnsSiteText("frontend_components.TimelineHeader_Spoiler_safe")}{spoilerSafe ? __dlnsSiteText("frontend_components.TimelineHeader_on") : __dlnsSiteText("frontend_components.TimelineHeader_off")}
             </Button>
           ) : null}
-          <Button size="xs" onClick={copyLink} title="Copy a link that opens at this moment">
-            {copied ? `Copied ?t=${matchTimeParam(t)}` : `Copy link at ${clock(t)}`}
+          <Button size="xs" onClick={copyLink} title={__dlnsSiteText("frontend_components.TimelineHeader_Copy_a_link_that_opens_at_this_moment")}>
+            {copied ? __dlnsSiteText("frontend_components.TimelineHeader_Copied_t_value1", { value1: `${matchTimeParam(t)}` }) : __dlnsSiteText("frontend_components.TimelineHeader_Copy_link_at_value1", { value1: `${clock(t)}` })}
           </Button>
         </div>
       </div>
@@ -253,8 +248,8 @@ export default function TimelineHeader({
           {lead == null ? (
             <span className="text-[12px] text-muted">
               {snapshots && snapshot?.firstS != null
-                ? `No souls snapshot yet · first at ${clock(snapshot.firstS)}`
-                : "No soul data for this match"}
+                ? __dlnsSiteText("frontend_components.TimelineHeader_No_souls_snapshot_yet_first_at_value1", { value1: `${clock(snapshot.firstS)}` })
+                : __dlnsSiteText("frontend_components.TimelineHeader_No_soul_data_for_this_match")}
             </span>
           ) : (
             <>
@@ -262,11 +257,11 @@ export default function TimelineHeader({
                 className="font-valve-pulp text-[26px] font-bold leading-none"
                 style={{ color: leader == null ? "var(--color-muted)" : TEAM_TEXT[leader] }}
               >
-                {even ? "Even" : formatCompact(Math.abs(lead))}
+                {even ? __dlnsSiteText("frontend_components.TimelineHeader_Even") : formatCompact(Math.abs(lead))}
               </span>
               <span className="text-[11px] text-muted">
-                {even ? "Souls level" : `${teamName(leader)} soul lead`}
-                {snapshots && snapshot?.asOfS != null ? ` · ${clock(snapshot.asOfS)} snapshot` : ""}
+                {even ? __dlnsSiteText("frontend_components.TimelineHeader_Souls_level") : __dlnsSiteText("frontend_components.TimelineHeader_value1_soul_lead", { value1: `${teamName(leader)}` })}
+                {snapshots && snapshot?.asOfS != null ? __dlnsSiteText("frontend_components.TimelineHeader_value1_snapshot", { value1: `${clock(snapshot.asOfS)}` }) : ""}
               </span>
               <TugBar lead={lead} scale={scale} teamNames={teamNames} />
             </>
@@ -286,22 +281,15 @@ export default function TimelineHeader({
       {/* Turning points: the biggest lead swings, or why there are none. */}
       {showTurningPoints ? (
         <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border pt-3">
-          <span className={LABEL}>Turning points</span>
+          <span className={LABEL}>{__dlnsSiteText("frontend_components.TimelineHeader_Turning_points")}</span>
           {snapshots ? (
-            <span className="text-[12px] text-muted">
-              Turning points need souls every second, from a parsed replay. This match only has
-              snapshots, minutes apart.
-            </span>
+            <span className="text-[12px] text-muted">{__dlnsSiteText("frontend_components.TimelineHeader_Turning_points_need_souls_every_second_from_a")}</span>
           ) : souls == null ? (
-            <span className="text-[12px] text-muted">
-              Turning points need soul snapshots, which weren't recorded for this match.
-            </span>
+            <span className="text-[12px] text-muted">{__dlnsSiteText("frontend_components.TimelineHeader_Turning_points_need_soul_snapshots_which_were")}</span>
           ) : chipsHidden ? (
             <>
-              <span className="text-[12px] text-muted">Hidden while spoiler-safe is on.</span>
-              <Button size="xs" variant="ghost" onClick={() => setChipsRevealed(true)}>
-                Show anyway
-              </Button>
+              <span className="text-[12px] text-muted">{__dlnsSiteText("frontend_components.TimelineHeader_Hidden_while_spoiler_safe_is_on")}</span>
+              <Button size="xs" variant="ghost" onClick={() => setChipsRevealed(true)}>{__dlnsSiteText("frontend_components.TimelineHeader_Show_anyway")}</Button>
             </>
           ) : (
             turningPoints.map((point) => (

@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 import React, { useState } from "react";
 import { cdnImage } from "../utils/cdn";
 import ItemTooltip from "./items/ItemTooltip";
@@ -33,7 +34,7 @@ function ItemIcon({
   const image =
     !src || failedSrc === src ? (
       <span
-        title={itemId ? undefined : name || "Unknown item"}
+        title={itemId ? undefined : name || __dlnsSiteText("frontend_components.ItemIcon_Unknown_item")}
         className={`${size} flex shrink-0 items-center justify-center rounded border border-dashed border-gray-600 text-[10px] font-semibold uppercase text-gray-600 ${className}`}
       >
         {name ? name[0] : ""}

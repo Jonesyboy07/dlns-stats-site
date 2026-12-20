@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 /**
  * The timeline's rosters: one row per team, six chips each, reading the current second.
  *
@@ -90,7 +91,7 @@ function PlayerChip({ player, selected, onToggle, heroName }) {
                 player.dead ? "text-danger-text" : player.soulsFrom === "snapshot" ? "text-muted" : "text-primary"
               }`}
             >
-              {player.dead ? "Respawn" : formatCompact(player.souls)}
+              {player.dead ? __dlnsSiteText("frontend_components.TimelineRoster_Respawn") : formatCompact(player.souls)}
             </span>
           ) : null}
         </span>
@@ -161,20 +162,15 @@ export default function TimelineRoster({
 
       <div className="flex flex-wrap items-center gap-3 pl-[102px]">
         {soulsSource === "snapshot" ? (
-          <span className="text-[11px] text-amber-200/80">
-            Souls are from the last stats snapshot{minutes ? ` (taken about every ${minutes} min)` : ""}, not second by second:
-            this match's replay hasn't been parsed.
-          </span>
+          <span className="text-[11px] text-amber-200/80">{__dlnsSiteText("frontend_components.TimelineRoster_Souls_are_from_the_last_stats_snapshot")}{minutes ? __dlnsSiteText("frontend_components.TimelineRoster_taken_about_every_value1_min", { value1: `${minutes}` }) : ""}{__dlnsSiteText("frontend_components.TimelineRoster_not_second_by_second_this_match_s_replay_hasn")}</span>
         ) : null}
         <span className="text-[11px] text-muted">
           {hasSelection
-            ? "Selected players have their own lane; their item buys are merged into All events."
-            : "Select a player to add their lane and narrow the feed and map to them."}
+            ? __dlnsSiteText("frontend_components.TimelineRoster_Selected_players_have_their_own_lane_their_it")
+            : __dlnsSiteText("frontend_components.TimelineRoster_Select_a_player_to_add_their_lane_and_narrow_")}
         </span>
         {hasSelection && onClear ? (
-          <Button variant="ghost" size="xs" onClick={onClear}>
-            Clear
-          </Button>
+          <Button variant="ghost" size="xs" onClick={onClear}>{__dlnsSiteText("frontend_components.TimelineRoster_Clear")}</Button>
         ) : null}
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
@@ -80,8 +81,8 @@ export default function Search() {
     <div className="bg-panel text-white p-8">
       <div className="max-w-3xl mx-auto space-y-6">
         <header>
-          <h1 className="text-3xl font-bold">Search</h1>
-          <p className="text-slate-300 mt-2">Find players by name, or jump straight to a match by ID.</p>
+          <h1 className="text-3xl font-bold">{__dlnsSiteText("frontend_pages.Search_Search")}</h1>
+          <p className="text-slate-300 mt-2">{__dlnsSiteText("frontend_pages.Search_Find_players_by_name_or_jump_straight_to_a_match_by_I")}</p>
         </header>
 
         <form onSubmit={onSubmit} className="flex gap-2">
@@ -89,29 +90,24 @@ export default function Search() {
             type="search"
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
-            placeholder="Match ID or player name"
+            placeholder={__dlnsSiteText("frontend_pages.Search_Match_ID_or_player_name")}
             className="w-full rounded-md border border-slate-600 bg-slate-900/50 px-3 py-2 text-white"
           />
           <button
             type="submit"
             className="rounded-md bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-500"
-          >
-            Search
-          </button>
+          >{__dlnsSiteText("frontend_pages.Search_Search_2")}</button>
         </form>
 
         {!q ? (
-          <div className="rounded-lg border border-slate-700/50 bg-slate-900/40 p-4 text-slate-300 text-sm">
-            Tip: numeric input opens a match directly. Name input shows player suggestions.
-          </div>
+          <div className="rounded-lg border border-slate-700/50 bg-slate-900/40 p-4 text-slate-300 text-sm">{__dlnsSiteText("frontend_pages.Search_Tip_numeric_input_opens_a_match_directly_Name_input_s")}</div>
         ) : null}
 
-        {loading ? <p className="text-slate-300">Searching...</p> : null}
+        {loading ? <p className="text-slate-300">{__dlnsSiteText("frontend_pages.Search_Searching")}</p> : null}
         {error ? <p className="text-red-300">{error}</p> : null}
 
         {!loading && q && results.length === 0 && !error ? (
-          <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-amber-100 text-sm">
-            No results for "{q}".
+          <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-amber-100 text-sm">{__dlnsSiteText("frontend_pages.Search_No_results_for")}{q}".
           </div>
         ) : null}
 
@@ -127,7 +123,7 @@ export default function Search() {
                   className="block rounded-lg border border-slate-700/50 bg-slate-900/40 p-4 hover:border-indigo-500/60"
                 >
                   <div className="text-xs uppercase tracking-wider text-slate-400">
-                    {isMatch ? "Match" : "Player"}
+                    {isMatch ? __dlnsSiteText("frontend_pages.Search_Match") : __dlnsSiteText("frontend_pages.Search_Player")}
                   </div>
                   <div className="mt-1 text-white font-medium">{item.text}</div>
                 </Link>

@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 import { Link } from "react-router-dom";
 import Spoiler from "../../spoilers/Spoiler";
@@ -87,8 +88,7 @@ export default function SeriesRow({ entry }) {
 
   const meta = (
     <div className="flex shrink-0 flex-col gap-[3px]">
-      <span className="font-mono text-[11px] font-bold text-accent-light">
-        BO{totalGames}
+      <span className="font-mono text-[11px] font-bold text-accent-light">{__dlnsSiteText("frontend_components_home.SeriesRow_BO")}{totalGames}
       </span>
       {entry.series_title && (
         <span className="text-[10px] font-semibold uppercase tracking-[.05em] text-dim">
@@ -120,7 +120,7 @@ export default function SeriesRow({ entry }) {
           target="_blank"
           rel="noopener noreferrer"
           className={`shrink-0 text-dim transition-colors hover:text-danger-text ${FOCUS_RING}`}
-          title="Watch VOD"
+          title={__dlnsSiteText("frontend_components_home.SeriesRow_Watch_VOD")}
           aria-label={`Watch the VOD for ${entry.team_a} versus ${entry.team_b}`}
         >
           <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
@@ -134,7 +134,7 @@ export default function SeriesRow({ entry }) {
         to={seriesHref}
         className={`shrink-0 text-[12px] font-semibold tracking-[.02em] text-accent-light transition-colors hover:text-accent ${FOCUS_RING}`}
       >
-        {gameOneMatch ? "View series →" : "View week →"}
+        {gameOneMatch ? __dlnsSiteText("frontend_components_home.SeriesRow_View_series") : __dlnsSiteText("frontend_components_home.SeriesRow_View_week")}
       </Link>
     </div>
   );

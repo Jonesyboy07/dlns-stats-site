@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 import React, { useEffect, useMemo, useState } from 'react';
 
 const API_BASE = '';
@@ -521,10 +522,8 @@ export function MatchAdmin() {
   const renderBulkSubmit = () => (
     <>
       <div>
-        <h1 className="text-2xl font-bold text-white">Bulk Match Submit</h1>
-        <p className="text-sm text-gray-400 mt-1">
-          Build an event week, add sets, then enter all matches at once. Games are saved to brackets.json (the same events as the Brackets page) and to the stats database.
-        </p>
+        <h1 className="text-2xl font-bold text-white">{__dlnsSiteText("frontend_pages.MatchAdmin_Bulk_Match_Submit")}</h1>
+        <p className="text-sm text-gray-400 mt-1">{__dlnsSiteText("frontend_pages.MatchAdmin_Build_an_event_week_add_sets_then_enter_all_match")}</p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -532,7 +531,7 @@ export function MatchAdmin() {
             disabled={backfillingNames}
             className="text-xs px-3 py-2 rounded border border-amber-500/50 text-amber-200 hover:bg-amber-700/20 disabled:opacity-50"
           >
-            {backfillingNames ? 'Backfilling Names...' : 'Backfill Unknown Names'}
+            {backfillingNames ? __dlnsSiteText("frontend_pages.MatchAdmin_Backfilling_Names") : __dlnsSiteText("frontend_pages.MatchAdmin_Backfill_Unknown_Names")}
           </button>
           <button
             type="button"
@@ -540,7 +539,7 @@ export function MatchAdmin() {
             disabled={backfillingItems}
             className="text-xs px-3 py-2 rounded border border-blue-500/50 text-blue-200 hover:bg-blue-700/20 disabled:opacity-50"
           >
-            {backfillingItems ? 'Backfilling Items…' : 'Backfill Missing Items'}
+            {backfillingItems ? __dlnsSiteText("frontend_pages.MatchAdmin_Backfilling_Items") : __dlnsSiteText("frontend_pages.MatchAdmin_Backfill_Missing_Items")}
           </button>
           {backfillNotice && (
             <div className="text-xs rounded border border-gray-700/60 bg-gray-900/40 px-3 py-2 text-gray-200">
@@ -557,20 +556,20 @@ export function MatchAdmin() {
 
       <form onSubmit={submit} className="space-y-6">
         <section className="rounded-xl border border-gray-700/60 bg-gray-800/20 p-4 md:p-5 space-y-4">
-          <h2 className="text-sm font-semibold text-white uppercase tracking-wider">Event Details</h2>
+          <h2 className="text-sm font-semibold text-white uppercase tracking-wider">{__dlnsSiteText("frontend_pages.MatchAdmin_Event_Details")}</h2>
           <div className="grid md:grid-cols-3 gap-3">
             <label className="space-y-1 text-sm">
-              <span className="text-gray-300">Title</span>
+              <span className="text-gray-300">{__dlnsSiteText("frontend_pages.MatchAdmin_Title")}</span>
               <input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 className="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white"
-                placeholder="Night Shift"
+                placeholder={__dlnsSiteText("frontend_pages.MatchAdmin_Night_Shift")}
                 required
               />
             </label>
             <label className="space-y-1 text-sm">
-              <span className="text-gray-300">Week <span className="text-gray-500 font-normal"></span></span>
+              <span className="text-gray-300">{__dlnsSiteText("frontend_pages.MatchAdmin_Week_2")}<span className="text-gray-500 font-normal"></span></span>
               <input
                 type="number"
                 value={week}
@@ -582,14 +581,12 @@ export function MatchAdmin() {
           </div>
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-sm text-gray-300">VOD Links <span className="text-gray-500 font-normal"></span></span>
+              <span className="text-sm text-gray-300">{__dlnsSiteText("frontend_pages.MatchAdmin_VOD_Links")}<span className="text-gray-500 font-normal"></span></span>
               <button
                 type="button"
                 onClick={addVodLink}
                 className="text-xs px-2 py-1 rounded border border-emerald-500/40 text-emerald-300 hover:bg-emerald-600/20"
-              >
-                + Add VOD Link
-              </button>
+              >{__dlnsSiteText("frontend_pages.MatchAdmin_Add_VOD_Link")}</button>
             </div>
             {vodLinks.map((vl, i) => (
               <div key={i} className="grid grid-cols-12 gap-2 items-center">
@@ -597,23 +594,21 @@ export function MatchAdmin() {
                   value={vl.title}
                   onChange={(e) => updateVodLink(i, 'title', e.target.value)}
                   className="col-span-3 bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm"
-                  placeholder="Day 1"
+                  placeholder={__dlnsSiteText("frontend_pages.MatchAdmin_Day_1")}
                 />
                 <input
                   value={vl.url}
                   onChange={(e) => updateVodLink(i, 'url', e.target.value)}
                   className="col-span-8 bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm"
-                  placeholder="https://..."
+                  placeholder={__dlnsSiteText("frontend_pages.MatchAdmin_https")}
                 />
                 {vodLinks.length > 1 && (
                   <button
                     type="button"
                     onClick={() => removeVodLink(i)}
                     className="col-span-1 text-xs px-2 py-2 rounded border border-red-600/40 text-red-300 hover:bg-red-700/20"
-                    title="Remove"
-                  >
-                    X
-                  </button>
+                    title={__dlnsSiteText("frontend_pages.MatchAdmin_Remove")}
+                  >{__dlnsSiteText("frontend_pages.MatchAdmin_X")}</button>
                 )}
               </div>
             ))}
@@ -623,65 +618,63 @@ export function MatchAdmin() {
         {sets.map((setItem, setIndex) => (
           <section key={setIndex} className="rounded-xl border border-gray-700/60 bg-gray-800/20 p-4 md:p-5 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold text-white uppercase tracking-wider">Set {setIndex + 1}</h2>
+              <h2 className="text-sm font-semibold text-white uppercase tracking-wider">{__dlnsSiteText("frontend_pages.MatchAdmin_Set")}{setIndex + 1}</h2>
               <button
                 type="button"
                 onClick={() => removeSet(setIndex)}
                 className="text-xs px-2 py-1 rounded border border-red-600/40 text-red-300 hover:bg-red-700/20"
-              >
-                Remove Set
-              </button>
+              >{__dlnsSiteText("frontend_pages.MatchAdmin_Remove_Set")}</button>
             </div>
 
             <div className="grid md:grid-cols-2 gap-3">
               <label className="space-y-1 text-sm md:col-span-2">
-                <span className="text-gray-300">Set Title <span className="text-gray-500 font-normal"></span></span>
+                <span className="text-gray-300">{__dlnsSiteText("frontend_pages.MatchAdmin_Set_Title")}<span className="text-gray-500 font-normal"></span></span>
                 <input
                   value={setItem.set_title || ''}
                   onChange={(e) => updateSet(setIndex, (s) => ({ ...s, set_title: e.target.value }))}
                   className="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white"
-                  placeholder="e.g. Grand Finals"
+                  placeholder={__dlnsSiteText("frontend_pages.MatchAdmin_e_g_Grand_Finals")}
                 />
               </label>
               <label className="space-y-1 text-sm">
-                <span className="text-gray-300">Team A</span>
+                <span className="text-gray-300">{__dlnsSiteText("frontend_pages.MatchAdmin_Team_A")}</span>
                 <input
                   value={setItem.team_a}
                   onChange={(e) => updateSet(setIndex, (s) => ({ ...s, team_a: e.target.value }))}
                   className="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white"
-                  placeholder="Team A"
+                  placeholder={__dlnsSiteText("frontend_pages.MatchAdmin_Team_A_2")}
                   required
                 />
               </label>
               <label className="space-y-1 text-sm">
-                <span className="text-gray-300">Team B</span>
+                <span className="text-gray-300">{__dlnsSiteText("frontend_pages.MatchAdmin_Team_B")}</span>
                 <input
                   value={setItem.team_b}
                   onChange={(e) => updateSet(setIndex, (s) => ({ ...s, team_b: e.target.value }))}
                   className="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white"
-                  placeholder="Team B"
+                  placeholder={__dlnsSiteText("frontend_pages.MatchAdmin_Team_B_2")}
                   required
                 />
               </label>
               <label className="space-y-1 text-sm md:col-span-2">
-                <span className="text-gray-300">Set VOD Link</span>
+                <span className="text-gray-300">{__dlnsSiteText("frontend_pages.MatchAdmin_Set_VOD_Link")}</span>
                 <input
                   value={setItem.vod_link || ''}
                   onChange={(e) => updateSet(setIndex, (s) => ({ ...s, vod_link: e.target.value }))}
                   className="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white"
-                  placeholder="https://..."
+                  placeholder={__dlnsSiteText("frontend_pages.MatchAdmin_https_2")}
                 />
               </label>
               <label className="space-y-1 text-sm">
-                <span className="text-gray-300">Region <span className="text-gray-500 font-normal"></span></span>
+                <span className="text-gray-300">{__dlnsSiteText("frontend_pages.MatchAdmin_Region")}<span className="text-gray-500 font-normal"></span></span>
                 <select
                   value={setItem.region || ''}
                   onChange={(e) => updateSet(setIndex, (s) => ({ ...s, region: e.target.value }))}
                   className="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white"
                 >
                   <option value="">—</option>
-                  <option value="NA">NA</option>
-                  <option value="EU">EU</option>
+                  <option value="NA">{__dlnsSiteText("frontend_pages.MatchAdmin_NA")}</option>
+                  <option value="EU">{__dlnsSiteText("frontend_pages.MatchAdmin_EU")}</option>
                 </select>
               </label>
             </div>
@@ -691,7 +684,7 @@ export function MatchAdmin() {
                 <div key={matchIndex} className={`rounded-lg border p-3 space-y-3 ${match.forfeit ? 'border-orange-700/50 bg-orange-900/10' : match.skip ? 'border-yellow-700/50 bg-yellow-900/10' : 'border-gray-700/60 bg-gray-900/40'}`}>
                   <div className="grid md:grid-cols-12 gap-2 items-end">
                     <label className="md:col-span-4 space-y-1 text-sm">
-                      <span className="text-gray-300">Match ID</span>
+                      <span className="text-gray-300">{__dlnsSiteText("frontend_pages.MatchAdmin_Match_ID")}</span>
                       <input
                         value={match.match_id}
                         onChange={(e) => updateSet(setIndex, (s) => ({
@@ -699,12 +692,12 @@ export function MatchAdmin() {
                           matches: s.matches.map((m, i) => (i === matchIndex ? { ...m, match_id: e.target.value } : m)),
                         }))}
                         className={`w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white ${(match.skip || match.forfeit) ? 'opacity-50' : ''}`}
-                        placeholder={match.forfeit ? 'Forfeited — no ID' : match.skip ? 'N/A — no ID' : '75968492'}
+                        placeholder={match.forfeit ? __dlnsSiteText("frontend_pages.MatchAdmin_Forfeited_no_ID") : match.skip ? __dlnsSiteText("frontend_pages.MatchAdmin_N_A_no_ID") : '75968492'}
                         required={!match.skip && !match.forfeit}
                       />
                     </label>
                     <label className="md:col-span-4 space-y-1 text-sm">
-                      <span className="text-gray-300">{match.forfeit ? <span className="text-orange-400">Winner (forfeited match)</span> : match.skip ? <span className="text-yellow-400">Winner (N/A match)</span> : 'Winner (required)'}</span>
+                      <span className="text-gray-300">{match.forfeit ? <span className="text-orange-400">{__dlnsSiteText("frontend_pages.MatchAdmin_Winner_forfeited_match")}</span> : match.skip ? <span className="text-yellow-400">{__dlnsSiteText("frontend_pages.MatchAdmin_Winner_N_A_match")}</span> : __dlnsSiteText("frontend_pages.MatchAdmin_Winner_required")}</span>
                       <select
                         value={match.winner}
                         onChange={(e) => updateSet(setIndex, (s) => ({
@@ -714,13 +707,13 @@ export function MatchAdmin() {
                         className="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white"
                         required
                       >
-                        <option value="" className="text-gray-500">Select winner</option>
-                        <option value="Team A">Team A{setItem.team_a ? ` (${setItem.team_a})` : ''}</option>
-                        <option value="Team B">Team B{setItem.team_b ? ` (${setItem.team_b})` : ''}</option>
+                        <option value="" className="text-gray-500">{__dlnsSiteText("frontend_pages.MatchAdmin_Select_winner")}</option>
+                        <option value="Team A">{__dlnsSiteText("frontend_pages.MatchAdmin_Team_A_3")}{setItem.team_a ? ` (${setItem.team_a})` : ''}</option>
+                        <option value="Team B">{__dlnsSiteText("frontend_pages.MatchAdmin_Team_B_3")}{setItem.team_b ? ` (${setItem.team_b})` : ''}</option>
                       </select>
                     </label>
                     <label className="md:col-span-3 space-y-1 text-sm">
-                      <span className="text-gray-300">Game Label</span>
+                      <span className="text-gray-300">{__dlnsSiteText("frontend_pages.MatchAdmin_Game_Label")}</span>
                       <input
                         value={match.game}
                         onChange={(e) => updateSet(setIndex, (s) => ({
@@ -736,10 +729,8 @@ export function MatchAdmin() {
                         type="button"
                         onClick={() => loadPreview(setIndex, matchIndex)}
                         className="text-xs px-2 py-2 rounded border border-indigo-500/40 text-indigo-300 hover:bg-indigo-700/20"
-                        title="Load preview"
-                      >
-                        Preview
-                      </button>
+                        title={__dlnsSiteText("frontend_pages.MatchAdmin_Load_preview")}
+                      >{__dlnsSiteText("frontend_pages.MatchAdmin_Preview_2")}</button>
                       <button
                         type="button"
                         onClick={() => updateSet(setIndex, (s) => ({
@@ -747,10 +738,8 @@ export function MatchAdmin() {
                           matches: s.matches.map((m, i) => (i === matchIndex ? { ...m, skip: !m.skip, forfeit: false } : m)),
                         }))}
                         className={`text-xs px-2 py-2 rounded border ${match.skip ? 'border-yellow-500/60 bg-yellow-900/30 text-yellow-300' : 'border-yellow-700/40 text-yellow-600 hover:bg-yellow-900/20'}`}
-                        title={match.skip ? 'Mark as fetchable' : 'Mark as N/A (skip API fetch)'}
-                      >
-                        N/A
-                      </button>
+                        title={match.skip ? __dlnsSiteText("frontend_pages.MatchAdmin_Mark_as_fetchable_2") : __dlnsSiteText("frontend_pages.MatchAdmin_Mark_as_N_A_skip_API_fetch")}
+                      >{__dlnsSiteText("frontend_pages.MatchAdmin_N_A")}</button>
                       <button
                         type="button"
                         onClick={() => updateSet(setIndex, (s) => ({
@@ -758,18 +747,14 @@ export function MatchAdmin() {
                           matches: s.matches.map((m, i) => (i === matchIndex ? { ...m, forfeit: !m.forfeit, skip: false } : m)),
                         }))}
                         className={`text-xs px-2 py-2 rounded border ${match.forfeit ? 'border-orange-500/60 bg-orange-900/30 text-orange-300' : 'border-orange-700/40 text-orange-600 hover:bg-orange-900/20'}`}
-                        title={match.forfeit ? 'Mark as fetchable' : 'Mark as forfeited (no match data)'}
-                      >
-                        FF
-                      </button>
+                        title={match.forfeit ? __dlnsSiteText("frontend_pages.MatchAdmin_Mark_as_fetchable") : __dlnsSiteText("frontend_pages.MatchAdmin_Mark_as_forfeited_no_match_data")}
+                      >{__dlnsSiteText("frontend_pages.MatchAdmin_FF_2")}</button>
                       <button
                         type="button"
                         onClick={() => removeMatchRow(setIndex, matchIndex)}
                         className="text-xs px-2 py-2 rounded border border-red-600/40 text-red-300 hover:bg-red-700/20"
-                        title="Remove match"
-                      >
-                        X
-                      </button>
+                        title={__dlnsSiteText("frontend_pages.MatchAdmin_Remove_match")}
+                      >{__dlnsSiteText("frontend_pages.MatchAdmin_X_2")}</button>
                     </div>
                   </div>
 
@@ -778,7 +763,7 @@ export function MatchAdmin() {
                     const preview = previews[key];
                     if (!preview) return null;
                     if (preview.loading) {
-                      return <div className="text-xs text-blue-300">Loading preview...</div>;
+                      return <div className="text-xs text-blue-300">{__dlnsSiteText("frontend_pages.MatchAdmin_Loading_preview")}</div>;
                     }
                     if (preview.error) {
                       return (
@@ -797,15 +782,14 @@ export function MatchAdmin() {
 
                     return (
                       <div className="text-xs rounded border border-emerald-600/30 bg-emerald-900/10 px-3 py-2">
-                        <div className="text-emerald-200 font-semibold mb-1">Preview</div>
+                        <div className="text-emerald-200 font-semibold mb-1">{__dlnsSiteText("frontend_pages.MatchAdmin_Preview")}</div>
                         <div className="grid md:grid-cols-4 gap-2 text-gray-200">
-                          <div>Match: <span className="text-white">{p.match_id}</span></div>
-                          <div>Winner: <span className="text-white">{winnerLabel}</span></div>
-                          <div>Duration: <span className="text-white">{formatDuration(p.duration_s)}</span></div>
-                          <div>Start: <span className="text-white">{formatStart(p.start_time)}</span></div>
+                          <div>{__dlnsSiteText("frontend_pages.MatchAdmin_Match_2")}<span className="text-white">{p.match_id}</span></div>
+                          <div>{__dlnsSiteText("frontend_pages.MatchAdmin_Winner_2")}<span className="text-white">{winnerLabel}</span></div>
+                          <div>{__dlnsSiteText("frontend_pages.MatchAdmin_Duration")}<span className="text-white">{formatDuration(p.duration_s)}</span></div>
+                          <div>{__dlnsSiteText("frontend_pages.MatchAdmin_Start")}<span className="text-white">{formatStart(p.start_time)}</span></div>
                         </div>
-                        <div className="mt-1 text-gray-300">
-                          Players: Amber {amberCount} / Sapphire {sapphireCount}
+                        <div className="mt-1 text-gray-300">{__dlnsSiteText("frontend_pages.MatchAdmin_Players_Amber")}{amberCount}{__dlnsSiteText("frontend_pages.MatchAdmin_Sapphire")}{sapphireCount}
                         </div>
                       </div>
                     );
@@ -818,9 +802,7 @@ export function MatchAdmin() {
               type="button"
               onClick={() => addMatchRow(setIndex)}
               className="text-xs px-3 py-2 rounded border border-blue-500/40 text-blue-300 hover:bg-blue-600/20"
-            >
-              + Add Match
-            </button>
+            >{__dlnsSiteText("frontend_pages.MatchAdmin_Add_Match")}</button>
           </section>
         ))}
 
@@ -829,24 +811,20 @@ export function MatchAdmin() {
             type="button"
             onClick={addSet}
             className="px-3 py-2 rounded-lg border border-emerald-500/40 text-emerald-300 hover:bg-emerald-600/20"
-          >
-            + Add Set
-          </button>
+          >{__dlnsSiteText("frontend_pages.MatchAdmin_Add_Set")}</button>
           <button
             type="submit"
             disabled={submitting}
             className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold disabled:opacity-50"
           >
-            {submitting ? 'Submitting...' : `Submit ${totalMatches} Matches`}
+            {submitting ? __dlnsSiteText("frontend_pages.MatchAdmin_Submitting") : __dlnsSiteText("frontend_pages.MatchAdmin_Submit_value1_Matches", { value1: `${totalMatches}` })}
           </button>
           <button
             type="submit"
             value="retry"
             disabled={submitting}
             className="px-4 py-2 rounded-lg border border-blue-500/40 text-blue-300 hover:bg-blue-600/20 disabled:opacity-50"
-          >
-            Queue matches for retry
-          </button>
+          >{__dlnsSiteText("frontend_pages.MatchAdmin_Queue_matches_for_retry")}</button>
         </div>
       </form>
 
@@ -858,11 +836,11 @@ export function MatchAdmin() {
 
       {jobState && (
         <div className="rounded-lg border border-gray-700 bg-gray-900/40 px-4 py-3 text-sm">
-          <div className="font-semibold text-white">Job Status: {jobState.status}</div>
+          <div className="font-semibold text-white">{__dlnsSiteText("frontend_pages.MatchAdmin_Job_Status")}{jobState.status}</div>
           <div className="text-gray-300 mt-1">{jobState.message}</div>
           {queueStatus.map((item) => (
             <div key={item.match_id} className="text-gray-300 mt-1">
-              {item.match_id}: {item.status} ({item.attempts} attempts) — {item.message}
+              {item.match_id}: {item.status} ({item.attempts}{__dlnsSiteText("frontend_pages.MatchAdmin_attempts")}{item.message}
             </div>
           ))}
           {queueError && <div className="text-red-300 mt-1">{queueError}</div>}
@@ -875,26 +853,22 @@ export function MatchAdmin() {
     <>
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-white">Match Editor</h1>
-          <p className="text-sm text-gray-400 mt-1">
-            Pick a game in the sidebar (event, week, set), change what you need and save. Changes update brackets.json and the stats database.
-          </p>
+          <h1 className="text-2xl font-bold text-white">{__dlnsSiteText("frontend_pages.MatchAdmin_Match_Editor")}</h1>
+          <p className="text-sm text-gray-400 mt-1">{__dlnsSiteText("frontend_pages.MatchAdmin_Pick_a_game_in_the_sidebar_event_week_set_change_")}</p>
         </div>
         <button
           type="button"
           onClick={loadMatchTree}
           className="text-xs px-3 py-2 rounded border border-blue-500/40 text-blue-300 hover:bg-blue-600/20"
-        >
-          Refresh Tree
-        </button>
+        >{__dlnsSiteText("frontend_pages.MatchAdmin_Refresh_Tree")}</button>
       </div>
 
       <div className="grid md:grid-cols-12 gap-4">
         <aside className="scroll-thin md:col-span-4 rounded-xl border border-gray-700/60 bg-gray-800/20 p-3 max-h-[70vh] overflow-auto">
-          {treeLoading && <div className="text-sm text-gray-300">Loading match tree...</div>}
+          {treeLoading && <div className="text-sm text-gray-300">{__dlnsSiteText("frontend_pages.MatchAdmin_Loading_match_tree")}</div>}
           {treeError && <div className="text-sm text-red-300">{treeError}</div>}
           {!treeLoading && !treeError && matchTree.length === 0 && (
-            <div className="text-sm text-gray-400">No series found in matches.json.</div>
+            <div className="text-sm text-gray-400">{__dlnsSiteText("frontend_pages.MatchAdmin_No_series_found_in_matches_json")}</div>
           )}
 
           <div className="space-y-2">
@@ -908,7 +882,7 @@ export function MatchAdmin() {
                     className="w-full text-left px-3 py-2 text-sm font-semibold text-white bg-gray-900/50"
                     onClick={() => toggleExpand(sKey)}
                   >
-                    {sOpen ? '▾' : '▸'} {series.title || 'Untitled Series'}
+                    {sOpen ? '▾' : '▸'} {series.title || __dlnsSiteText("frontend_pages.MatchAdmin_Untitled_Series")}
                   </button>
                   {sOpen && (
                     <div className="p-2 space-y-2">
@@ -922,7 +896,7 @@ export function MatchAdmin() {
                               className="w-full text-left px-2 py-1 text-xs text-gray-200 bg-gray-900/30"
                               onClick={() => toggleExpand(wKey)}
                             >
-                              {wOpen ? '▾' : '▸'} Week {weekNode.week}
+                              {wOpen ? '▾' : '▸'}{__dlnsSiteText("frontend_pages.MatchAdmin_Week_3")}{weekNode.week}
                             </button>
                             {wOpen && (
                               <div className="p-1 space-y-1">
@@ -938,16 +912,16 @@ export function MatchAdmin() {
                                           className="text-left flex-1"
                                           onClick={() => toggleExpand(gKey)}
                                         >
-                                          {gOpen ? '▾' : '▸'} {game.team_a} vs {game.team_b}
+                                          {gOpen ? '▾' : '▸'} {game.team_a}{__dlnsSiteText("frontend_pages.MatchAdmin_vs")}{game.team_b}
                                         </button>
                                         <button
                                           type="button"
                                           onClick={() => addMatchInEditor(series, weekNode, game, gKey)}
                                           disabled={addingThisGame}
                                           className="px-2 py-0.5 rounded border border-emerald-600/40 text-emerald-300 hover:bg-emerald-700/20 disabled:opacity-50"
-                                          title="Add match"
+                                          title={__dlnsSiteText("frontend_pages.MatchAdmin_Add_match")}
                                         >
-                                          {addingThisGame ? 'Adding...' : '+ Match'}
+                                          {addingThisGame ? __dlnsSiteText("frontend_pages.MatchAdmin_Adding") : __dlnsSiteText("frontend_pages.MatchAdmin_Match")}
                                         </button>
                                       </div>
                                       {gOpen && (
@@ -965,7 +939,7 @@ export function MatchAdmin() {
                                                     : 'bg-gray-900/30 border-gray-700/40 text-gray-300 hover:bg-gray-900/50'
                                                 }`}
                                               >
-                                                #{match.match_id} - {match.game}{match.forfeit ? ' (FF)' : ''}
+                                                #{match.match_id} - {match.game}{match.forfeit ? __dlnsSiteText("frontend_pages.MatchAdmin_FF") : ''}
                                               </button>
                                             );
                                           })}
@@ -988,14 +962,14 @@ export function MatchAdmin() {
         </aside>
 
         <section className="md:col-span-8 rounded-xl border border-gray-700/60 bg-gray-800/20 p-4 md:p-5">
-          {!editForm && <div className="text-sm text-gray-400">Select a match from the sidebar to edit.</div>}
+          {!editForm && <div className="text-sm text-gray-400">{__dlnsSiteText("frontend_pages.MatchAdmin_Select_a_match_from_the_sidebar_to_edit")}</div>}
 
           {editForm && (
             <form onSubmit={saveEdit} className="space-y-4">
-              <div className="text-xs text-gray-400">Editing match #{editForm.match_id}</div>
+              <div className="text-xs text-gray-400">{__dlnsSiteText("frontend_pages.MatchAdmin_Editing_match")}{editForm.match_id}</div>
               <div className="grid md:grid-cols-2 gap-3">
                 <label className="space-y-1 text-sm">
-                  <span className="text-gray-300">Match ID</span>
+                  <span className="text-gray-300">{__dlnsSiteText("frontend_pages.MatchAdmin_Match_ID_2")}</span>
                   <input
                     type="number"
                     value={editForm.match_id}
@@ -1005,7 +979,7 @@ export function MatchAdmin() {
                   />
                 </label>
                 <label className="space-y-1 text-sm">
-                  <span className="text-gray-300">Series Title</span>
+                  <span className="text-gray-300">{__dlnsSiteText("frontend_pages.MatchAdmin_Series_Title")}</span>
                   <input
                     value={editForm.series_title}
                     onChange={(e) => setEditForm((prev) => ({ ...prev, series_title: e.target.value }))}
@@ -1014,7 +988,7 @@ export function MatchAdmin() {
                   />
                 </label>
                 <label className="space-y-1 text-sm">
-                  <span className="text-gray-300">Week</span>
+                  <span className="text-gray-300">{__dlnsSiteText("frontend_pages.MatchAdmin_Week")}</span>
                   <input
                     type="number"
                     value={editForm.week}
@@ -1024,37 +998,37 @@ export function MatchAdmin() {
                   />
                 </label>
                 <label className="space-y-1 text-sm md:col-span-2">
-                  <span className="text-gray-300">VOD Link <span className="text-gray-500 font-normal">(week-level)</span></span>
+                  <span className="text-gray-300">{__dlnsSiteText("frontend_pages.MatchAdmin_VOD_Link")}<span className="text-gray-500 font-normal">{__dlnsSiteText("frontend_pages.MatchAdmin_week_level")}</span></span>
                   <input
                     value={editForm.vod_link}
                     onChange={(e) => setEditForm((prev) => ({ ...prev, vod_link: e.target.value }))}
                     className="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white"
-                    placeholder="https://..."
+                    placeholder={__dlnsSiteText("frontend_pages.MatchAdmin_https_3")}
                   />
                 </label>
                 <label className="space-y-1 text-sm md:col-span-2">
-                  <span className="text-gray-300">Match VOD <span className="text-gray-500 font-normal">(game-level)</span></span>
+                  <span className="text-gray-300">{__dlnsSiteText("frontend_pages.MatchAdmin_Match_VOD")}<span className="text-gray-500 font-normal">{__dlnsSiteText("frontend_pages.MatchAdmin_game_level")}</span></span>
                   <input
                     value={editForm.match_vod}
                     onChange={(e) => setEditForm((prev) => ({ ...prev, match_vod: e.target.value }))}
                     className="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white"
-                    placeholder="https://..."
+                    placeholder={__dlnsSiteText("frontend_pages.MatchAdmin_https_4")}
                   />
                 </label>
                 <label className="space-y-1 text-sm">
-                  <span className="text-gray-300">Region <span className="text-gray-500 font-normal"></span></span>
+                  <span className="text-gray-300">{__dlnsSiteText("frontend_pages.MatchAdmin_Region_2")}<span className="text-gray-500 font-normal"></span></span>
                   <select
                     value={editForm.region || ''}
                     onChange={(e) => setEditForm((prev) => ({ ...prev, region: e.target.value }))}
                     className="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white"
                   >
                     <option value="">—</option>
-                    <option value="NA">NA</option>
-                    <option value="EU">EU</option>
+                    <option value="NA">{__dlnsSiteText("frontend_pages.MatchAdmin_NA_2")}</option>
+                    <option value="EU">{__dlnsSiteText("frontend_pages.MatchAdmin_EU_2")}</option>
                   </select>
                 </label>
                 <label className="space-y-1 text-sm">
-                  <span className="text-gray-300">Team A</span>
+                  <span className="text-gray-300">{__dlnsSiteText("frontend_pages.MatchAdmin_Team_A_4")}</span>
                   <input
                     value={editForm.team_a}
                     onChange={(e) => setEditForm((prev) => ({ ...prev, team_a: e.target.value }))}
@@ -1063,7 +1037,7 @@ export function MatchAdmin() {
                   />
                 </label>
                 <label className="space-y-1 text-sm">
-                  <span className="text-gray-300">Team B</span>
+                  <span className="text-gray-300">{__dlnsSiteText("frontend_pages.MatchAdmin_Team_B_4")}</span>
                   <input
                     value={editForm.team_b}
                     onChange={(e) => setEditForm((prev) => ({ ...prev, team_b: e.target.value }))}
@@ -1072,7 +1046,7 @@ export function MatchAdmin() {
                   />
                 </label>
                 <label className="space-y-1 text-sm">
-                  <span className="text-gray-300">Game Label</span>
+                  <span className="text-gray-300">{__dlnsSiteText("frontend_pages.MatchAdmin_Game_Label_2")}</span>
                   <input
                     value={editForm.game_label}
                     onChange={(e) => setEditForm((prev) => ({ ...prev, game_label: e.target.value }))}
@@ -1081,45 +1055,45 @@ export function MatchAdmin() {
                   />
                 </label>
                 <label className="space-y-1 text-sm">
-                  <span className="text-gray-300">Set Title <span className="text-gray-500 font-normal">(optional)</span></span>
+                  <span className="text-gray-300">{__dlnsSiteText("frontend_pages.MatchAdmin_Set_Title_2")}<span className="text-gray-500 font-normal">{__dlnsSiteText("frontend_pages.MatchAdmin_optional")}</span></span>
                   <input
                     value={editForm.set_title || ''}
                     onChange={(e) => setEditForm((prev) => ({ ...prev, set_title: e.target.value }))}
                     className="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white"
-                    placeholder="e.g. Upper Bracket"
+                    placeholder={__dlnsSiteText("frontend_pages.MatchAdmin_e_g_Upper_Bracket")}
                   />
                 </label>
                 <label className="space-y-1 text-sm">
-                  <span className="text-gray-300">Team A Side</span>
+                  <span className="text-gray-300">{__dlnsSiteText("frontend_pages.MatchAdmin_Team_A_Side")}</span>
                   <select
                     value={String(editForm.team_a_side)}
                     onChange={(e) => setEditForm((prev) => ({ ...prev, team_a_side: Number(e.target.value) }))}
                     className="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white"
                   >
-                    <option value="0">Amber (0)</option>
-                    <option value="1">Sapphire (1)</option>
+                    <option value="0">{__dlnsSiteText("frontend_pages.MatchAdmin_Amber_0")}</option>
+                    <option value="1">{__dlnsSiteText("frontend_pages.MatchAdmin_Sapphire_1")}</option>
                   </select>
                 </label>
                 <label className="space-y-1 text-sm">
-                  <span className="text-gray-300">Winner</span>
+                  <span className="text-gray-300">{__dlnsSiteText("frontend_pages.MatchAdmin_Winner")}</span>
                   <select
                     value={editForm.winner_team || 'team_a'}
                     onChange={(e) => setEditForm((prev) => ({ ...prev, winner_team: e.target.value }))}
                     className="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white"
                   >
-                    <option value="team_a">Team A ({editForm.team_a || 'Team A'})</option>
-                    <option value="team_b">Team B ({editForm.team_b || 'Team B'})</option>
+                    <option value="team_a">{__dlnsSiteText("frontend_pages.MatchAdmin_Team_A_5")}{editForm.team_a || __dlnsSiteText("frontend_pages.MatchAdmin_Team_A_6")})</option>
+                    <option value="team_b">{__dlnsSiteText("frontend_pages.MatchAdmin_Team_B_5")}{editForm.team_b || __dlnsSiteText("frontend_pages.MatchAdmin_Team_B_6")})</option>
                   </select>
                 </label>
                 <label className="space-y-1 text-sm">
-                  <span className="text-gray-300">Forfeit</span>
+                  <span className="text-gray-300">{__dlnsSiteText("frontend_pages.MatchAdmin_Forfeit")}</span>
                   <select
                     value={editForm.forfeit ? 'yes' : 'no'}
                     onChange={(e) => setEditForm((prev) => ({ ...prev, forfeit: e.target.value === 'yes' }))}
                     className="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white"
                   >
-                    <option value="no">No</option>
-                    <option value="yes">Yes</option>
+                    <option value="no">{__dlnsSiteText("frontend_pages.MatchAdmin_No")}</option>
+                    <option value="yes">{__dlnsSiteText("frontend_pages.MatchAdmin_Yes")}</option>
                   </select>
                 </label>
               </div>
@@ -1130,7 +1104,7 @@ export function MatchAdmin() {
                   disabled={editSaving}
                   className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold disabled:opacity-50"
                 >
-                  {editSaving ? 'Saving...' : 'Save Changes'}
+                  {editSaving ? __dlnsSiteText("frontend_pages.MatchAdmin_Saving") : __dlnsSiteText("frontend_pages.MatchAdmin_Save_Changes")}
                 </button>
               </div>
 
@@ -1149,7 +1123,7 @@ export function MatchAdmin() {
   return (
     <div className="w-full max-w-5xl mx-auto p-6 md:p-8 space-y-6">
       <div>
-        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Admin</p>
+        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">{__dlnsSiteText("frontend_pages.MatchAdmin_Admin")}</p>
         <div className="flex flex-wrap gap-2 mt-2">
           <button
             type="button"
@@ -1159,9 +1133,7 @@ export function MatchAdmin() {
                 ? 'border-blue-500/70 bg-blue-900/30 text-blue-200'
                 : 'border-gray-700 text-gray-300 hover:bg-gray-800/40'
             }`}
-          >
-            Bulk Submit
-          </button>
+          >{__dlnsSiteText("frontend_pages.MatchAdmin_Bulk_Submit")}</button>
           <button
             type="button"
             onClick={() => setMode('edit')}
@@ -1170,9 +1142,7 @@ export function MatchAdmin() {
                 ? 'border-blue-500/70 bg-blue-900/30 text-blue-200'
                 : 'border-gray-700 text-gray-300 hover:bg-gray-800/40'
             }`}
-          >
-            Edit Matches
-          </button>
+          >{__dlnsSiteText("frontend_pages.MatchAdmin_Edit_Matches")}</button>
         </div>
       </div>
 

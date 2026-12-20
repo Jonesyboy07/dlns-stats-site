@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+  <title>DLNS Text Editor</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <header>
+      <p class="eyebrow">DLNS STATS</p>
+      <h1>Text editor</h1>
+      <p class="muted">Find site wording, move supported text into the catalog, and preview changes.</p>
+    </header>
+    <div class="filters">
+      <label for="search">Search text, key or file</label>
+      <input id="search" type="search" placeholder="Search inventory">
+      <button id="verification-queue" class="secondary queue-button">Need verifying</button>
+      <div class="filter-row">
+        <select id="filter" aria-label="Filter inventory">
+          <option value="all">All text</option>
+          <option value="catalog">In catalog</option>
+          <option value="verification">Need verifying</option>
+          <option value="data">Dynamic content files</option>
+          <option value="migratable">Can move to catalog</option>
+          <option value="manual">Needs manual review</option>
+        </select>
+        <button id="refresh" class="secondary">Rescan</button>
+      </div>
+      <p id="count" class="muted" aria-live="polite"></p>
+    </div>
+    <div id="results" class="results" aria-label="Text inventory"></div>
+    <button id="load-more" class="secondary" hidden>Show more results</button>
+    <section class="editor" aria-label="Selected text">
+      <p id="selection" class="muted">Select an item above to get started.</p>
+      <div id="edit-fields" hidden>
+        <label for="value">Text</label>
+        <textarea id="value" rows="3"></textarea>
+        <p id="detail" class="muted"></p>
+        <p id="draft-status" class="muted" aria-live="polite" hidden></p>
+        <div id="key-row" hidden>
+          <label for="key">New catalog key</label>
+          <div class="key-field"><span id="key-section"></span><input id="key" placeholder="exampleHeading"></div>
+        </div>
+        <div class="actions">
+          <button id="save" hidden>Save text</button>
+          <button id="migrate" hidden>Save text</button>
+          <button id="accept" class="accept" hidden>Accept and next</button>
+          <button id="verify" class="secondary" hidden>Mark verified</button>
+          <button id="open" class="secondary" hidden>Open source file</button>
+        </div>
+        <p id="hint" class="muted"></p>
+      </div>
+    </section>
+    <div id="message" class="message" role="status" aria-live="polite"></div>
+  </aside>
+  <main class="preview-shell">
+    <div class="toolbar">
+      <span class="preview-title">Preview</span>
+      <span id="cdn-status" class="muted"></span>
+      <input id="path" value="/" aria-label="Preview path" spellcheck="false">
+      <button id="go" class="secondary">Go</button>
+      <button id="inspect" class="secondary" aria-pressed="false">Select text</button>
+      <button id="restart" class="secondary">Rebuild preview</button>
+    </div>
+    <div class="preview-placeholder">
+      <h2>Isolated site preview</h2>
+      <p id="preview-status">Preparing a disposable copy of the site and database...</p>
+      <p>Site editing actions are disabled. The site's CDN assets are loaded normally.</p>
+    </div>
+  </main>
+  <script src="renderer.js"></script>
+</body>
+</html>

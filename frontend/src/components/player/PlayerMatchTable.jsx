@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import ErrorMessage from "../ErrorMessage";
@@ -17,41 +18,41 @@ const GRID =
 
 /** key === null means the column is not sortable; the header is plain text. */
 const COLUMNS = [
-  { label: "Hero", key: null, align: "" },
-  { label: "Opponent", key: null, align: "" },
-  { label: "Result", key: null, align: "" },
-  { label: "K / D / A", key: null, align: "" },
-  { label: "KDA", key: "kda", align: "justify-end" },
-  { label: "Souls", key: "souls", align: "justify-end" },
-  { label: "Dur", key: "duration", align: "justify-end" },
-  { label: "Date", key: "date", align: "justify-end" },
-  { label: "Week", key: null, align: "justify-end" },
-  { label: "VOD", key: null, align: "justify-end" },
+  { label: __dlnsSiteText("frontend_components_player.PlayerMatchTable_Hero_2"), key: null, align: "" },
+  { label: __dlnsSiteText("frontend_components_player.PlayerMatchTable_Opponent"), key: null, align: "" },
+  { label: __dlnsSiteText("frontend_components_player.PlayerMatchTable_Result_2"), key: null, align: "" },
+  { label: __dlnsSiteText("frontend_components_player.PlayerMatchTable_K_D_A"), key: null, align: "" },
+  { label: __dlnsSiteText("frontend_components_player.PlayerMatchTable_KDA"), key: "kda", align: "justify-end" },
+  { label: __dlnsSiteText("frontend_components_player.PlayerMatchTable_Souls"), key: "souls", align: "justify-end" },
+  { label: __dlnsSiteText("frontend_components_player.PlayerMatchTable_Dur"), key: "duration", align: "justify-end" },
+  { label: __dlnsSiteText("frontend_components_player.PlayerMatchTable_Date"), key: "date", align: "justify-end" },
+  { label: __dlnsSiteText("frontend_components_player.PlayerMatchTable_Week"), key: null, align: "justify-end" },
+  { label: __dlnsSiteText("frontend_components_player.PlayerMatchTable_VOD_2"), key: null, align: "justify-end" },
 ];
 const DEFAULT_SORT = { sort: "date", order: "desc" };
 
 /** Every reachable sort state has a matching option, so the select never lies. */
 const SORT_OPTIONS = [
-  { value: "date:desc", label: "Newest first" },
-  { value: "date:asc", label: "Oldest first" },
-  { value: "kda:desc", label: "KDA · high to low" },
-  { value: "kda:asc", label: "KDA · low to high" },
-  { value: "souls:desc", label: "Souls · high to low" },
-  { value: "souls:asc", label: "Souls · low to high" },
-  { value: "duration:desc", label: "Length · long to short" },
-  { value: "duration:asc", label: "Length · short to long" },
+  { value: "date:desc", label: __dlnsSiteText("frontend_components_player.PlayerMatchTable_Newest_first") },
+  { value: "date:asc", label: __dlnsSiteText("frontend_components_player.PlayerMatchTable_Oldest_first") },
+  { value: "kda:desc", label: __dlnsSiteText("frontend_components_player.PlayerMatchTable_KDA_high_to_low") },
+  { value: "kda:asc", label: __dlnsSiteText("frontend_components_player.PlayerMatchTable_KDA_low_to_high") },
+  { value: "souls:desc", label: __dlnsSiteText("frontend_components_player.PlayerMatchTable_Souls_high_to_low") },
+  { value: "souls:asc", label: __dlnsSiteText("frontend_components_player.PlayerMatchTable_Souls_low_to_high") },
+  { value: "duration:desc", label: __dlnsSiteText("frontend_components_player.PlayerMatchTable_Length_long_to_short") },
+  { value: "duration:asc", label: __dlnsSiteText("frontend_components_player.PlayerMatchTable_Length_short_to_long") },
 ];
 
 const RESULT_FILTERS = [
-  { value: "", label: "All" },
-  { value: "win", label: "Wins" },
-  { value: "loss", label: "Losses" },
+  { value: "", label: __dlnsSiteText("frontend_components_player.PlayerMatchTable_All") },
+  { value: "win", label: __dlnsSiteText("frontend_components_player.PlayerMatchTable_Wins") },
+  { value: "loss", label: __dlnsSiteText("frontend_components_player.PlayerMatchTable_Losses") },
 ];
 
 const SIDE_FILTERS = [
-  { value: "", label: "Both" },
-  { value: "0", label: "Hidden King" },
-  { value: "1", label: "Archmother" },
+  { value: "", label: __dlnsSiteText("frontend_components_player.PlayerMatchTable_Both") },
+  { value: "0", label: __dlnsSiteText("frontend_components_player.PlayerMatchTable_Hidden_King") },
+  { value: "1", label: __dlnsSiteText("frontend_components_player.PlayerMatchTable_Archmother") },
 ];
 
 const SIDE_DOT_CLASS = { 0: "bg-team-amber", 1: "bg-team-sapphire" };
@@ -238,7 +239,7 @@ export default function PlayerMatchTable({
   // so it becomes the lane instead.
   const columns =
     firstColumn === "lane"
-      ? [{ label: "Lane", key: null, align: "" }, ...COLUMNS.slice(1)]
+      ? [{ label: __dlnsSiteText("frontend_components_player.PlayerMatchTable_Lane"), key: null, align: "" }, ...COLUMNS.slice(1)]
       : COLUMNS;
 
   return (
@@ -248,13 +249,13 @@ export default function PlayerMatchTable({
       {showFilters && (totalGames ?? total) > 1 && (
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <Segmented
-            label="Result"
+            label={__dlnsSiteText("frontend_components_player.PlayerMatchTable_Result")}
             options={RESULT_FILTERS}
             value={filters.res}
             onChange={(value) => patchFilters({ res: value })}
           />
           <Segmented
-            label="Side"
+            label={__dlnsSiteText("frontend_components_player.PlayerMatchTable_Side")}
             options={SIDE_FILTERS}
             value={filters.side}
             onChange={(value) => patchFilters({ side: value })}
@@ -263,14 +264,12 @@ export default function PlayerMatchTable({
           {!lockedHero && heroChoices.length > 1 && (
             <span className="flex items-center gap-1 rounded-full border border-border bg-table px-2 py-0.5">
               <select
-                aria-label="Hero"
+                aria-label={__dlnsSiteText("frontend_components_player.PlayerMatchTable_Hero")}
                 value={filters.hero}
                 onChange={(event) => patchFilters({ hero: event.target.value })}
                 className="bg-transparent py-1 text-[12px] text-secondary outline-none"
               >
-                <option className={OPTION_CLASS} value="">
-                  All heroes
-                </option>
+                <option className={OPTION_CLASS} value="">{__dlnsSiteText("frontend_components_player.PlayerMatchTable_All_heroes")}</option>
                 {heroChoices.map((hero) => (
                   <option className={OPTION_CLASS} key={hero.hero_id} value={String(hero.hero_id)}>
                     {hero.hero_name} ({hero.games})
@@ -280,7 +279,7 @@ export default function PlayerMatchTable({
               {filters.hero && (
                 <button
                   type="button"
-                  aria-label="Clear hero filter"
+                  aria-label={__dlnsSiteText("frontend_components_player.PlayerMatchTable_Clear_hero_filter")}
                   onClick={() => patchFilters({ hero: "" })}
                   className="text-dim transition-colors hover:text-secondary"
                 >
@@ -292,7 +291,7 @@ export default function PlayerMatchTable({
 
           <span className="flex items-center gap-1 rounded-full border border-border bg-table px-3">
             <select
-              aria-label="Sort"
+              aria-label={__dlnsSiteText("frontend_components_player.PlayerMatchTable_Sort")}
               value={`${filters.sort}:${filters.order}`}
               onChange={(event) => {
                 const [sort, order] = event.target.value.split(":");
@@ -319,16 +318,14 @@ export default function PlayerMatchTable({
       ) : rows.length === 0 ? (
         <div className="flex flex-col items-center gap-3 py-8 text-center">
           <p className="text-sm text-muted">
-            {isFiltered ? "No matches for these filters." : "No matches recorded."}
+            {isFiltered ? __dlnsSiteText("frontend_components_player.PlayerMatchTable_No_matches_for_these_filters") : __dlnsSiteText("frontend_components_player.PlayerMatchTable_No_matches_recorded")}
           </p>
           {isFiltered && (
             <button
               type="button"
               onClick={clearFilters}
               className="rounded-lg border border-border-light bg-input px-4 py-2 text-[13px] font-semibold text-secondary transition-colors hover:bg-hover"
-            >
-              Clear filters
-            </button>
+            >{__dlnsSiteText("frontend_components_player.PlayerMatchTable_Clear_filters")}</button>
           )}
         </div>
       ) : (
@@ -387,7 +384,7 @@ export default function PlayerMatchTable({
                     {firstColumn === "lane" ? (
                       <span
                         className="flex min-w-0 items-center gap-2"
-                        title={lane ? `${lane.name} lane` : "Lane not recorded"}
+                        title={lane ? `${lane.name} lane` : __dlnsSiteText("frontend_components_player.PlayerMatchTable_Lane_not_recorded")}
                       >
                         {lane ? (
                           <>
@@ -420,7 +417,7 @@ export default function PlayerMatchTable({
                           onClick={(event) => event.stopPropagation()}
                           className="truncate text-[13px] text-secondary transition-colors hover:text-accent-secondary-light"
                         >
-                          {match.hero_name || `Hero ${match.hero_id}`}
+                          {match.hero_name || __dlnsSiteText("frontend_components_player.PlayerMatchTable_Hero_value1", { value1: `${match.hero_id}` })}
                         </Link>
                       </span>
                     )}
@@ -428,7 +425,7 @@ export default function PlayerMatchTable({
                     <span className="min-w-0 truncate text-[13px]">
                       {opponent ? (
                         <>
-                          <span className="text-dim">vs </span>
+                          <span className="text-dim">{__dlnsSiteText("frontend_components_player.PlayerMatchTable_vs")}</span>
                           <Link
                             to={`/team/${encodeURIComponent(opponent)}`}
                             title={`${opponent} team page`}
@@ -439,7 +436,7 @@ export default function PlayerMatchTable({
                           </Link>
                         </>
                       ) : (
-                        <span className="text-dim" title="Unknown opponent">
+                        <span className="text-dim" title={__dlnsSiteText("frontend_components_player.PlayerMatchTable_Unknown_opponent")}>
                           {DASH}
                         </span>
                       )}
@@ -455,7 +452,7 @@ export default function PlayerMatchTable({
                         {resultGlyph(outcome, { long: true })}
                       </Link>
                       <span
-                        title={side == null ? "Side unknown" : SIDE_NAME[side]}
+                        title={side == null ? __dlnsSiteText("frontend_components_player.PlayerMatchTable_Side_unknown") : SIDE_NAME[side]}
                         className={`h-1.5 w-1.5 shrink-0 rounded-full ${
                           side == null ? "bg-dim" : SIDE_DOT_CLASS[side]
                         }`}
@@ -486,12 +483,11 @@ export default function PlayerMatchTable({
                           title={`Night Shift ${match.event_week}`}
                           onClick={(event) => event.stopPropagation()}
                           className="text-dim transition-colors hover:text-secondary"
-                        >
-                          NS {match.event_week}
+                        >{__dlnsSiteText("frontend_components_player.PlayerMatchTable_NS")}{match.event_week}
                           {match.event_game ? ` · ${match.event_game.replace(/^game\s*/i, "G")}` : ""}
                         </Link>
                       ) : (
-                        <span className="text-dim">Preseason</span>
+                        <span className="text-dim">{__dlnsSiteText("frontend_components_player.PlayerMatchTable_Preseason")}</span>
                       )}
                     </span>
 
@@ -503,9 +499,7 @@ export default function PlayerMatchTable({
                           rel="noreferrer"
                           onClick={(event) => event.stopPropagation()}
                           className="rounded-full border border-accent-secondary-border bg-accent-secondary-bg px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-accent-secondary-light transition-colors hover:bg-accent-secondary-bg-strong"
-                        >
-                          VOD
-                        </a>
+                        >{__dlnsSiteText("frontend_components_player.PlayerMatchTable_VOD")}</a>
                       ) : (
                         <span className="text-dim">{DASH}</span>
                       )}
@@ -517,8 +511,7 @@ export default function PlayerMatchTable({
 
             {totalPages > 1 && (
               <div className="mt-3 flex items-center justify-between gap-3 text-[12px] text-muted">
-                <span className="tabular-nums">
-                  Showing {from}–{to} of {total}
+                <span className="tabular-nums">{__dlnsSiteText("frontend_components_player.PlayerMatchTable_Showing")}{from}–{to}{__dlnsSiteText("frontend_components_player.PlayerMatchTable_of")}{total}
                 </span>
                 <div className="flex items-center gap-2">
                   <button
@@ -526,20 +519,15 @@ export default function PlayerMatchTable({
                     disabled={page <= 1}
                     onClick={() => setPage((current) => Math.max(1, current - 1))}
                     className="rounded-lg border border-border-light bg-input px-3 py-1.5 font-semibold text-secondary transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    Previous
-                  </button>
-                  <span className="tabular-nums">
-                    Page {page} of {totalPages}
+                  >{__dlnsSiteText("frontend_components_player.PlayerMatchTable_Previous")}</button>
+                  <span className="tabular-nums">{__dlnsSiteText("frontend_components_player.PlayerMatchTable_Page")}{page}{__dlnsSiteText("frontend_components_player.PlayerMatchTable_of_2")}{totalPages}
                   </span>
                   <button
                     type="button"
                     disabled={page >= totalPages}
                     onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
                     className="rounded-lg border border-border-light bg-input px-3 py-1.5 font-semibold text-secondary transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    Next
-                  </button>
+                  >{__dlnsSiteText("frontend_components_player.PlayerMatchTable_Next")}</button>
                 </div>
               </div>
             )}

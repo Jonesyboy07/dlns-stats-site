@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 /**
  * The laning tab's map card: the minimap with its kill dots on the left, and the lane
  * filter, head-to-head and kill feed on the right.
@@ -84,7 +85,7 @@ export default function LaningMapCard({
           style={{ border: `1px solid ${TEAM_RING[Number(player.team) === 1 ? 1 : 0]}` }}
         />
       )}
-      <span className="truncate text-[13px] font-semibold">{player.persona_name || "Anonymous"}</span>
+      <span className="truncate text-[13px] font-semibold">{player.persona_name || __dlnsSiteText("frontend_components_laning.LaningMapCard_Anonymous")}</span>
       {mirror ? (
         <img
           src={heroIcon?.(player.hero_id)}
@@ -140,7 +141,7 @@ export default function LaningMapCard({
         </div>
         <div className="flex flex-wrap justify-center gap-4 text-[13px] font-semibold">
           <span className="text-muted">
-            {tally.total} death{tally.total === 1 ? "" : "s"} by {clock(time)}
+            {tally.total}{__dlnsSiteText("frontend_components_laning.LaningMapCard_death")}{tally.total === 1 ? "" : __dlnsSiteText("frontend_components_laning.LaningMapCard_s")}{__dlnsSiteText("frontend_components_laning.LaningMapCard_by")}{clock(time)}
             {lane === null ? "" : ` in ${laneName}`}
           </span>
           <span className="text-team-amber">
@@ -235,8 +236,7 @@ export default function LaningMapCard({
 
         <div className="flex max-h-[300px] flex-col overflow-y-auto border-t border-border-light">
           {feed.length === 0 ? (
-            <p className="py-3 text-[13px] text-dim">
-              No deaths recorded {lane === null ? "" : `in ${laneName} `}in the first {clock(endS)}.
+            <p className="py-3 text-[13px] text-dim">{__dlnsSiteText("frontend_components_laning.LaningMapCard_No_deaths_recorded")}{lane === null ? "" : `in ${laneName} `}{__dlnsSiteText("frontend_components_laning.LaningMapCard_in_the_first")}{clock(endS)}.
             </p>
           ) : (
             feed.map((row) => (
@@ -259,7 +259,7 @@ export default function LaningMapCard({
                     style={{ border: `1px solid ${TEAM_RING[row.team === 1 ? 1 : 0]}` }}
                   />
                   <span className={`truncate ${TEAM_TEXT[row.team === 1 ? 1 : 0]}`}>
-                    {row.killerName || "Unknown"}
+                    {row.killerName || __dlnsSiteText("frontend_components_laning.LaningMapCard_Unknown")}
                   </span>
                 </div>
                 <span className="text-center text-dim">›</span>
@@ -271,7 +271,7 @@ export default function LaningMapCard({
                     className="h-[22px] w-[22px] shrink-0 rounded-md object-cover"
                     style={{ filter: "grayscale(.8)", opacity: 0.8 }}
                   />
-                  <span className="truncate text-muted">{row.victimName || "Unknown"}</span>
+                  <span className="truncate text-muted">{row.victimName || __dlnsSiteText("frontend_components_laning.LaningMapCard_Unknown_2")}</span>
                 </div>
                 <span
                   aria-hidden="true"

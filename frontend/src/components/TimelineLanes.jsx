@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 /**
  * The replay timeline: fixed tracks (soul lead, fights, kills, objectives) plus one lane per
  * highlighted player showing when they were dead and what they bought.
@@ -163,9 +164,7 @@ function SoulLeadTrack({ souls, bands = [], t, durationS, teamNames, spoilerSafe
   if (!souls) {
     return (
       <Lane height={LANE_HEIGHTS.souls}>
-        <span className="absolute inset-0 flex items-center justify-center text-[12px] text-muted">
-          No soul snapshots recorded for this match
-        </span>
+        <span className="absolute inset-0 flex items-center justify-center text-[12px] text-muted">{__dlnsSiteText("frontend_components.TimelineLanes_No_soul_snapshots_recorded_for_this_match")}</span>
       </Lane>
     );
   }
@@ -192,9 +191,7 @@ function SoulLeadTrack({ souls, bands = [], t, durationS, teamNames, spoilerSafe
           className="absolute inset-y-0 flex items-center justify-center"
         >
           {mask.width >= HATCH_CAPTION_MIN_PCT && (
-            <span className="rounded-sm bg-table/80 px-1.5 text-[11px] font-semibold text-muted">
-              Hidden until played
-            </span>
+            <span className="rounded-sm bg-table/80 px-1.5 text-[11px] font-semibold text-muted">{__dlnsSiteText("frontend_components.TimelineLanes_Hidden_until_played")}</span>
           )}
         </span>
       )}
@@ -277,15 +274,13 @@ export default function TimelineLanes({
     <div className={`flex flex-col gap-3 ${className}`}>
       {/* The transport lives under the map; this only says what the lanes themselves
           respond to, where a reader would look before clicking. */}
-      <p className="text-xs text-muted">
-        Click anywhere on the lanes to jump · click a fight band to focus it
-      </p>
+      <p className="text-xs text-muted">{__dlnsSiteText("frontend_components.TimelineLanes_Click_anywhere_on_the_lanes_to_jump_click_a_fi")}</p>
 
       <div className="grid grid-cols-[130px_1fr] gap-x-2.5">
         <div className="flex flex-col gap-1">
           {showSoulLead && (
             <div style={{ height: LANE_HEIGHTS.souls }} className="flex flex-col justify-center gap-0.5">
-              <span className={LABEL}>Soul lead</span>
+              <span className={LABEL}>{__dlnsSiteText("frontend_components.TimelineLanes_Soul_lead")}</span>
               <span
                 className="truncate pr-2 font-valve-pulp text-xs font-bold tabular-nums"
                 style={{
@@ -293,26 +288,26 @@ export default function TimelineLanes({
                 }}
               >
                 {!tracks.souls
-                  ? "No data"
+                  ? __dlnsSiteText("frontend_components.TimelineLanes_No_data")
                   : lead == null
-                    ? "No snapshot yet"
+                    ? __dlnsSiteText("frontend_components.TimelineLanes_No_snapshot_yet")
                     : leadTeam == null
-                      ? "Even"
+                      ? __dlnsSiteText("frontend_components.TimelineLanes_Even")
                       : `${teamLabel(teamNames, leadTeam)} +${formatLead(lead)}`}
               </span>
               {snapshots && tracks.souls ? (
                 <span
                   className="truncate pr-2 text-[10px] text-amber-200/80 tabular-nums"
-                  title="No parsed replay for this match: the lead is the latest stats snapshot, not a per-second value."
+                  title={__dlnsSiteText("frontend_components.TimelineLanes_No_parsed_replay_for_this_match_the_lead_is_th")}
                 >
-                  {snapshotS != null ? `Snapshot ${clock(snapshotS)}` : "Snapshots only"}
+                  {snapshotS != null ? __dlnsSiteText("frontend_components.TimelineLanes_Snapshot_value1", { value1: `${clock(snapshotS)}` }) : __dlnsSiteText("frontend_components.TimelineLanes_Snapshots_only")}
                 </span>
               ) : null}
             </div>
           )}
-          <LaneLabel height={LANE_HEIGHTS.fights}>Fights</LaneLabel>
-          <LaneLabel height={LANE_HEIGHTS.kills}>Kills</LaneLabel>
-          <LaneLabel height={LANE_HEIGHTS.objectives}>Objectives</LaneLabel>
+          <LaneLabel height={LANE_HEIGHTS.fights}>{__dlnsSiteText("frontend_components.TimelineLanes_Fights")}</LaneLabel>
+          <LaneLabel height={LANE_HEIGHTS.kills}>{__dlnsSiteText("frontend_components.TimelineLanes_Kills")}</LaneLabel>
+          <LaneLabel height={LANE_HEIGHTS.objectives}>{__dlnsSiteText("frontend_components.TimelineLanes_Objectives")}</LaneLabel>
           {lanes.map((lane) => (
             <div
               key={lane.accountId}
@@ -496,9 +491,7 @@ export default function TimelineLanes({
       </div>
 
       {lanes.length === 0 && (
-        <p className="text-xs text-muted">
-          Highlight players to add their lanes — dead time and key item purchases.
-        </p>
+        <p className="text-xs text-muted">{__dlnsSiteText("frontend_components.TimelineLanes_Highlight_players_to_add_their_lanes_dead_time")}</p>
       )}
 
       <div className="grid grid-cols-[130px_1fr] gap-x-2.5">

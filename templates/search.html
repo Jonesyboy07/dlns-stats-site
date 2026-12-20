@@ -4,23 +4,23 @@
 <section class="card">
   <header>
     <h2>
-      <span style="color: #8b5cf6; margin-right: 0.5rem;" aria-hidden="true">🔍</span>
-      Search Players & Matches
+      <span style="color: #8b5cf6; margin-right: 0.5rem;" aria-hidden="true">{{ site_text['templates']['search'] }}</span>
+      {{ site_text['templates']['search_Search_Players_Matches'] }}
     </h2>
-    <p class="muted">Enter a match ID (numbers) to view match details, or search for players by username.</p>
+    <p class="muted">{{ site_text['templates']['search_Enter_a_match_ID_numbers_to_view_match_details_or_sea'] }}</p>
   </header>
   
   <form action="{{ url_for('search') }}" method="get" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
     <input type="search" 
            name="q" 
-           placeholder="Match ID or player name..." 
+           placeholder="{{ site_text['templates']['search_Match_ID_or_player_name'] }}"
            value="{{ q }}" 
-           aria-label="Search" 
+           aria-label="{{ site_text['templates']['search_Search'] }}"
            autofocus 
            style="flex: 1; min-width: 200px;" />
     <button type="submit" class="chip-button primary bounce-on-click">
-      <span aria-hidden="true">🔍</span>
-      Search
+      <span aria-hidden="true">{{ site_text['templates']['search_2'] }}</span>
+      {{ site_text['templates']['search_Search_2'] }}
     </button>
   </form>
   
@@ -31,7 +31,7 @@
         <div class="stagger-in" style="display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1rem;">
           {% for u in users %}
             <div style="display: flex; align-items: center; padding: 0.75rem; border-radius: 8px; border: 1px solid color-mix(in oklab, var(--pico-muted-border-color) 50%, transparent); transition: all 0.2s ease;" class="hover:shadow-md">
-              <span style="color: #10b981; margin-right: 0.75rem; font-size: 1.25rem;" aria-hidden="true">👤</span>
+              <span style="color: #10b981; margin-right: 0.75rem; font-size: 1.25rem;" aria-hidden="true">{{ site_text['templates']['search_3'] }}</span>
               <div style="flex: 1;">
                 <div style="font-weight: 500; margin-bottom: 0.25rem;">
                   {{ u.persona_name }}
@@ -40,7 +40,7 @@
               </div>
               <a href="{{ url_for('user_detail', account_id=u.account_id) }}" 
                  class="chip-button bounce-on-click">
-                View Profile
+                {{ site_text['templates']['search_View_Profile'] }}
               </a>
             </div>
           {% endfor %}
@@ -48,8 +48,8 @@
       {% else %}
         <div class="alert info" style="margin-top: 1rem;">
           <h4 style="margin: 0 0 0.5rem 0;">
-            <span aria-hidden="true">ℹ️</span>
-            No Results Found
+            <span aria-hidden="true">{{ site_text['templates']['search_4'] }}</span>
+            {{ site_text['templates']['search_No_Results_Found'] }}
           </h4>
           <p style="margin: 0;">
             {% if q.isdigit() %}
@@ -64,21 +64,21 @@
   {% else %}
     <div class="alert info" style="margin-top: 1.5rem;">
       <h4 style="margin: 0 0 0.5rem 0;">
-        <span aria-hidden="true">💡</span>
-        Search Tips
+        <span aria-hidden="true">{{ site_text['templates']['search_5'] }}</span>
+        {{ site_text['templates']['search_Search_Tips'] }}
       </h4>
       <ul style="margin: 0; padding-left: 1.25rem; line-height: 1.6;">
-        <li><strong>Match ID:</strong> Enter numbers like "12345" to view match details</li>
-        <li><strong>Player Name:</strong> Enter partial or full usernames to find players</li>
-        <li><strong>Partial Search:</strong> You don't need the complete name - try just a few letters</li>
+        <li><strong>{{ site_text['templates']['search_Match_ID'] }}</strong> {{ site_text['templates']['search_Enter_numbers_like_12345_to_view_match_details'] }}</li>
+        <li><strong>{{ site_text['templates']['search_Player_Name'] }}</strong> {{ site_text['templates']['search_Enter_partial_or_full_usernames_to_find_players'] }}</li>
+        <li><strong>{{ site_text['templates']['search_Partial_Search'] }}</strong> {{ site_text['templates']['search_You_don_t_need_the_complete_name_try_just_a_few_lette'] }}</li>
       </ul>
     </div>
   {% endif %}
   
   <footer>
     <a href="{{ url_for('index') }}" class="chip-button bounce-on-click">
-      <span aria-hidden="true">🏠</span>
-      Back to Home
+      <span aria-hidden="true">{{ site_text['templates']['search_6'] }}</span>
+      {{ site_text['templates']['search_Back_to_Home'] }}
     </a>
   </footer>
 </section>

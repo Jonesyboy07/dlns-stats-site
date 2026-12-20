@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 import { DEFAULT_MIN_GAMES, MIN_GAMES_LIMITS, SLOTS, SLOT_ORDER, TIERS, slotColor } from "../../utils/items";
 
@@ -5,7 +6,7 @@ const PILL_GROUP = "flex gap-0.5 rounded-full border border-border-light bg-inpu
 
 function SlotControl({ value, onChange }) {
   return (
-    <div className={`${PILL_GROUP} scroll-thin max-w-full overflow-x-auto`} role="group" aria-label="Slot">
+    <div className={`${PILL_GROUP} scroll-thin max-w-full overflow-x-auto`} role="group" aria-label={__dlnsSiteText("frontend_components_items.ItemControls_Slot")}>
       {["all", ...SLOT_ORDER].map((slot) => (
         <button
           key={slot}
@@ -19,7 +20,7 @@ function SlotControl({ value, onChange }) {
           {slot !== "all" && (
             <span aria-hidden="true" className="h-[7px] w-[7px] rounded-[2px]" style={{ background: slotColor(slot) }} />
           )}
-          {slot === "all" ? "All" : SLOTS[slot].label}
+          {slot === "all" ? __dlnsSiteText("frontend_components_items.ItemControls_All") : SLOTS[slot].label}
         </button>
       ))}
     </div>
@@ -29,8 +30,8 @@ function SlotControl({ value, onChange }) {
 function TierControl({ value, onChange }) {
   const toggle = (tier) => onChange(value.includes(tier) ? value.filter((t) => t !== tier) : [...value, tier].sort());
   return (
-    <div className="flex items-center gap-1" role="group" aria-label="Tier">
-      <span className="mr-0.5 text-[13px] text-dim">Tier</span>
+    <div className="flex items-center gap-1" role="group" aria-label={__dlnsSiteText("frontend_components_items.ItemControls_Tier")}>
+      <span className="mr-0.5 text-[13px] text-dim">{__dlnsSiteText("frontend_components_items.ItemControls_Tier_2")}</span>
       {TIERS.map((tier) => {
         const on = value.includes(tier);
         return (
@@ -64,8 +65,8 @@ function SearchBox({ value, onChange }) {
         type="search"
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        placeholder="Search items"
-        aria-label="Search items"
+        placeholder={__dlnsSiteText("frontend_components_items.ItemControls_Search_items")}
+        aria-label={__dlnsSiteText("frontend_components_items.ItemControls_Search_items_2")}
         className="min-w-0 flex-1 bg-transparent text-[13px] text-primary placeholder:text-dim focus:outline-none"
       />
     </label>
@@ -80,14 +81,14 @@ export function MinGamesStepper({ value, onChange, title = "Items with fewer gam
     "h-8 w-7 text-[16px] text-muted transition-colors hover:text-primary disabled:cursor-not-allowed disabled:opacity-40";
   return (
     <div title={title} className="flex h-[34px] items-center rounded-md border border-border-light bg-input">
-      <span className="pr-1 pl-2.5 text-[13px] text-dim">Min games</span>
-      <button type="button" aria-label="Fewer games" disabled={value <= low} onClick={() => step(-1)} className={button}>
+      <span className="pr-1 pl-2.5 text-[13px] text-dim">{__dlnsSiteText("frontend_components_items.ItemControls_Min_games")}</span>
+      <button type="button" aria-label={__dlnsSiteText("frontend_components_items.ItemControls_Fewer_games")} disabled={value <= low} onClick={() => step(-1)} className={button}>
         −
       </button>
       <span aria-live="polite" className="min-w-5 text-center font-semibold text-primary tabular-nums">
         {value}
       </span>
-      <button type="button" aria-label="More games" disabled={value >= high} onClick={() => step(1)} className={button}>
+      <button type="button" aria-label={__dlnsSiteText("frontend_components_items.ItemControls_More_games")} disabled={value >= high} onClick={() => step(1)} className={button}>
         +
       </button>
     </div>
@@ -133,13 +134,11 @@ export default function ItemControls({ view }) {
       </div>
       {chips.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 text-[12px]">
-          <span className="text-dim">Active:</span>
+          <span className="text-dim">{__dlnsSiteText("frontend_components_items.ItemControls_Active")}</span>
           {chips.map((chip) => (
             <Chip key={chip.label} {...chip} />
           ))}
-          <button type="button" onClick={resetView} className="px-1 text-muted underline hover:text-primary">
-            Reset all
-          </button>
+          <button type="button" onClick={resetView} className="px-1 text-muted underline hover:text-primary">{__dlnsSiteText("frontend_components_items.ItemControls_Reset_all")}</button>
         </div>
       )}
     </div>

@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 
 /**
@@ -27,13 +28,7 @@ export default function MobileWeekLinks({ facts }) {
               title={stream.title}
               className="flex min-h-11 shrink-0 items-center gap-1.5 font-valve-oracle text-[13px] font-semibold whitespace-nowrap text-primary active:text-accent-light"
             >
-              <span aria-hidden="true" className="shrink-0 text-accent-light">
-                ▶
-              </span>
-              VOD
-              <span aria-hidden="true" className="shrink-0 text-accent-light">
-                ↗
-              </span>
+              <span aria-hidden="true" className="shrink-0 text-accent-light">{__dlnsSiteText("frontend_components_week.MobileWeekLinks")}</span>{__dlnsSiteText("frontend_components_week.MobileWeekLinks_VOD")}<span aria-hidden="true" className="shrink-0 text-accent-light">{__dlnsSiteText("frontend_components_week.MobileWeekLinks_2")}</span>
             </a>
           )}
           {stream && hero && (
@@ -48,9 +43,7 @@ export default function MobileWeekLinks({ facts }) {
               className="flex min-h-11 min-w-0 items-center gap-1.5 font-valve-oracle text-[13px] font-semibold whitespace-nowrap text-primary active:text-accent-light"
             >
               <span className="min-w-0 overflow-hidden text-ellipsis">{hero.name}</span>
-              <span aria-hidden="true" className="shrink-0 text-accent-light">
-                ↗
-              </span>
+              <span aria-hidden="true" className="shrink-0 text-accent-light">{__dlnsSiteText("frontend_components_week.MobileWeekLinks_3")}</span>
             </a>
           )}
         </div>
@@ -65,9 +58,7 @@ export default function MobileWeekLinks({ facts }) {
           className="-mt-3 flex min-h-11 min-w-0 items-center gap-1.5 text-[13px] font-medium whitespace-nowrap text-muted active:text-accent-light"
         >
           <span className="min-w-0 overflow-hidden text-ellipsis">{patch.name}</span>
-          <span aria-hidden="true" className="shrink-0 text-accent-light">
-            ↗
-          </span>
+          <span aria-hidden="true" className="shrink-0 text-accent-light">{__dlnsSiteText("frontend_components_week.MobileWeekLinks_4")}</span>
         </a>
       )}
     </div>

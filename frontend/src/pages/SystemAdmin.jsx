@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 import React, { useCallback, useEffect, useState } from 'react';
 
 function formatDuration(totalSeconds) {
@@ -56,13 +57,13 @@ function Stat({ label, value, description }) {
 }
 
 const adminLinks = [
-  { label: 'Admin hub', href: '/react-admin' },
-  { label: 'Flask admin', href: '/admin/' },
-  { label: 'Bulk match submit', href: '/admin/matches' },
-  { label: 'Brackets', href: '/admin/brackets/' },
-  { label: 'Submitted brackets', href: '/admin/brackets/view' },
-  { label: 'Help config', href: '/react-admin/help-config' },
-  { label: 'Analytics', href: '/admin/analytics' },
+  { label: __dlnsSiteText("frontend_pages.SystemAdmin_Admin_hub"), href: '/react-admin' },
+  { label: __dlnsSiteText("frontend_pages.SystemAdmin_Flask_admin"), href: '/admin/' },
+  { label: __dlnsSiteText("frontend_pages.SystemAdmin_Bulk_match_submit"), href: '/admin/matches' },
+  { label: __dlnsSiteText("frontend_pages.SystemAdmin_Brackets"), href: '/admin/brackets/' },
+  { label: __dlnsSiteText("frontend_pages.SystemAdmin_Submitted_brackets"), href: '/admin/brackets/view' },
+  { label: __dlnsSiteText("frontend_pages.SystemAdmin_Help_config"), href: '/react-admin/help-config' },
+  { label: __dlnsSiteText("frontend_pages.SystemAdmin_Analytics"), href: '/admin/analytics' },
 ];
 
 export default function SystemAdmin() {
@@ -142,7 +143,7 @@ export default function SystemAdmin() {
     );
   }
 
-  if (!info) return <div className="w-full p-8 text-gray-300">Loading system information...</div>;
+  if (!info) return <div className="w-full p-8 text-gray-300">{__dlnsSiteText("frontend_pages.SystemAdmin_Loading_system_information")}</div>;
 
   const commits = info.git?.history || [];
 
@@ -150,14 +151,11 @@ export default function SystemAdmin() {
     <div className="w-full max-w-6xl space-y-6 p-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold text-white">System Status</h1>
-          <p className="mt-2 text-gray-300">
-            Live process health, deployment version, recent repository activity, and tracked file sizes.
-          </p>
+          <h1 className="text-3xl font-bold text-white">{__dlnsSiteText("frontend_pages.SystemAdmin_System_Status")}</h1>
+          <p className="mt-2 text-gray-300">{__dlnsSiteText("frontend_pages.SystemAdmin_Live_process_health_deployment_version_recent_re")}</p>
           <p className="mt-1 text-xs text-gray-500">
-            {lastUpdated ? `Last updated ${formatDate(lastUpdated)}` : 'Waiting for system information'}
-            {' · '}refreshes every 30 seconds
-          </p>
+            {lastUpdated ? __dlnsSiteText("frontend_pages.SystemAdmin_Last_updated_value1", { value1: `${formatDate(lastUpdated)}` }) : __dlnsSiteText("frontend_pages.SystemAdmin_Waiting_for_system_information")}
+            {' · '}{__dlnsSiteText("frontend_pages.SystemAdmin_refreshes_every_30_seconds")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button
@@ -166,14 +164,12 @@ export default function SystemAdmin() {
             disabled={refreshing || restarting}
             className="rounded border border-gray-600 px-3 py-2 text-sm font-semibold text-gray-200 hover:border-blue-400/70 disabled:opacity-50"
           >
-            {refreshing ? 'Refreshing...' : 'Refresh now'}
+            {refreshing ? __dlnsSiteText("frontend_pages.SystemAdmin_Refreshing") : __dlnsSiteText("frontend_pages.SystemAdmin_Refresh_now")}
           </button>
           <a
             href="/react-admin"
             className="inline-flex items-center rounded border border-gray-600 px-3 py-2 text-sm font-semibold text-gray-200 hover:border-blue-400/70"
-          >
-            Back to Admin
-          </a>
+          >{__dlnsSiteText("frontend_pages.SystemAdmin_Back_to_Admin")}</a>
         </div>
       </div>
 
@@ -182,41 +178,37 @@ export default function SystemAdmin() {
       )}
 
       {restarting && (
-        <div className="rounded border border-yellow-500/40 bg-yellow-900/20 px-4 py-3 text-yellow-200">
-          Restart requested. This page will reconnect automatically when the server is back.
-        </div>
+        <div className="rounded border border-yellow-500/40 bg-yellow-900/20 px-4 py-3 text-yellow-200">{__dlnsSiteText("frontend_pages.SystemAdmin_Restart_requested_This_page_will_reconnect_autom")}</div>
       )}
 
       <section className="space-y-3" aria-labelledby="health-heading">
         <div>
-          <h2 id="health-heading" className="text-xl font-semibold text-white">Process health</h2>
-          <p className="mt-1 text-sm text-gray-400">Values describe the current web-server process; uptime advances locally between refreshes.</p>
+          <h2 id="health-heading" className="text-xl font-semibold text-white">{__dlnsSiteText("frontend_pages.SystemAdmin_Process_health")}</h2>
+          <p className="mt-1 text-sm text-gray-400">{__dlnsSiteText("frontend_pages.SystemAdmin_Values_describe_the_current_web_server_process_u")}</p>
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <Stat label="Uptime" value={formatDuration(info.uptime_s + offsetS)} description="Time since this process started." />
-          <Stat label="Last restart" value={formatDate(info.started_at * 1000)} description="Time when the process started, shown in your browser's local time." />
-          <Stat label="Process ID" value={info.pid} description="Operating-system process identifier." />
-          <Stat label="Python" value={info.python} description="Runtime version used by the server." />
-          <Stat label="Active threads" value={info.threads} description="Threads currently active in this process." />
-          <Stat label="Platform" value={info.platform} description="Operating system and runtime platform." />
-          <Stat label="Database size" value={formatBytes(info.db_size_bytes)} description="Current size of the configured SQLite database file." />
-          <Stat label="Restart mode" value={info.restart_mode} description="Configured service or process restart mechanism." />
+          <Stat label={__dlnsSiteText("frontend_pages.SystemAdmin_Uptime")} value={formatDuration(info.uptime_s + offsetS)} description={__dlnsSiteText("frontend_pages.SystemAdmin_Time_since_this_process_started")} />
+          <Stat label={__dlnsSiteText("frontend_pages.SystemAdmin_Last_restart")} value={formatDate(info.started_at * 1000)} description={__dlnsSiteText("frontend_pages.SystemAdmin_Time_when_the_process_started_shown_in_your_brow")} />
+          <Stat label={__dlnsSiteText("frontend_pages.SystemAdmin_Process_ID")} value={info.pid} description={__dlnsSiteText("frontend_pages.SystemAdmin_Operating_system_process_identifier")} />
+          <Stat label={__dlnsSiteText("frontend_pages.SystemAdmin_Python")} value={info.python} description={__dlnsSiteText("frontend_pages.SystemAdmin_Runtime_version_used_by_the_server")} />
+          <Stat label={__dlnsSiteText("frontend_pages.SystemAdmin_Active_threads")} value={info.threads} description={__dlnsSiteText("frontend_pages.SystemAdmin_Threads_currently_active_in_this_process")} />
+          <Stat label={__dlnsSiteText("frontend_pages.SystemAdmin_Platform")} value={info.platform} description={__dlnsSiteText("frontend_pages.SystemAdmin_Operating_system_and_runtime_platform")} />
+          <Stat label={__dlnsSiteText("frontend_pages.SystemAdmin_Database_size")} value={formatBytes(info.db_size_bytes)} description={__dlnsSiteText("frontend_pages.SystemAdmin_Current_size_of_the_configured_SQLite_database_f")} />
+          <Stat label={__dlnsSiteText("frontend_pages.SystemAdmin_Restart_mode")} value={info.restart_mode} description={__dlnsSiteText("frontend_pages.SystemAdmin_Configured_service_or_process_restart_mechanism")} />
         </div>
       </section>
 
       <section className="space-y-3" aria-labelledby="deployment-heading">
         <div>
-          <h2 id="deployment-heading" className="text-xl font-semibold text-white">Deployment and repository</h2>
-          <p className="mt-1 text-sm text-gray-400">
-            Running commit is checked out locally. Latest GitHub commit is the head of the configured deployment branch.
-            {info.git?.repository_url && (
-              <> Repository: <a className="text-blue-400 hover:underline" href={info.git.repository_url} target="_blank" rel="noopener noreferrer">{info.git.repository_url}</a>.</>
+          <h2 id="deployment-heading" className="text-xl font-semibold text-white">{__dlnsSiteText("frontend_pages.SystemAdmin_Deployment_and_repository")}</h2>
+          <p className="mt-1 text-sm text-gray-400">{__dlnsSiteText("frontend_pages.SystemAdmin_Running_commit_is_checked_out_locally_Latest_Git")}{info.git?.repository_url && (
+              <>{__dlnsSiteText("frontend_pages.SystemAdmin_Repository")}<a className="text-blue-400 hover:underline" href={info.git.repository_url} target="_blank" rel="noopener noreferrer">{info.git.repository_url}</a>.</>
             )}
           </p>
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Stat
-            label="Running commit"
+            label={__dlnsSiteText("frontend_pages.SystemAdmin_Running_commit")}
             value={formatCommit(info.git?.local)}
             description={`${info.git?.local?.author || 'Author unavailable'} · ${formatDate(info.git?.local?.date)}`}
           />
@@ -230,8 +222,8 @@ export default function SystemAdmin() {
 
       <section className="space-y-3" aria-labelledby="files-heading">
         <div>
-          <h2 id="files-heading" className="text-xl font-semibold text-white">Important file sizes</h2>
-          <p className="mt-1 text-sm text-gray-400">Tracked source and project files, plus the active database above. Missing files are shown as N/A.</p>
+          <h2 id="files-heading" className="text-xl font-semibold text-white">{__dlnsSiteText("frontend_pages.SystemAdmin_Important_file_sizes")}</h2>
+          <p className="mt-1 text-sm text-gray-400">{__dlnsSiteText("frontend_pages.SystemAdmin_Tracked_source_and_project_files_plus_the_active")}</p>
         </div>
         <div className="overflow-hidden rounded-xl border border-gray-700/60">
           {(info.file_sizes || []).map((file) => (
@@ -245,23 +237,23 @@ export default function SystemAdmin() {
 
       <section className="space-y-3" aria-labelledby="history-heading">
         <div>
-          <h2 id="history-heading" className="text-xl font-semibold text-white">Recent commit history</h2>
-          <p className="mt-1 text-sm text-gray-400">Most recent commits available in this checkout, including the commit author and timestamp.</p>
+          <h2 id="history-heading" className="text-xl font-semibold text-white">{__dlnsSiteText("frontend_pages.SystemAdmin_Recent_commit_history")}</h2>
+          <p className="mt-1 text-sm text-gray-400">{__dlnsSiteText("frontend_pages.SystemAdmin_Most_recent_commits_available_in_this_checkout_i")}</p>
         </div>
         <div className="overflow-hidden rounded-xl border border-gray-700/60">
           {commits.length ? commits.map((commit) => (
             <div key={commit.sha} className="border-b border-gray-700/60 px-4 py-3 last:border-b-0">
               <div className="break-words text-sm font-medium text-white">{formatCommit(commit)}</div>
-              <div className="mt-1 text-xs text-gray-400">{commit.author || 'Author unavailable'} · {formatDate(commit.date)}</div>
+              <div className="mt-1 text-xs text-gray-400">{commit.author || __dlnsSiteText("frontend_pages.SystemAdmin_Author_unavailable")} · {formatDate(commit.date)}</div>
             </div>
-          )) : <p className="px-4 py-3 text-sm text-gray-400">Commit history is unavailable.</p>}
+          )) : <p className="px-4 py-3 text-sm text-gray-400">{__dlnsSiteText("frontend_pages.SystemAdmin_Commit_history_is_unavailable")}</p>}
         </div>
       </section>
 
       <section className="space-y-3" aria-labelledby="admin-links-heading">
         <div>
-          <h2 id="admin-links-heading" className="text-xl font-semibold text-white">Admin tools</h2>
-          <p className="mt-1 text-sm text-gray-400">Quick links to the other admin pages. Access depends on your account permissions.</p>
+          <h2 id="admin-links-heading" className="text-xl font-semibold text-white">{__dlnsSiteText("frontend_pages.SystemAdmin_Admin_tools")}</h2>
+          <p className="mt-1 text-sm text-gray-400">{__dlnsSiteText("frontend_pages.SystemAdmin_Quick_links_to_the_other_admin_pages_Access_depe")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {adminLinks.map((link) => (
@@ -273,14 +265,14 @@ export default function SystemAdmin() {
       </section>
 
       <div className="border-t border-gray-700/60 pt-5">
-        <p className="mb-3 text-sm text-gray-400">Restarting interrupts active requests. Use this only when you intend to restart the web service.</p>
+        <p className="mb-3 text-sm text-gray-400">{__dlnsSiteText("frontend_pages.SystemAdmin_Restarting_interrupts_active_requests_Use_this_o")}</p>
         <button
           type="button"
           onClick={restart}
           disabled={restarting}
           className="rounded bg-red-600 px-5 py-2.5 font-semibold text-white hover:bg-red-500 disabled:opacity-50"
         >
-          {restarting ? 'Restarting...' : 'Restart website'}
+          {restarting ? __dlnsSiteText("frontend_pages.SystemAdmin_Restarting") : __dlnsSiteText("frontend_pages.SystemAdmin_Restart_website")}
         </button>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 
 /**
@@ -23,7 +24,7 @@ export function PlaceholderPanel({ title, subtitle, note = "Adding Soon", classN
 /** The inline "Adding Soon" text used where a value or an asset is missing. */
 export function AddingSoon({ className = "" }) {
   return (
-    <span className={`text-[12px] font-semibold text-dim ${className}`}>Adding Soon</span>
+    <span className={`text-[12px] font-semibold text-dim ${className}`}>{__dlnsSiteText("frontend_components_heroes.PlaceholderPanel_Adding_Soon")}</span>
   );
 }
 

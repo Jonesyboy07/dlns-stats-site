@@ -6,8 +6,8 @@
 <section class="card">
     <header>
         <h1>
-            <span style="color: #6366f1; margin-right: 0.5rem;" aria-hidden="true">👤</span>
-            User Profile
+            <span style="color: #6366f1; margin-right: 0.5rem;" aria-hidden="true">{{ site_text['templates']['profile'] }}</span>
+            {{ site_text['templates']['profile_User_Profile'] }}
         </h1>
     </header>
 
@@ -30,28 +30,28 @@
     </div>
 
     <div class="alert info">
-        <h3>Welcome to DLNS Stats!</h3>
-        <p>Your Discord account is now linked to DLNS Stats. You can:</p>
+        <h3>{{ site_text['templates']['profile_Welcome_to_DLNS_Stats'] }}</h3>
+        <p>{{ site_text['templates']['profile_Your_Discord_account_is_now_linked_to_DLNS_Stats_You'] }}</p>
         <ul>
-            <li>View detailed match history and statistics</li>
-            <li>Track performance across different heroes in DLNS</li>
-            <li>Compare stats from different DLNS players</li>
-            <li>Access exclusive community features (coming soon)</li>
+            <li>{{ site_text['templates']['profile_View_detailed_match_history_and_statistics'] }}</li>
+            <li>{{ site_text['templates']['profile_Track_performance_across_different_heroes_in_DLNS'] }}</li>
+            <li>{{ site_text['templates']['profile_Compare_stats_from_different_DLNS_players'] }}</li>
+            <li>{{ site_text['templates']['profile_Access_exclusive_community_features_coming_soon'] }}</li>
         </ul>
     </div>
 
     <footer>
         <div style="display: flex; gap: 0.5rem;">
             <a href="/auth/logout" class="chip-button" style="background: #ef4444; color: white;">
-                <span aria-hidden="true">🚪</span>
-                Logout
+                <span aria-hidden="true">{{ site_text['templates']['profile_2'] }}</span>
+                {{ site_text['templates']['profile_Logout'] }}
             </a>
         </div>
     </footer>
     {% else %}
     <div class="alert warning">
-        <p>No user information available. Please log in again.</p>
-        <a href="/auth/login" class="chip-button">Login with Discord</a>
+        <p>{{ site_text['templates']['profile_No_user_information_available_Please_log_in_again'] }}</p>
+        <a href="/auth/login" class="chip-button">{{ site_text['templates']['profile_Login_with_Discord'] }}</a>
     </div>
     {% endif %}
 </section>

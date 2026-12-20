@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Widget from "./Widget";
@@ -37,7 +38,7 @@ export default function QuickSearchWidget() {
   if (chips.length === 0) return null;
 
   return (
-    <Widget title="Quick Search">
+    <Widget title={__dlnsSiteText("frontend_components_home.QuickSearchWidget_Quick_Search")}>
       <div className="flex flex-wrap gap-1.5">
         {chips.map((team) => (
           <Link

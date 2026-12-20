@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 import { BRACKET_SIZES, bracketLayout, roundColumns } from "../../utils/weekData";
 import BracketBoard from "./BracketBoard";
@@ -54,9 +55,7 @@ export default function BracketCard({
     <section className="overflow-hidden rounded-xl border border-border-light bg-card shadow">
       <div className="flex items-end justify-between gap-4 px-5 py-4">
         <div className="flex flex-col gap-1">
-          <span className="text-[11px] font-semibold tracking-[.12em] text-dim uppercase">
-            Stats showing
-          </span>
+          <span className="text-[11px] font-semibold tracking-[.12em] text-dim uppercase">{__dlnsSiteText("frontend_components_week.BracketCard_Stats_showing")}</span>
           <span className="font-valve-oracle text-[18px] text-primary">{scopeLabel}</span>
         </div>
         {selectedSeries && (
@@ -64,9 +63,7 @@ export default function BracketCard({
             type="button"
             onClick={() => onSelectSeries(null)}
             className="rounded-full border border-border-light bg-panel px-3 py-1.5 text-[12px] font-semibold text-secondary transition-colors hover:bg-hover"
-          >
-            Whole week
-          </button>
+          >{__dlnsSiteText("frontend_components_week.BracketCard_Whole_week")}</button>
         )}
       </div>
 
@@ -78,9 +75,7 @@ export default function BracketCard({
           className="grid w-max min-w-full gap-x-8 border-t border-border bg-table px-5 py-2"
           style={gridStyle}
         >
-          <span className="text-[11px] font-semibold tracking-[.1em] text-dim uppercase">
-            Region
-          </span>
+          <span className="text-[11px] font-semibold tracking-[.1em] text-dim uppercase">{__dlnsSiteText("frontend_components_week.BracketCard_Region")}</span>
           <div className="grid" style={headerStyle}>
             {columns.map((name, index) => (
               <span
@@ -123,8 +118,7 @@ export default function BracketCard({
                 >
                   {bracket.name}
                 </span>
-                <span className="text-[12px] text-muted">
-                  Won by{" "}
+                <span className="text-[12px] text-muted">{__dlnsSiteText("frontend_components_week.BracketCard_Won_by")}{" "}
                   <Spoiler
                     id={`bracket:${week}:${bracket.name}:champion`}
                     replace="?"
@@ -133,7 +127,7 @@ export default function BracketCard({
                   </Spoiler>
                 </span>
                 <span className="text-[12px] font-semibold text-accent-light">
-                  {regionActive ? "Show both" : `Only ${bracket.name}`} →
+                  {regionActive ? __dlnsSiteText("frontend_components_week.BracketCard_Show_both") : __dlnsSiteText("frontend_components_week.BracketCard_Only_value1", { value1: `${bracket.name}` })} →
                 </span>
               </button>
 
@@ -154,9 +148,7 @@ export default function BracketCard({
       </div>
 
       <div className="border-t border-border px-5 py-2.5">
-        <span className="text-[12px] text-dim">
-          Click a series to narrow every stat below to it. Click it again to go back.
-        </span>
+        <span className="text-[12px] text-dim">{__dlnsSiteText("frontend_components_week.BracketCard_Click_a_series_to_narrow_every_stat_below_to_it_")}</span>
       </div>
     </section>
   );

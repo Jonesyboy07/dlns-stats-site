@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import ErrorMessage from "../components/ErrorMessage";
@@ -11,7 +12,7 @@ const DASH = "—";
 
 /** Games-played buckets. Five options is a small enough set for pills. */
 const GAMES_FILTERS = [
-  { id: "All", label: "All games" },
+  { id: "All", label: __dlnsSiteText("frontend_pages.PlayersList_All_games") },
   { id: "150+", label: "150+" },
   { id: "100-150", label: "100–150" },
   { id: "50-100", label: "50–100" },
@@ -131,10 +132,9 @@ function PlayersList() {
   return (
     <div className="w-full px-4 py-6">
       <header className="mb-4">
-        <h1 className="font-valve-oracle text-[24px] leading-tight text-primary">Players</h1>
+        <h1 className="font-valve-oracle text-[24px] leading-tight text-primary">{__dlnsSiteText("frontend_pages.PlayersList_Players")}</h1>
         <p className="mt-0.5 text-[13px] text-muted">
-          {players.length} player{players.length === 1 ? '' : 's'} recorded
-        </p>
+          {players.length}{__dlnsSiteText("frontend_pages.PlayersList_player")}{players.length === 1 ? '' : __dlnsSiteText("frontend_pages.PlayersList_s")}{__dlnsSiteText("frontend_pages.PlayersList_recorded")}</p>
       </header>
 
       {/* Search + filters, the same grammar as the player match table: pills for
@@ -142,7 +142,7 @@ function PlayersList() {
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <input
           type="text"
-          placeholder="Search name or Steam ID…"
+          placeholder={__dlnsSiteText("frontend_pages.PlayersList_Search_name_or_Steam_ID")}
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           className="w-full rounded-lg border border-border-light bg-input px-3.5 py-2 text-[13px] text-secondary outline-none placeholder:text-dim focus:border-accent-secondary-border md:w-72"
@@ -150,28 +150,27 @@ function PlayersList() {
 
         <span className="flex items-center gap-1 rounded-full border border-border bg-table px-3">
           <select
-            aria-label="Team"
+            aria-label={__dlnsSiteText("frontend_pages.PlayersList_Team")}
             value={teamFilter}
             onChange={(e) => setTeamFilter(e.target.value)}
             className="bg-transparent py-1.5 text-[12px] text-secondary outline-none"
           >
             {teamOptions.map(team => (
               <option className={OPTION_CLASS} key={team} value={team}>
-                {team === 'All' ? 'All teams' : team}
+                {team === 'All' ? __dlnsSiteText("frontend_pages.PlayersList_All_teams") : team}
               </option>
             ))}
           </select>
         </span>
 
         <SegmentedControl
-          label="Games played"
+          label={__dlnsSiteText("frontend_pages.PlayersList_Games_played")}
           options={GAMES_FILTERS}
           value={gamesFilter}
           onChange={setGamesFilter}
         />
 
-        <span className="ml-auto text-[12px] tabular-nums text-dim">
-          Showing {filteredPlayers.length} of {players.length}
+        <span className="ml-auto text-[12px] tabular-nums text-dim">{__dlnsSiteText("frontend_pages.PlayersList_Showing")}{filteredPlayers.length}{__dlnsSiteText("frontend_pages.PlayersList_of")}{players.length}
         </span>
       </div>
 
@@ -179,17 +178,15 @@ function PlayersList() {
         <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border-lighter px-4 py-10 text-center">
           <p className="text-[13px] text-muted">
             {searchTerm.trim()
-              ? `No players match “${searchTerm.trim()}”.`
-              : 'No players match these filters.'}
+              ? __dlnsSiteText("frontend_pages.PlayersList_No_players_match_value1", { value1: `${searchTerm.trim()}` })
+              : __dlnsSiteText("frontend_pages.PlayersList_No_players_match_these_filters")}
           </p>
           {isFiltered && (
             <button
               type="button"
               onClick={clearFilters}
               className="rounded-lg border border-border-light bg-input px-4 py-2 text-[13px] font-semibold text-secondary transition-colors hover:bg-hover"
-            >
-              Clear filters
-            </button>
+            >{__dlnsSiteText("frontend_pages.PlayersList_Clear_filters")}</button>
           )}
         </div>
       ) : (
@@ -197,12 +194,12 @@ function PlayersList() {
           <table className="w-full min-w-[760px]">
             <thead>
               <tr className="border-b border-border-light bg-table text-[11px] uppercase tracking-[.05em] text-muted">
-                <th className="px-4 py-2.5 text-left font-normal">Player</th>
-                <th className="px-4 py-2.5 text-left font-normal">Steam ID</th>
-                <th className="px-4 py-2.5 text-left font-normal">Team</th>
-                <th className="px-4 py-2.5 text-right font-normal">Games</th>
-                <th className="px-4 py-2.5 text-right font-normal">Record</th>
-                <th className="px-4 py-2.5 text-right font-normal">Win rate</th>
+                <th className="px-4 py-2.5 text-left font-normal">{__dlnsSiteText("frontend_pages.PlayersList_Player")}</th>
+                <th className="px-4 py-2.5 text-left font-normal">{__dlnsSiteText("frontend_pages.PlayersList_Steam_ID")}</th>
+                <th className="px-4 py-2.5 text-left font-normal">{__dlnsSiteText("frontend_pages.PlayersList_Team_2")}</th>
+                <th className="px-4 py-2.5 text-right font-normal">{__dlnsSiteText("frontend_pages.PlayersList_Games")}</th>
+                <th className="px-4 py-2.5 text-right font-normal">{__dlnsSiteText("frontend_pages.PlayersList_Record")}</th>
+                <th className="px-4 py-2.5 text-right font-normal">{__dlnsSiteText("frontend_pages.PlayersList_Win_rate")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -222,7 +219,7 @@ function PlayersList() {
                         rounded="rounded-lg"
                       />
                       <span className="truncate text-[13px] font-semibold text-accent-secondary-light group-hover:underline">
-                        {player.persona_name || 'Unknown Player'}
+                        {player.persona_name || __dlnsSiteText("frontend_pages.PlayersList_Unknown_Player")}
                       </span>
                     </Link>
                   </td>
@@ -240,7 +237,7 @@ function PlayersList() {
                         {player.team_name}
                       </Link>
                     ) : (
-                      <span className="text-dim" title="No team resolved for this player">
+                      <span className="text-dim" title={__dlnsSiteText("frontend_pages.PlayersList_No_team_resolved_for_this_player")}>
                         {DASH}
                       </span>
                     )}

@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 import ItemIcon from "../ItemIcon";
 import { formatDuration } from "../../utils/format";
@@ -17,10 +18,7 @@ export default function HeroItemBuildBody({ items, heroName }) {
 
   if (build.length === 0) {
     return (
-      <p className="text-[12px] text-dim">
-        No repeated purchases on {heroName} yet — nothing is bought often enough to
-        call it part of the build.
-      </p>
+      <p className="text-[12px] text-dim">{__dlnsSiteText("frontend_components_player.HeroItemBuildBody_No_repeated_purchases_on")}{heroName}{__dlnsSiteText("frontend_components_player.HeroItemBuildBody_yet_nothing_is_bought_often_enough_to_call")}</p>
     );
   }
 
@@ -47,9 +45,7 @@ export default function HeroItemBuildBody({ items, heroName }) {
           </span>
         </div>
       ))}
-      <span className="pt-2 text-[11px] text-dim">
-        Median buy time · right column: share of {heroName} games where it was bought.
-      </span>
+      <span className="pt-2 text-[11px] text-dim">{__dlnsSiteText("frontend_components_player.HeroItemBuildBody_Median_buy_time_right_column_share_of")}{heroName}{__dlnsSiteText("frontend_components_player.HeroItemBuildBody_games_where_it_was_bought")}</span>
     </div>
   );
 }

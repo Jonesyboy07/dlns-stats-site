@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 /**
  * The timeline's map column: the mode control with its collapsible options, an
  * optional fight banner, the map itself, and the caption describing exactly what is
@@ -19,19 +20,19 @@ const FOCUS_RING =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-secondary-light";
 
 const HEAT_OPTIONS = [
-  { value: "team", label: "By team" },
-  { value: "single", label: "Single" },
+  { value: "team", label: __dlnsSiteText("frontend_components.TimelineMapPanel_By_team") },
+  { value: "single", label: __dlnsSiteText("frontend_components.TimelineMapPanel_Single") },
 ];
 
 const WINDOW_OPTIONS = [
-  { value: "all", label: "Whole match" },
-  { value: "recent", label: "Last 3 min" },
+  { value: "all", label: __dlnsSiteText("frontend_components.TimelineMapPanel_Whole_match") },
+  { value: "recent", label: __dlnsSiteText("frontend_components.TimelineMapPanel_Last_3_min") },
 ];
 
 const LINE_OPTIONS = [
-  { value: "off", label: "Off" },
-  { value: "hover", label: "Hover" },
-  { value: "all", label: "All" },
+  { value: "off", label: __dlnsSiteText("frontend_components.TimelineMapPanel_Off") },
+  { value: "hover", label: __dlnsSiteText("frontend_components.TimelineMapPanel_Hover") },
+  { value: "all", label: __dlnsSiteText("frontend_components.TimelineMapPanel_All") },
 ];
 
 export default function TimelineMapPanel({
@@ -85,7 +86,7 @@ export default function TimelineMapPanel({
     <div className={`flex flex-col gap-2.5 ${className}`}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <SegmentedControl
-          label="Map"
+          label={__dlnsSiteText("frontend_components.TimelineMapPanel_Map")}
           options={mapModeOptions({ hasPositions })}
           value={mode}
           onChange={(value) => onChange({ mode: value })}
@@ -98,9 +99,7 @@ export default function TimelineMapPanel({
           className={`ml-auto inline-flex h-7 items-center gap-1 rounded-full px-2.5 font-valve-oracle text-xs font-semibold transition-colors ${FOCUS_RING} ${
             optionsOpen ? "bg-hover text-primary" : "text-muted hover:text-primary"
           }`}
-        >
-          Options
-          <span aria-hidden="true" className={`text-[10px] transition-transform ${optionsOpen ? "rotate-180" : ""}`}>
+        >{__dlnsSiteText("frontend_components.TimelineMapPanel_Options")}<span aria-hidden="true" className={`text-[10px] transition-transform ${optionsOpen ? "rotate-180" : ""}`}>
             ▾
           </span>
         </button>
@@ -115,7 +114,7 @@ export default function TimelineMapPanel({
         >
           {shownOptions.includes("heat") && (
             <SegmentedControl
-              label="Heat"
+              label={__dlnsSiteText("frontend_components.TimelineMapPanel_Heat")}
               options={HEAT_OPTIONS}
               value={heatColor}
               onChange={(value) => onChange({ heatColor: value })}
@@ -123,7 +122,7 @@ export default function TimelineMapPanel({
           )}
           {shownOptions.includes("range") && (
             <SegmentedControl
-              label="Range"
+              label={__dlnsSiteText("frontend_components.TimelineMapPanel_Range")}
               options={WINDOW_OPTIONS}
               value={range}
               onChange={(value) => onChange({ range: value })}
@@ -131,7 +130,7 @@ export default function TimelineMapPanel({
           )}
           {shownOptions.includes("lines") && (
             <SegmentedControl
-              label="Kill lines"
+              label={__dlnsSiteText("frontend_components.TimelineMapPanel_Kill_lines")}
               options={LINE_OPTIONS}
               value={lines}
               onChange={(value) => onChange({ lines: value })}
@@ -142,14 +141,13 @@ export default function TimelineMapPanel({
 
       {focusedFight && (
         <div className="flex flex-wrap items-center gap-3 rounded-lg border border-accent-border bg-accent-bg px-3 py-2">
-          <span className="text-[13px] font-semibold text-primary">
-            Fight {focusedFight.index + 1} · {focusedFight.score}
+          <span className="text-[13px] font-semibold text-primary">{__dlnsSiteText("frontend_components.TimelineMapPanel_Fight")}{focusedFight.index + 1} · {focusedFight.score}
           </span>
           <span className="text-xs text-muted">
             {clock(focusedFight.startS)}–{clock(focusedFight.endS)}
             {focusedFight.winner == null
-              ? " · even"
-              : ` · ${teamNames[focusedFight.winner] || "winner"} won`}
+              ? __dlnsSiteText("frontend_components.TimelineMapPanel_even")
+              : __dlnsSiteText("frontend_components.TimelineMapPanel_value1_won", { value1: `${teamNames[focusedFight.winner] || "winner"}` })}
             {focusedFight.objective ? ` → ${focusedFight.objective.label}` : ""}
           </span>
           <Button
@@ -158,9 +156,7 @@ export default function TimelineMapPanel({
             className="ml-auto"
             onClick={onExitFight}
             disabled={!onExitFight}
-          >
-            Exit fight
-          </Button>
+          >{__dlnsSiteText("frontend_components.TimelineMapPanel_Exit_fight")}</Button>
         </div>
       )}
 

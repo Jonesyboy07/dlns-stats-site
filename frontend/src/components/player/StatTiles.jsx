@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 import DeltaBadge from "./DeltaBadge";
 import ScoreChip from "./ScoreChip";
@@ -54,7 +55,7 @@ export default function StatTiles({ matches = [], deltas = null }) {
   return (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
       <StatTile
-        label="Record"
+        label={__dlnsSiteText("frontend_components_player.StatTiles_Record")}
         value={
           <span className="flex items-baseline gap-1.5">
             <ScoreChip
@@ -73,27 +74,27 @@ export default function StatTiles({ matches = [], deltas = null }) {
           </span>
         }
       />
-      <StatTile label="Avg KDA" value={average(stats.kda)} delta={badge("kda")} />
+      <StatTile label={__dlnsSiteText("frontend_components_player.StatTiles_Avg_KDA")} value={average(stats.kda)} delta={badge("kda")} />
       <StatTile
-        label="Souls/game"
+        label={__dlnsSiteText("frontend_components_player.StatTiles_Souls_game")}
         value={compact(stats.soulsPerGame)}
         sub={coverage(stats.soulsGames, stats.games)}
         delta={badge("soulsPerGame")}
       />
       <StatTile
-        label="Hero dmg/game"
+        label={__dlnsSiteText("frontend_components_player.StatTiles_Hero_dmg_game")}
         value={compact(stats.damagePerGame)}
         sub={coverage(stats.damageGames, stats.games)}
         delta={badge("damagePerGame")}
       />
       <StatTile
-        label="Healing/game"
+        label={__dlnsSiteText("frontend_components_player.StatTiles_Healing_game")}
         value={compact(stats.healingPerGame)}
         sub={coverage(stats.healingGames, stats.games)}
         delta={badge("healingPerGame")}
       />
       <StatTile
-        label="Obj dmg/game"
+        label={__dlnsSiteText("frontend_components_player.StatTiles_Obj_dmg_game")}
         value={compact(stats.objDamagePerGame)}
         sub={coverage(stats.objDamageGames, stats.games)}
         delta={badge("objDamagePerGame")}

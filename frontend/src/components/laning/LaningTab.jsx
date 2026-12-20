@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 /**
  * The laning tab: the opening ten minutes as a playable map, a lane head-to-head and a
  * mirrored build table, all reading one clock and one lane filter.
@@ -110,7 +111,7 @@ export default function LaningTab({
   const headToHead = useMemo(() => {
     if (lane === null) {
       const all = laneHeadToHeadAll(laneRows, statsOf);
-      return { title: "Souls @10:00 by lane", lead: all.lead, rows: all.rows, players: { left: [], right: [] } };
+      return { title: __dlnsSiteText("frontend_components_laning.LaningTab_Souls_10_00_by_lane"), lead: all.lead, rows: all.rows, players: { left: [], right: [] } };
     }
     if (!selectedLane) {
       return { title: "—", lead: null, rows: [], players: { left: [], right: [] } };
@@ -126,7 +127,7 @@ export default function LaningTab({
       // clock says, so the reader can see how the lane was actually won.
       rows: [
         ...h2h.rows,
-        { key: "guardians", label: "T1 guardian", kind: "guardian", left: guardians.amber, right: guardians.sapphire },
+        { key: "guardians", label: __dlnsSiteText("frontend_components_laning.LaningTab_T1_guardian"), kind: "guardian", left: guardians.amber, right: guardians.sapphire },
       ],
     };
   }, [lane, laneRows, laneName, objectives, selectedLane, statsOf]);
@@ -204,9 +205,8 @@ export default function LaningTab({
       />
       {unassigned > 0 && (
         <p className="text-[11px] text-dim">
-          {unassigned} player{unassigned === 1 ? "" : "s"} had no recorded lane, so{" "}
-          {unassigned === 1 ? "is" : "are"} not shown.
-        </p>
+          {unassigned}{__dlnsSiteText("frontend_components_laning.LaningTab_player")}{unassigned === 1 ? "" : __dlnsSiteText("frontend_components_laning.LaningTab_s")}{__dlnsSiteText("frontend_components_laning.LaningTab_had_no_recorded_lane_so")}{" "}
+          {unassigned === 1 ? __dlnsSiteText("frontend_components_laning.LaningTab_is") : __dlnsSiteText("frontend_components_laning.LaningTab_are")}{__dlnsSiteText("frontend_components_laning.LaningTab_not_shown")}</p>
       )}
     </div>
   );

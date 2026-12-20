@@ -5,18 +5,18 @@
 <section class="card">
   <header>
     <h2>
-      <span style="color: #ef4444; margin-right: 0.5rem;" aria-hidden="true">❌</span>
-      Match Not Found
+      <span style="color: #ef4444; margin-right: 0.5rem;" aria-hidden="true">{{ site_text['templates']['match'] }}</span>
+      {{ site_text['templates']['match_Match_Not_Found'] }}
     </h2>
   </header>
   <div class="alert error">
-    <h4 style="margin: 0 0 0.5rem 0;">Match Not Available</h4>
-    <p style="margin: 0;">The requested match could not be found. It may have been removed or the ID might be incorrect.</p>
+    <h4 style="margin: 0 0 0.5rem 0;">{{ site_text['templates']['match_Match_Not_Available'] }}</h4>
+    <p style="margin: 0;">{{ site_text['templates']['match_The_requested_match_could_not_be_found_It_may_have_bee'] }}</p>
   </div>
   <footer>
     <a href="{{ url_for('index') }}" class="chip-button bounce-on-click">
-      <span aria-hidden="true">🏠</span>
-      Back to Home
+      <span aria-hidden="true">{{ site_text['templates']['match_2'] }}</span>
+      {{ site_text['templates']['match_Back_to_Home_2'] }}
     </a>
   </footer>
 </section>
@@ -24,23 +24,23 @@
 <section class="card">
   <header>
     <h2>
-      <span style="color: #10b981; margin-right: 0.5rem;" aria-hidden="true">⚔️</span>
+      <span style="color: #10b981; margin-right: 0.5rem;" aria-hidden="true">{{ site_text['templates']['match_3'] }}</span>
       Match {{ match.match_id }}
     </h2>
     <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin: 0.75rem 0; font-size: 0.9rem;">
       <div>
-        <strong>Duration:</strong> 
+        <strong>{{ site_text['templates']['match_Duration'] }}</strong>
         <span class="badge neutral">{{ match.duration_s | format_duration }}</span>
       </div>
       <div>
-        <strong>Date:</strong> 
+        <strong>{{ site_text['templates']['match_Date'] }}</strong>
         <time class="dt" datetime="{{ match.start_time or match.created_at }}">
           {{ (match.start_time or match.created_at)[:10] }}
         </time>
       </div>
     </div>
     <button type="button" class="chip-button" data-open-modal="#matchFilters">
-      Filters <span class="chev" aria-hidden="true">▾</span>
+      {{ site_text['templates']['match_Filters'] }} <span class="chev" aria-hidden="true">▾</span>
     </button>
     
     <!-- Filter Modal -->
@@ -48,24 +48,24 @@
       <div class="modal-backdrop" data-close-modal></div>
       <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="matchFiltersTitle">
         <header class="modal-header">
-          <h3 id="matchFiltersTitle">Filter Players</h3>
-          <button type="button" class="icon-button close" aria-label="Close" data-close-modal>&times;</button>
+          <h3 id="matchFiltersTitle">{{ site_text['templates']['match_Filter_Players'] }}</h3>
+          <button type="button" class="icon-button close" aria-label="{{ site_text['templates']['match_Close'] }}" data-close-modal>&times;</button>
         </header>
         <div class="modal-body">
           <form action="" method="get" class="stacked" data-filter-form>
             <label>
-              <span>Team</span>
+              <span>{{ site_text['templates']['match_Team'] }}</span>
               <select name="team">
-                <option value="" {{ 'selected' if not team_filter else '' }}>Show Both Teams</option>
-                <option value="0" {{ 'selected' if team_filter == '0' else '' }}>Amber Team Only</option>
-                <option value="1" {{ 'selected' if team_filter == '1' else '' }}>Sapphire Team Only</option>
+                <option value="" {{ 'selected' if not team_filter else '' }}>{{ site_text['templates']['match_Show_Both_Teams'] }}</option>
+                <option value="0" {{ 'selected' if team_filter == '0' else '' }}>{{ site_text['templates']['match_Amber_Team_Only'] }}</option>
+                <option value="1" {{ 'selected' if team_filter == '1' else '' }}>{{ site_text['templates']['match_Sapphire_Team_Only'] }}</option>
               </select>
             </label>
           </form>
         </div>
         <div class="modal-actions">
-          <button type="submit" form="data-filter-form" class="chip-button primary">Apply Filter</button>
-          <button type="button" class="chip-button" data-close-modal>Cancel</button>
+          <button type="submit" form="data-filter-form" class="chip-button primary">{{ site_text['templates']['match_Apply_Filter'] }}</button>
+          <button type="button" class="chip-button" data-close-modal>{{ site_text['templates']['match_Cancel'] }}</button>
         </div>
       </div>
     </div>
@@ -82,9 +82,9 @@
           Team Sapphire
           {% if match.winning_team is not none %}
             {% if match.winning_team == 1 %}
-              <span class="badge win" style="margin-left:0.5rem;">Win</span>
+              <span class="badge win" style="margin-left:0.5rem;">{{ site_text['templates']['match_Win'] }}</span>
             {% else %}
-              <span class="badge loss" style="margin-left:0.5rem;">Loss</span>
+              <span class="badge loss" style="margin-left:0.5rem;">{{ site_text['templates']['match_Loss'] }}</span>
             {% endif %}
           {% else %}
             <span class="badge neutral" style="margin-left:0.5rem;">-</span>
@@ -93,13 +93,13 @@
         <table role="grid" class="striped playerCol">
           <thead>
             <tr>
-              <th>Player</th>
-              <th>Souls</th>
-              <th>Damage</th>
-              <th class="hide-on-mobile">Healing</th>
-              <th class="hide-on-mobile"><abbr title="Kills/Deaths/Assists">K/D/A</abbr></th>
-              <th class="hide-on-mobile"><abbr title="Last Hits/Denies">LH/D</abbr></th>
-              <th class="hide-on-mobile"><abbr title="Shots Hit/Missed">Shots</abbr></th>
+              <th>{{ site_text['templates']['match_Player'] }}</th>
+              <th>{{ site_text['templates']['match_Souls'] }}</th>
+              <th>{{ site_text['templates']['match_Damage'] }}</th>
+              <th class="hide-on-mobile">{{ site_text['templates']['match_Healing'] }}</th>
+              <th class="hide-on-mobile"><abbr title="{{ site_text['templates']['match_Kills_Deaths_Assists'] }}">{{ site_text['templates']['match_K_D_A'] }}</abbr></th>
+              <th class="hide-on-mobile"><abbr title="{{ site_text['templates']['match_Last_Hits_Denies'] }}">{{ site_text['templates']['match_LH_D'] }}</abbr></th>
+              <th class="hide-on-mobile"><abbr title="{{ site_text['templates']['match_Shots_Hit_Missed'] }}">{{ site_text['templates']['match_Shots'] }}</abbr></th>
             </tr>
           </thead>
           <tbody class="stagger-in">
@@ -161,9 +161,9 @@
           Team Amber
           {% if match.winning_team is not none %}
             {% if match.winning_team == 0 %}
-              <span class="badge win" style="margin-left:0.5rem;">Win</span>
+              <span class="badge win" style="margin-left:0.5rem;">{{ site_text['templates']['match_Win_2'] }}</span>
             {% else %}
-              <span class="badge loss" style="margin-left:0.5rem;">Loss</span>
+              <span class="badge loss" style="margin-left:0.5rem;">{{ site_text['templates']['match_Loss_2'] }}</span>
             {% endif %}
           {% else %}
             <span class="badge neutral" style="margin-left:0.5rem;">-</span>
@@ -172,13 +172,13 @@
         <table role="grid" class="striped">
           <thead>
             <tr>
-              <th>Player</th>
-              <th>Souls</th>
-              <th>Damage</th>
-              <th class="hide-on-mobile">Healing</th>
-              <th class="hide-on-mobile"><abbr title="Kills/Deaths/Assists">K/D/A</abbr></th>
-              <th class="hide-on-mobile"><abbr title="Last Hits/Denies">LH/D</abbr></th>
-              <th class="hide-on-mobile"><abbr title="Shots Hit/Missed">Shots</abbr></th>
+              <th>{{ site_text['templates']['match_Player_2'] }}</th>
+              <th>{{ site_text['templates']['match_Souls_2'] }}</th>
+              <th>{{ site_text['templates']['match_Damage_2'] }}</th>
+              <th class="hide-on-mobile">{{ site_text['templates']['match_Healing_2'] }}</th>
+              <th class="hide-on-mobile"><abbr title="{{ site_text['templates']['match_Kills_Deaths_Assists_2'] }}">{{ site_text['templates']['match_K_D_A_2'] }}</abbr></th>
+              <th class="hide-on-mobile"><abbr title="{{ site_text['templates']['match_Last_Hits_Denies_2'] }}">{{ site_text['templates']['match_LH_D_2'] }}</abbr></th>
+              <th class="hide-on-mobile"><abbr title="{{ site_text['templates']['match_Shots_Hit_Missed_2'] }}">{{ site_text['templates']['match_Shots_2'] }}</abbr></th>
             </tr>
           </thead>
           <tbody class="stagger-in">
@@ -239,20 +239,20 @@
   </div>
   {% else %}
   <div class="alert info">
-    <h4 style="margin: 0 0 0.5rem 0;">No Player Data</h4>
-    <p style="margin: 0;">No player information is available for this match.</p>
+    <h4 style="margin: 0 0 0.5rem 0;">{{ site_text['templates']['match_No_Player_Data'] }}</h4>
+    <p style="margin: 0;">{{ site_text['templates']['match_No_player_information_is_available_for_this_match'] }}</p>
   </div>
   {% endif %}
   
   <footer>
     <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
       <a href="{{ url_for('index') }}" class="chip-button bounce-on-click">
-        <span aria-hidden="true">🏠</span>
-        Back to Home
+        <span aria-hidden="true">{{ site_text['templates']['match_4'] }}</span>
+        {{ site_text['templates']['match_Back_to_Home'] }}
       </a>
       <a href="{{ url_for('search') }}" class="chip-button bounce-on-click">
-        <span aria-hidden="true">🔍</span>
-        Search More
+        <span aria-hidden="true">{{ site_text['templates']['match_5'] }}</span>
+        {{ site_text['templates']['match_Search_More'] }}
       </a>
     </div>
   </footer>

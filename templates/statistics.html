@@ -6,10 +6,10 @@
 <section class="card">
     <header>
         <h2>
-            <span style="color: #8b5cf6; margin-right: 0.5rem;" aria-hidden="true">📊</span>
-            DLNS Statistics
+            <span style="color: #8b5cf6; margin-right: 0.5rem;" aria-hidden="true">{{ site_text['templates']['statistics'] }}</span>
+            {{ site_text['templates']['statistics_DLNS_Statistics'] }}
         </h2>
-        <p class="muted">Comprehensive statistics from all tracked matches and players in the DLNS community.</p>
+        <p class="muted">{{ site_text['templates']['statistics_Comprehensive_statistics_from_all_tracked_matches'] }}</p>
     </header>
 
     <!-- Basic Stats Grid -->
@@ -18,16 +18,16 @@
             <div style="font-size: 2rem; font-weight: 700; color: var(--pico-primary); margin-bottom: 0.5rem;">
                 {{ "{:,}".format(stats.basic.match_count) }}
             </div>
-            <div style="font-size: 0.9rem; font-weight: 600; color: var(--pico-color); margin-bottom: 0.25rem;">Total Matches</div>
-            <div class="text-small text-muted">All Time</div>
+            <div style="font-size: 0.9rem; font-weight: 600; color: var(--pico-color); margin-bottom: 0.25rem;">{{ site_text['templates']['statistics_Total_Matches'] }}</div>
+            <div class="text-small text-muted">{{ site_text['templates']['statistics_All_Time'] }}</div>
         </div>
 
         <div class="text-center" style="padding: 1.5rem; background: color-mix(in oklab, #10b981 10%, transparent); border-radius: 12px; border: 1px solid color-mix(in oklab, #10b981 20%, transparent);">
             <div style="font-size: 2rem; font-weight: 700; color: #10b981; margin-bottom: 0.5rem;">
                 {{ "{:,}".format(stats.basic.user_count) }}
             </div>
-            <div style="font-size: 0.9rem; font-weight: 600; color: var(--pico-color); margin-bottom: 0.25rem;">Total Players</div>
-            <div class="text-small text-muted">All Time</div>
+            <div style="font-size: 0.9rem; font-weight: 600; color: var(--pico-color); margin-bottom: 0.25rem;">{{ site_text['templates']['statistics_Total_Players'] }}</div>
+            <div class="text-small text-muted">{{ site_text['templates']['statistics_All_Time_2'] }}</div>
         </div>
 
         {% if stats.basic.avg_match_duration %}
@@ -35,8 +35,8 @@
             <div style="font-size: 2rem; font-weight: 700; color: #f59e0b; margin-bottom: 0.5rem;">
                 {{ (stats.basic.avg_match_duration / 60) | round(1) }}m
             </div>
-            <div style="font-size: 0.9rem; font-weight: 600; color: var(--pico-color); margin-bottom: 0.25rem;">Avg Duration</div>
-            <div class="text-small text-muted">Per Match</div>
+            <div style="font-size: 0.9rem; font-weight: 600; color: var(--pico-color); margin-bottom: 0.25rem;">{{ site_text['templates']['statistics_Avg_Duration'] }}</div>
+            <div class="text-small text-muted">{{ site_text['templates']['statistics_Per_Match'] }}</div>
         </div>
         {% endif %}
     </div>
@@ -46,10 +46,10 @@
 <section class="card" style="margin-top: 1.5rem;">
     <header>
         <h3>
-            <span style="color: #06b6d4; margin-right: 0.5rem;" aria-hidden="true">🔎</span>
-            Key Metrics
+            <span style="color: #06b6d4; margin-right: 0.5rem;" aria-hidden="true">{{ site_text['templates']['statistics_2'] }}</span>
+            {{ site_text['templates']['statistics_Key_Metrics'] }}
         </h3>
-        <p class="muted">High-level aggregated numbers across all matches.</p>
+        <p class="muted">{{ site_text['templates']['statistics_High_level_aggregated_numbers_across_all_matches'] }}</p>
     </header>
 
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin: 1.25rem 0;">
@@ -57,35 +57,35 @@
             <div style="font-size: 1.5rem; font-weight: 700; color: var(--pico-primary);">
                 {{ "{:,}".format(stats.combat.total_kills or 0) }}
             </div>
-            <div class="text-small text-muted">Total Kills</div>
+            <div class="text-small text-muted">{{ site_text['templates']['statistics_Total_Kills'] }}</div>
         </div>
 
         <div class="text-center">
             <div style="font-size: 1.5rem; font-weight: 700; color: #ef4444;">
                 {{ "{:,}".format(stats.combat.total_player_damage or 0) }}
             </div>
-            <div class="text-small text-muted">Total Player Damage</div>
+            <div class="text-small text-muted">{{ site_text['templates']['statistics_Total_Player_Damage'] }}</div>
         </div>
 
         <div class="text-center">
             <div style="font-size: 1.5rem; font-weight: 700; color: #10b981;">
                 {{ "{:,}".format(stats.combat.total_player_healing or 0) }}
             </div>
-            <div class="text-small text-muted">Total Healing</div>
+            <div class="text-small text-muted">{{ site_text['templates']['statistics_Total_Healing'] }}</div>
         </div>
 
         <div class="text-center">
             <div style="font-size: 1.5rem; font-weight: 700; color: #f59e0b;">
                 {{ stats.shooting.shot_accuracy | round(2) }}%
             </div>
-            <div class="text-small text-muted">Shot Accuracy</div>
+            <div class="text-small text-muted">{{ site_text['templates']['statistics_Shot_Accuracy'] }}</div>
         </div>
 
         <div class="text-center">
             <div style="font-size: 1.5rem; font-weight: 700; color: #6366f1;">
                 {{ (stats.basic.avg_match_duration / 60) | round(1) }}m
             </div>
-            <div class="text-small text-muted">Avg Match Duration</div>
+            <div class="text-small text-muted">{{ site_text['templates']['statistics_Avg_Match_Duration'] }}</div>
         </div>
     </div>
 </section>
@@ -95,18 +95,18 @@
 <section class="card" style="margin-top: 1.5rem;">
     <header>
         <h3>
-            <span style="color: #8b5cf6; margin-right: 0.5rem;" aria-hidden="true">🏆</span>
-            Top Players
+            <span style="color: #8b5cf6; margin-right: 0.5rem;" aria-hidden="true">{{ site_text['templates']['statistics_3'] }}</span>
+            {{ site_text['templates']['statistics_Top_Players'] }}
         </h3>
-        <p class="muted">Players with the most matches recorded in the database.</p>
+        <p class="muted">{{ site_text['templates']['statistics_Players_with_the_most_matches_recorded_in_the_dat'] }}</p>
     </header>
 
     <div class="table-responsive">
         <table role="grid" class="striped">
             <thead>
                 <tr>
-                    <th>Player</th>
-                    <th class="hide-on-mobile">Matches</th>
+                    <th>{{ site_text['templates']['statistics_Player'] }}</th>
+                    <th class="hide-on-mobile">{{ site_text['templates']['statistics_Matches'] }}</th>
                 </tr>
             </thead>
             <tbody class="stagger-in">
@@ -130,24 +130,24 @@
 <section class="card" style="margin-top: 1.5rem;">
     <header>
         <h3>
-            <span style="color: #ef4444; margin-right: 0.5rem;" aria-hidden="true">🔥</span>
-            Top Performers
+            <span style="color: #ef4444; margin-right: 0.5rem;" aria-hidden="true">{{ site_text['templates']['statistics_4'] }}</span>
+            {{ site_text['templates']['statistics_Top_Performers'] }}
         </h3>
-        <p class="muted">Highlight lists for killers, damage dealers and healers.</p>
+        <p class="muted">{{ site_text['templates']['statistics_Highlight_lists_for_killers_damage_dealers_and_he'] }}</p>
     </header>
 
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 1rem 0;">
         <div>
-            <h4 style="margin-top: 0;">Top Killers</h4>
+            <h4 style="margin-top: 0;">{{ site_text['templates']['statistics_Top_Killers'] }}</h4>
             <ol style="margin: 0 0 0 1.25rem; padding: 0;">
                 {% for r in stats.top_performers.killers[:5] %}
-                <li style="margin: .35rem 0;">{{ r[0] or 'Unknown' }} — <strong>{{ r[1] }}</strong> kills</li>
+                <li style="margin: .35rem 0;">{{ r[0] or 'Unknown' }} — <strong>{{ r[1] }}</strong> {{ site_text['templates']['statistics_kills'] }}</li>
                 {% endfor %}
             </ol>
         </div>
 
         <div>
-            <h4 style="margin-top: 0;">Top Damage</h4>
+            <h4 style="margin-top: 0;">{{ site_text['templates']['statistics_Top_Damage'] }}</h4>
             <ol style="margin: 0 0 0 1.25rem; padding: 0;">
                 {% for r in stats.top_performers.damage_dealers[:5] %}
                 <li style="margin: .35rem 0;">{{ r[0] or 'Unknown' }} — <strong>{{ "{:,}".format(r[1] or 0) }}</strong></li>
@@ -156,7 +156,7 @@
         </div>
 
         <div>
-            <h4 style="margin-top: 0;">Top Healers</h4>
+            <h4 style="margin-top: 0;">{{ site_text['templates']['statistics_Top_Healers'] }}</h4>
             <ol style="margin: 0 0 0 1.25rem; padding: 0;">
                 {% for r in stats.top_performers.healers[:5] %}
                 <li style="margin: .35rem 0;">{{ r[0] or 'Unknown' }} — <strong>{{ "{:,}".format(r[1] or 0) }}</strong></li>
@@ -171,10 +171,10 @@
 <section class="card" style="margin-top: 1.5rem;">
     <header>
         <h3>
-            <span style="color: #f97316; margin-right: 0.5rem;" aria-hidden="true">🤪</span>
-            Funny &amp; Weird Stats
+            <span style="color: #f97316; margin-right: 0.5rem;" aria-hidden="true">{{ site_text['templates']['statistics_5'] }}</span>
+            {{ site_text['templates']['statistics_Funny_Weird_Stats'] }}
         </h3>
-        <p class="muted">A few silly highlights from the dataset.</p>
+        <p class="muted">{{ site_text['templates']['statistics_A_few_silly_highlights_from_the_dataset'] }}</p>
     </header>
 
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1rem 0;">
@@ -198,20 +198,20 @@
 <section class="card" style="margin-top: 1.5rem;">
     <header>
         <h3>
-            <span style="color: #ef4444; margin-right: 0.5rem;" aria-hidden="true">🦸</span>
-            Hero Selection
+            <span style="color: #ef4444; margin-right: 0.5rem;" aria-hidden="true">{{ site_text['templates']['statistics_6'] }}</span>
+            {{ site_text['templates']['statistics_Hero_Selection'] }}
         </h3>
-        <p class="muted">Most popular heroes across all matches.</p>
+        <p class="muted">{{ site_text['templates']['statistics_Most_popular_heroes_across_all_matches'] }}</p>
     </header>
     
     <div class="table-responsive">
         <table role="grid" class="striped">
             <thead>
                 <tr>
-                    <th>Hero</th>
-                    <th class="hide-on-mobile">Picks</th>
-                    <th class="hide-on-mobile">Win Rate</th>
-                    <th>Popularity</th>
+                    <th>{{ site_text['templates']['statistics_Hero'] }}</th>
+                    <th class="hide-on-mobile">{{ site_text['templates']['statistics_Picks'] }}</th>
+                    <th class="hide-on-mobile">{{ site_text['templates']['statistics_Win_Rate'] }}</th>
+                    <th>{{ site_text['templates']['statistics_Popularity'] }}</th>
                 </tr>
             </thead>
             <tbody class="stagger-in">
@@ -251,10 +251,10 @@
 <section class="card" style="margin-top: 1.5rem;">
     <header>
         <h3>
-            <span style="color: #3b82f6; margin-right: 0.5rem;" aria-hidden="true">⚖️</span>
-            Team Balance
+            <span style="color: #3b82f6; margin-right: 0.5rem;" aria-hidden="true">{{ site_text['templates']['statistics_7'] }}</span>
+            {{ site_text['templates']['statistics_Team_Balance'] }}
         </h3>
-        <p class="muted">Win rates and performance by team side.</p>
+        <p class="muted">{{ site_text['templates']['statistics_Win_rates_and_performance_by_team_side'] }}</p>
     </header>
     
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin: 1rem 0;">
@@ -266,10 +266,10 @@
             <div style="font-size: 2.5rem; font-weight: 700; color: {{ '#d97706' if team.team == 0 else '#2563eb' }}; margin-bottom: 0.5rem;">
                 {{ (team.win_rate * 100) | round(1) }}%
             </div>
-            <div class="text-muted">Win Rate</div>
+            <div class="text-muted">{{ site_text['templates']['statistics_Win_Rate_2'] }}</div>
             <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid color-mix(in oklab, {{ '#d97706' if team.team == 0 else '#2563eb' }} 20%, transparent);">
-                <div class="text-small"><strong>{{ team.total_matches }}</strong> matches</div>
-                <div class="text-small"><strong>{{ team.wins }}</strong> wins</div>
+                <div class="text-small"><strong>{{ team.total_matches }}</strong> {{ site_text['templates']['statistics_matches'] }}</div>
+                <div class="text-small"><strong>{{ team.wins }}</strong> {{ site_text['templates']['statistics_wins'] }}</div>
             </div>
         </div>
         {% endfor %}
@@ -281,10 +281,10 @@
 <section class="card" style="margin-top: 1.5rem;">
     <header>
         <h3>
-            <span style="color: #10b981; margin-right: 0.5rem;" aria-hidden="true">📈</span>
-            Recent Activity
+            <span style="color: #10b981; margin-right: 0.5rem;" aria-hidden="true">{{ site_text['templates']['statistics_8'] }}</span>
+            {{ site_text['templates']['statistics_Recent_Activity'] }}
         </h3>
-        <p class="muted">Activity trends over the past 30 days.</p>
+        <p class="muted">{{ site_text['templates']['statistics_Activity_trends_over_the_past_30_days'] }}</p>
     </header>
     
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 1rem; margin: 1rem 0;">
@@ -292,19 +292,19 @@
             <div style="font-size: 1.5rem; font-weight: 600; color: var(--pico-primary);">
                 {{ stats.recent_activity.matches_last_7_days or 0 }}
             </div>
-            <div class="text-small text-muted">Last 7 Days</div>
+            <div class="text-small text-muted">{{ site_text['templates']['statistics_Last_7_Days'] }}</div>
         </div>
         <div class="text-center">
             <div style="font-size: 1.5rem; font-weight: 600; color: var(--pico-primary);">
                 {{ stats.recent_activity.matches_last_30_days or 0 }}
             </div>
-            <div class="text-small text-muted">Last 30 Days</div>
+            <div class="text-small text-muted">{{ site_text['templates']['statistics_Last_30_Days'] }}</div>
         </div>
         <div class="text-center">
             <div style="font-size: 1.5rem; font-weight: 600; color: var(--pico-primary);">
                 {{ stats.recent_activity.avg_daily_matches or 0 }}
             </div>
-            <div class="text-small text-muted">Daily Average</div>
+            <div class="text-small text-muted">{{ site_text['templates']['statistics_Daily_Average'] }}</div>
         </div>
     </div>
 </section>
@@ -313,29 +313,29 @@
 <section class="card" style="margin-top: 1.5rem;">
     <header>
         <h3>
-            <span style="color: #6366f1; margin-right: 0.5rem;" aria-hidden="true">ℹ️</span>
-            About These Stats
+            <span style="color: #6366f1; margin-right: 0.5rem;" aria-hidden="true">{{ site_text['templates']['statistics_9'] }}</span>
+            {{ site_text['templates']['statistics_About_These_Stats'] }}
         </h3>
     </header>
     
     <div class="alert info">
         <ul style="margin: 0; padding-left: 1.25rem; line-height: 1.6;">
-            <li>Statistics are updated automatically as new matches are processed</li>
-            <li>Data includes all tracked DLNS and Fight Night games</li>
-            <li>Hero statistics require at least 10 picks to be displayed</li>
-            <li>Team balance shows overall win rates across all matches</li>
+            <li>{{ site_text['templates']['statistics_Statistics_are_updated_automatically_as_new_match'] }}</li>
+            <li>{{ site_text['templates']['statistics_Data_includes_all_tracked_DLNS_and_Fight_Night_ga'] }}</li>
+            <li>{{ site_text['templates']['statistics_Hero_statistics_require_at_least_10_picks_to_be_d'] }}</li>
+            <li>{{ site_text['templates']['statistics_Team_balance_shows_overall_win_rates_across_all_m'] }}</li>
         </ul>
     </div>
     
     <footer>
         <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
             <a href="{{ url_for('index') }}" class="chip-button bounce-on-click">
-                <span aria-hidden="true">🏠</span>
-                Back to Home
+                <span aria-hidden="true">{{ site_text['templates']['statistics_10'] }}</span>
+                {{ site_text['templates']['statistics_Back_to_Home'] }}
             </a>
             <a href="{{ url_for('search') }}" class="chip-button bounce-on-click">
-                <span aria-hidden="true">🔍</span>
-                Search Players
+                <span aria-hidden="true">{{ site_text['templates']['statistics_11'] }}</span>
+                {{ site_text['templates']['statistics_Search_Players'] }}
             </a>
         </div>
     </footer>

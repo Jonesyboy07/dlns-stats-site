@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React, { useMemo, useState } from "react";
 import SectionCard from "../SectionCard";
 import { formatDuration } from "../../utils/format";
@@ -10,13 +11,9 @@ function Legend({ slot }) {
   return (
     <div className="flex gap-3.5 pt-1 text-[12px] text-muted">
       <span className="flex items-center gap-1.5">
-        <span className="h-2.5 w-2.5 rounded-[2px]" style={{ background: slotColor(slot, "66") }} />
-        Purchases
-      </span>
+        <span className="h-2.5 w-2.5 rounded-[2px]" style={{ background: slotColor(slot, "66") }} />{__dlnsSiteText("frontend_components_items.BuyTimingPanel_Purchases")}</span>
       <span className="flex items-center gap-1.5">
-        <span className="h-0.5 w-3.5 bg-primary" />
-        Win rate
-      </span>
+        <span className="h-0.5 w-3.5 bg-primary" />{__dlnsSiteText("frontend_components_items.BuyTimingPanel_Win_rate")}</span>
     </div>
   );
 }
@@ -32,7 +29,7 @@ function SplitCell({ side, label, minGames }) {
         {side.win == null ? "—" : pct(side.win)}
       </span>
       <span className="text-[13px] text-muted">
-        {label} · {side.games} game{side.games === 1 ? "" : "s"}
+        {label} · {side.games}{__dlnsSiteText("frontend_components_items.BuyTimingPanel_game")}{side.games === 1 ? "" : __dlnsSiteText("frontend_components_items.BuyTimingPanel_s")}
       </span>
     </div>
   );
@@ -44,14 +41,13 @@ function BucketTooltip({ bar, minGames }) {
       className="pointer-events-none absolute left-1/2 z-[5] flex w-[170px] -translate-x-1/2 flex-col gap-[3px] rounded-lg border border-border-lighter bg-panel px-3 py-2.5 text-[12px] text-secondary shadow-[0_20px_60px_rgba(0,0,0,.4)]"
       style={{ bottom: `calc(${bar.y}% + 14px)` }}
     >
-      <span className="font-semibold text-primary">{bar.label} min</span>
+      <span className="font-semibold text-primary">{bar.label}{__dlnsSiteText("frontend_components_items.BuyTimingPanel_min")}</span>
       <span>
-        {bar.purchases} purchase{bar.purchases === 1 ? "" : "s"} · {pct(bar.share)} of all
-      </span>
+        {bar.purchases}{__dlnsSiteText("frontend_components_items.BuyTimingPanel_purchase")}{bar.purchases === 1 ? "" : __dlnsSiteText("frontend_components_items.BuyTimingPanel_s_2")} · {pct(bar.share)}{__dlnsSiteText("frontend_components_items.BuyTimingPanel_of_all")}</span>
       <span style={{ color: winRateColor(bar.win, bar.low) }}>
-        {pct(bar.win)} win ({bar.wins}–{bar.purchases - bar.wins}){bar.low ? " · low sample" : ""}
+        {pct(bar.win)}{__dlnsSiteText("frontend_components_items.BuyTimingPanel_win")}{bar.wins}–{bar.purchases - bar.wins}){bar.low ? __dlnsSiteText("frontend_components_items.BuyTimingPanel_low_sample") : ""}
       </span>
-      {bar.low && <span className="sr-only">Fewer than {minGames} purchases</span>}
+      {bar.low && <span className="sr-only">{__dlnsSiteText("frontend_components_items.BuyTimingPanel_Fewer_than")}{minGames}{__dlnsSiteText("frontend_components_items.BuyTimingPanel_purchases")}</span>}
     </div>
   );
 }
@@ -149,14 +145,14 @@ function Chart({ bars, slot, minGames }) {
 }
 
 function BuyList({ buys }) {
-  if (!buys?.length) return <p className="text-[13px] text-dim">No purchases under these filters.</p>;
+  if (!buys?.length) return <p className="text-[13px] text-dim">{__dlnsSiteText("frontend_components_items.BuyTimingPanel_No_purchases_under_these_filters")}</p>;
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-[13px] text-muted">Not enough purchases to chart. Showing each buy instead:</span>
+      <span className="text-[13px] text-muted">{__dlnsSiteText("frontend_components_items.BuyTimingPanel_Not_enough_purchases_to_chart_Showing_each_bu")}</span>
       <div className="flex flex-wrap gap-2 text-[12px] tabular-nums">
         {buys.map((buy, index) => (
           <span key={`${buy.match_id}-${index}`} className="rounded-md bg-table px-2 py-[3px] text-secondary">
-            {formatDuration(buy.buy_s)} · <b className={buy.won ? "text-success" : "text-danger-text"}>{buy.won ? "W" : "L"}</b>
+            {formatDuration(buy.buy_s)} · <b className={buy.won ? "text-success" : "text-danger-text"}>{buy.won ? __dlnsSiteText("frontend_components_items.BuyTimingPanel_W") : __dlnsSiteText("frontend_components_items.BuyTimingPanel_L")}</b>
           </span>
         ))}
       </div>
@@ -175,8 +171,8 @@ export default function BuyTimingPanel({ buckets, buys, slot, minGames, low }) {
 
   return (
     <SectionCard
-      title="Buy Timing"
-      subtitle="When it gets bought, and how often those games are won"
+      title={__dlnsSiteText("frontend_components_items.BuyTimingPanel_Buy_Timing")}
+      subtitle={__dlnsSiteText("frontend_components_items.BuyTimingPanel_When_it_gets_bought_and_how_often_those_games")}
       action={!low && <Legend slot={slot} />}
     >
       {low && buys ? (
@@ -184,13 +180,11 @@ export default function BuyTimingPanel({ buckets, buys, slot, minGames, low }) {
       ) : (
         <div className="flex flex-col gap-3.5">
           <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-2">
-            <SplitCell side={split.early} label="win when bought before 15:00" minGames={minGames} />
-            <SplitCell side={split.late} label="win when bought after 25:00" minGames={minGames} />
+            <SplitCell side={split.early} label={__dlnsSiteText("frontend_components_items.BuyTimingPanel_win_when_bought_before_15_00")} minGames={minGames} />
+            <SplitCell side={split.late} label={__dlnsSiteText("frontend_components_items.BuyTimingPanel_win_when_bought_after_25_00")} minGames={minGames} />
           </div>
           <Chart bars={bars} slot={slot} minGames={minGames} />
-          <span className="text-[12px] text-dim">
-            Minutes of game time, 5-minute buckets. Hollow points have fewer than {minGames} purchases.
-          </span>
+          <span className="text-[12px] text-dim">{__dlnsSiteText("frontend_components_items.BuyTimingPanel_Minutes_of_game_time_5_minute_buckets_Hollow_")}{minGames}{__dlnsSiteText("frontend_components_items.BuyTimingPanel_purchases_2")}</span>
         </div>
       )}
     </SectionCard>

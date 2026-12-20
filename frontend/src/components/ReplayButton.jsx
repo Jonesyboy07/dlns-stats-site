@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../utils/siteText.js";
 import { useEffect, useRef, useState } from "react";
 
 const RESET_MS = 4000;
@@ -37,7 +38,7 @@ export const resolveReplayLookupState = (response, data, { opened = false } = {}
   if (response.status === 503) {
     return {
       status: "error",
-      message: "Replay storage is not configured.",
+      message: __dlnsSiteText("frontend_components.ReplayButton_Replay_storage_is_not_configured"),
       openUrl: "",
     };
   }
@@ -120,7 +121,7 @@ export default function ReplayButton({ matchId, compact = false }) {
       }
     } catch (error) {
       if (error?.name !== "AbortError" && requestId === requestIdRef.current) {
-        setState({ status: "error", message: "Could not reach the replay service.", openUrl: "" });
+        setState({ status: "error", message: __dlnsSiteText("frontend_components.ReplayButton_Could_not_reach_the_replay_service_2"), openUrl: "" });
       }
     } finally {
       if (abortRef.current === controller) {
@@ -150,7 +151,7 @@ export default function ReplayButton({ matchId, compact = false }) {
         }
       } catch (error) {
         if (error?.name !== "AbortError" && requestId === requestIdRef.current) {
-          setState({ status: "error", message: "Could not reach the replay service.", openUrl: "" });
+          setState({ status: "error", message: __dlnsSiteText("frontend_components.ReplayButton_Could_not_reach_the_replay_service"), openUrl: "" });
         }
       } finally {
         if (abortRef.current === controller) {
@@ -204,7 +205,7 @@ export default function ReplayButton({ matchId, compact = false }) {
       type="button"
       onClick={handleClick}
       disabled={state.status === "loading"}
-      title={state.message || "Download this match's replay"}
+      title={state.message || __dlnsSiteText("frontend_components.ReplayButton_Download_this_match_s_replay")}
       className={`${textSize} font-heading font-semibold tracking-[.02em] flex items-center gap-1.5 transition-colors ${colorClass} disabled:cursor-wait`}
     >
       <svg

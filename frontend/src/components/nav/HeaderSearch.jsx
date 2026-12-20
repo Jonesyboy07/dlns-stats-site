@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import useSearchSuggest from './useSearchSuggest';
@@ -7,17 +8,17 @@ import { FOCUS_RING, SECTION_LABEL } from './navStyles';
 /* Items has no chip yet: /db/search/suggest doesn't return items. Add one
    here (types: ['item']) once it does. */
 const SCOPES = [
-  { id: 'all', label: 'All', types: null, noun: 'everything', placeholder: 'Search players, teams, heroes…' },
-  { id: 'players', label: 'Players', types: ['user'], noun: 'players', placeholder: 'Search players…' },
-  { id: 'teams', label: 'Teams', types: ['team'], noun: 'teams', placeholder: 'Search teams…' },
-  { id: 'heroes', label: 'Heroes', types: ['hero'], noun: 'heroes', placeholder: 'Search heroes…' },
+  { id: 'all', label: __dlnsSiteText("frontend_components_nav.HeaderSearch_All"), types: null, noun: 'everything', placeholder: __dlnsSiteText("frontend_components_nav.HeaderSearch_Search_players_teams_heroes") },
+  { id: 'players', label: __dlnsSiteText("frontend_components_nav.HeaderSearch_Players_2"), types: ['user'], noun: 'players', placeholder: __dlnsSiteText("frontend_components_nav.HeaderSearch_Search_players") },
+  { id: 'teams', label: __dlnsSiteText("frontend_components_nav.HeaderSearch_Teams_2"), types: ['team'], noun: 'teams', placeholder: __dlnsSiteText("frontend_components_nav.HeaderSearch_Search_teams") },
+  { id: 'heroes', label: __dlnsSiteText("frontend_components_nav.HeaderSearch_Heroes_2"), types: ['hero'], noun: 'heroes', placeholder: __dlnsSiteText("frontend_components_nav.HeaderSearch_Search_heroes") },
 ];
 
 const GROUPS = [
-  { type: 'user', label: 'Players' },
-  { type: 'team', label: 'Teams' },
-  { type: 'hero', label: 'Heroes' },
-  { type: 'match', label: 'Matches' },
+  { type: 'user', label: __dlnsSiteText("frontend_components_nav.HeaderSearch_Players") },
+  { type: 'team', label: __dlnsSiteText("frontend_components_nav.HeaderSearch_Teams") },
+  { type: 'hero', label: __dlnsSiteText("frontend_components_nav.HeaderSearch_Heroes") },
+  { type: 'match', label: __dlnsSiteText("frontend_components_nav.HeaderSearch_Matches") },
 ];
 
 function isEditable(el) {
@@ -145,9 +146,7 @@ export default function HeaderSearch({ variant = 'desktop', isOpen, onOpen, onCl
       className={isDesktop ? 'relative min-w-[240px] flex-[0_1_400px]' : 'w-full'}
     >
       <form role="search" onSubmit={handleSubmit}>
-        <label htmlFor={`${baseId}-input`} className="sr-only">
-          Search players, teams and heroes
-        </label>
+        <label htmlFor={`${baseId}-input`} className="sr-only">{__dlnsSiteText("frontend_components_nav.HeaderSearch_Search_players_teams_and_heroes")}</label>
         <div
           className={`flex items-center gap-2 rounded-full border border-border bg-input pl-3.5 pr-3 transition-colors focus-within:border-accent-secondary-border-strong focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent-secondary-light ${
             isDesktop ? 'h-10' : 'h-11'
@@ -209,9 +208,7 @@ export default function HeaderSearch({ variant = 'desktop', isOpen, onOpen, onCl
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p id={`${baseId}-scope`} className={SECTION_LABEL}>
-                Search in
-              </p>
+              <p id={`${baseId}-scope`} className={SECTION_LABEL}>{__dlnsSiteText("frontend_components_nav.HeaderSearch_Search_in")}</p>
               <div role="group" aria-labelledby={`${baseId}-scope`} className="mt-2 flex flex-wrap gap-1.5">
                 {SCOPES.map((s) => {
                   const selected = s.id === scopeId;
@@ -245,22 +242,18 @@ export default function HeaderSearch({ variant = 'desktop', isOpen, onOpen, onCl
                   inputRef.current?.blur();
                 }}
                 className={`inline-flex min-h-9 shrink-0 items-center rounded-full border border-border bg-input px-3 text-[13px] font-semibold text-secondary transition-colors hover:bg-hover hover:text-primary ${FOCUS_RING}`}
-              >
-                Close
-              </button>
+              >{__dlnsSiteText("frontend_components_nav.HeaderSearch_Close")}</button>
             )}
           </div>
 
           {!term && isDesktop && (
-            <p className="mt-3 text-[12px] font-medium text-muted">
-              Type a name to search. Press / from anywhere to jump here.
-            </p>
+            <p className="mt-3 text-[12px] font-medium text-muted">{__dlnsSiteText("frontend_components_nav.HeaderSearch_Type_a_name_to_search_Press_from_anywhere_to_ju")}</p>
           )}
 
           {term && (
             <div className="mt-3">
               {flat.length > 0 && (
-                <ul id={listboxId} role="listbox" aria-label="Search results" className="scroll-thin max-h-72 space-y-2 overflow-y-auto">
+                <ul id={listboxId} role="listbox" aria-label={__dlnsSiteText("frontend_components_nav.HeaderSearch_Search_results")} className="scroll-thin max-h-72 space-y-2 overflow-y-auto">
                   {groups.map((group) => (
                     <li key={group.type} role="presentation">
                       <p id={`${baseId}-g-${group.type}`} className={`px-2 pb-1 ${SECTION_LABEL}`}>
@@ -293,15 +286,14 @@ export default function HeaderSearch({ variant = 'desktop', isOpen, onOpen, onCl
                 </ul>
               )}
 
-              {searching && <p className="mt-2 px-2 text-[12px] font-medium text-muted">Searching…</p>}
+              {searching && <p className="mt-2 px-2 text-[12px] font-medium text-muted">{__dlnsSiteText("frontend_components_nav.HeaderSearch_Searching")}</p>}
 
               {!searching && error && (
-                <p className="px-2 text-[12px] font-medium text-muted">Search isn't responding. Try again in a moment.</p>
+                <p className="px-2 text-[12px] font-medium text-muted">{__dlnsSiteText("frontend_components_nav.HeaderSearch_Search_isn_t_responding_Try_again_in_a_moment")}</p>
               )}
 
               {!searching && !error && flat.length === 0 && (
-                <p className="px-2 text-[12px] font-medium text-muted">
-                  No matches for “{term}”. Try a different spelling or{' '}
+                <p className="px-2 text-[12px] font-medium text-muted">{__dlnsSiteText("frontend_components_nav.HeaderSearch_No_matches_for")}{term}{__dlnsSiteText("frontend_components_nav.HeaderSearch_Try_a_different_spelling_or")}{' '}
                   <Link
                     to={searchUrl(term)}
                     onClick={(event) => {
@@ -309,9 +301,7 @@ export default function HeaderSearch({ variant = 'desktop', isOpen, onOpen, onCl
                       goTo(searchUrl(term));
                     }}
                     className={`text-accent-secondary-light hover:underline ${FOCUS_RING}`}
-                  >
-                    search everything
-                  </Link>
+                  >{__dlnsSiteText("frontend_components_nav.HeaderSearch_search_everything")}</Link>
                   .
                 </p>
               )}
@@ -325,8 +315,7 @@ export default function HeaderSearch({ variant = 'desktop', isOpen, onOpen, onCl
                   }}
                   className={`flex min-h-9 items-center rounded-md px-2 text-[13px] font-semibold text-accent-secondary-light hover:bg-hover ${FOCUS_RING}`}
                 >
-                  <span className="truncate">
-                    Search {scope.noun} for “{term}”
+                  <span className="truncate">{__dlnsSiteText("frontend_components_nav.HeaderSearch_Search")}{scope.noun}{__dlnsSiteText("frontend_components_nav.HeaderSearch_for")}{term}”
                   </span>
                   <span aria-hidden="true" className="shrink-0">
                     &nbsp;→

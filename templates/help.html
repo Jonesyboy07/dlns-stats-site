@@ -44,7 +44,7 @@
         {% endif %}
 
         {% if section.bullets %}
-        <p><strong>Perfect for:</strong></p>
+        <p><strong>{{ site_text['templates']['help_Perfect_for'] }}</strong></p>
         <ul>
             {% for item in section.bullets %}
             <li>{{ item }}</li>
@@ -95,7 +95,7 @@
 {% if help_config.support %}
 <section class="alert info help-support" style="margin-top: 1.5rem;">
     <h4 style="margin: 0 0 0.75rem 0;">
-        <span style="color: #ef4444; margin-right: 0.5rem;" aria-hidden="true">❤️</span>
+        <span style="color: #ef4444; margin-right: 0.5rem;" aria-hidden="true">{{ site_text['templates']['help'] }}</span>
         {{ help_config.support.title }}
     </h4>
     <p style="margin: 0; line-height: 1.5;">{{ help_config.support.body }}</p>

@@ -1,6 +1,9 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
   plugins: [react()],
@@ -33,6 +36,9 @@ export default defineConfig({
     },
   },
   server: {
+    fs: {
+      allow: [__dirname, path.resolve(__dirname, '../localisation')],
+    },
     proxy: {
       // The repo's public/ folder is served by Flask at /public (crests live at
       // /public/images/teamLogos), so dev builds need it proxied too.

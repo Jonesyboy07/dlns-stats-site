@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "../../utils/siteText.js";
 import React from "react";
 import { formStrip } from "../../utils/playerStats";
 import { RESULT_SQUARE_CLASS, resultGlyph } from "./resultStyles";
@@ -24,7 +25,7 @@ export default function FormStrip({
       } ${className}`}
     >
       <span className="text-[10px] uppercase tracking-[.06em] text-dim">
-        {label ?? `Last ${size} · oldest → newest`}
+        {label ?? __dlnsSiteText("frontend_components_player.FormStrip_Last_value1_oldest_newest", { value1: `${size}` })}
       </span>
       <div className="flex gap-[3px]">
         {slots.map((slot, index) =>

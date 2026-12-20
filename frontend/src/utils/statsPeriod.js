@@ -1,3 +1,4 @@
+import { siteText as __dlnsSiteText } from "./siteText.js";
 /**
  * The stats page's Period filter: a Night Shift week range, with the patch it
  * covers derived from it rather than stored. Pure helpers, so the trigger label,
@@ -122,10 +123,10 @@ export function periodPresets(weeks) {
   if (last == null) return [];
   const span = (n) => [Math.max(first, last - n + 1), last];
   const presets = [
-    { label: "All weeks", range: [first, last] },
-    { label: "Latest week", range: [last, last] },
-    { label: "Last 4 weeks", range: span(4) },
-    { label: "Last 8 weeks", range: span(8) },
+    { label: __dlnsSiteText("frontend_utils.statsPeriod_All_weeks"), range: [first, last] },
+    { label: __dlnsSiteText("frontend_utils.statsPeriod_Latest_week"), range: [last, last] },
+    { label: __dlnsSiteText("frontend_utils.statsPeriod_Last_4_weeks"), range: span(4) },
+    { label: __dlnsSiteText("frontend_utils.statsPeriod_Last_8_weeks"), range: span(8) },
   ];
   const seen = new Set();
   return presets.filter((preset) => {

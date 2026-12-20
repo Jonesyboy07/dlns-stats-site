@@ -23,7 +23,6 @@ from datetime import datetime, timezone
 from .blueprints.loader import register_blueprints
 from .cache import cache
 from .cache_warmup import schedule_cache_warmup
-from .api_docs_content import get_api_docs_content
 from dotenv import load_dotenv
 from .heroes import get_hero_name
 from .canonical_host import register_canonical_redirect
@@ -719,13 +718,11 @@ def create_app() -> Flask:
     def api_docs():  # type: ignore
         """Serve the API documentation using Swagger UI"""
         spec_url = url_for('openapi_spec')
-        api_docs_content = get_api_docs_content()
         return render_template(
             "api_docs.html",
             spec_url=spec_url,
-            api_docs=api_docs_content,
-            meta_title=api_docs_content["meta_title"],
-            meta_desc=api_docs_content["meta_description"],
+            meta_title="API Documentation • DLNS Stats",
+            meta_desc="Complete API documentation for DLNS Stats. Access match data, player statistics, and community information.",
             meta_image=_og_image_abs(),
             meta_url=_abs(request.path),
         )

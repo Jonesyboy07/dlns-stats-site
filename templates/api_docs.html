@@ -6,19 +6,18 @@
   <header>
     <h2>
       <span style="color: #10b981; margin-right: 0.5rem;" aria-hidden="true">🔌</span>
-      API Documentation
+      {{ api_docs.page_title }}
     </h2>
-    <p class="muted">Complete API documentation for DLNS Stats. Access match data, player statistics, and community information programmatically.</p>
+    <p class="muted">{{ api_docs.intro }}</p>
   </header>
   
   <div class="alert info" style="margin: 1rem 0;">
     <h4 style="margin: 0 0 0.5rem 0;">
       <span aria-hidden="true">ℹ️</span>
-      Getting Started
+      {{ api_docs.getting_started.label }}
     </h4>
     <p style="margin: 0;">
-      The DLNS Stats API provides RESTful endpoints to access match data, player statistics, and community information. 
-      All responses are in JSON format and most endpoints support query parameters for filtering.
+      {{ api_docs.getting_started.body }}
     </p>
   </div>
   
@@ -28,13 +27,14 @@
        rel="noopener noreferrer" 
        class="chip-button primary bounce-on-click">
       <span aria-hidden="true">📋</span>
-      View OpenAPI Spec
+      {{ api_docs.actions.view_spec }}
     </a>
     <button onclick="toggleInteractiveApiDocs()" 
             class="chip-button bounce-on-click" 
-            id="toggleApiDocs">
+            id="toggleApiDocs"
+            data-hide-label="{{ api_docs.actions.hide_docs }}">
       <span aria-hidden="true">🚀</span>
-      Show Interactive Docs
+      <span class="button-label">{{ api_docs.actions.show_docs }}</span>
     </button>
   </div>
 </section>
@@ -44,15 +44,15 @@
   <header>
     <h3>
       <span style="color: #3b82f6; margin-right: 0.5rem;" aria-hidden="true">🚀</span>
-      Interactive API Explorer
+      {{ api_docs.interactive.title }}
     </h3>
-    <p class="muted">Try out the API endpoints directly from your browser.</p>
+    <p class="muted">{{ api_docs.interactive.description }}</p>
   </header>
   
   <div id="swagger-ui-container" style="min-height: 400px;">
     <div class="loading-state">
       <span class="loading-spinner"></span>
-      Loading API documentation...
+      {{ api_docs.interactive.loading }}
     </div>
   </div>
 </section>
@@ -62,60 +62,35 @@
   <header>
     <h3>
       <span style="color: #f59e0b; margin-right: 0.5rem;" aria-hidden="true">⚡</span>
-      Quick Reference
+      {{ api_docs.quick_reference.title }}
     </h3>
   </header>
   
   <div style="display: grid; gap: 1.5rem;">
     <div>
-      <h4 style="margin: 0 0 0.75rem 0; color: var(--pico-primary);">Base URL</h4>
+      <h4 style="margin: 0 0 0.75rem 0; color: var(--pico-primary);">{{ api_docs.quick_reference.base_url }}</h4>
       <div style="background: color-mix(in oklab, var(--pico-muted-border-color) 15%, transparent); padding: 0.75rem; border-radius: 6px; font-family: monospace; font-size: 0.9rem;">
         {{ request.url_root.rstrip('/') }}
       </div>
     </div>
     
     <div>
-      <h4 style="margin: 0 0 0.75rem 0; color: var(--pico-primary);">Popular Endpoints</h4>
+      <h4 style="margin: 0 0 0.75rem 0; color: var(--pico-primary);">{{ api_docs.quick_reference.popular_endpoints }}</h4>
       <div style="display: grid; gap: 0.5rem;">
+        {% for endpoint in api_docs.quick_reference.endpoints %}
         <div style="display: flex; align-items: center; padding: 0.5rem; background: color-mix(in oklab, var(--pico-muted-border-color) 8%, transparent); border-radius: 6px;">
-          <span class="badge neutral" style="margin-right: 0.75rem; font-family: monospace; font-size: 0.75rem;">GET</span>
-          <code style="flex: 1; background: none; border: none; padding: 0;">/db/matches/latest</code>
-          <span class="text-small text-muted">Latest matches</span>
+          <span class="badge neutral" style="margin-right: 0.75rem; font-family: monospace; font-size: 0.75rem;">{{ endpoint.method }}</span>
+          <code style="flex: 1; background: none; border: none; padding: 0;">{{ endpoint.path }}</code>
+          <span class="text-small text-muted">{{ endpoint.description }}</span>
         </div>
-        <div style="display: flex; align-items: center; padding: 0.5rem; background: color-mix(in oklab, var(--pico-muted-border-color) 8%, transparent); border-radius: 6px;">
-          <span class="badge neutral" style="margin-right: 0.75rem; font-family: monospace; font-size: 0.75rem;">GET</span>
-          <code style="flex: 1; background: none; border: none; padding: 0;">/db/users/{account_id}</code>
-          <span class="text-small text-muted">User details</span>
-        </div>
-        <div style="display: flex; align-items: center; padding: 0.5rem; background: color-mix(in oklab, var(--pico-muted-border-color) 8%, transparent); border-radius: 6px;">
-          <span class="badge neutral" style="margin-right: 0.75rem; font-family: monospace; font-size: 0.75rem;">GET</span>
-          <code style="flex: 1; background: none; border: none; padding: 0;">/db/matches/{match_id}/players</code>
-          <span class="text-small text-muted">Match player rows</span>
-        </div>
-        <div style="display: flex; align-items: center; padding: 0.5rem; background: color-mix(in oklab, var(--pico-muted-border-color) 8%, transparent); border-radius: 6px;">
-          <span class="badge neutral" style="margin-right: 0.75rem; font-family: monospace; font-size: 0.75rem;">GET</span>
-          <code style="flex: 1; background: none; border: none; padding: 0;">/api/community</code>
-          <span class="text-small text-muted">Community links</span>
-        </div>
+        {% endfor %}
       </div>
     </div>
     
     <div>
-      <h4 style="margin: 0 0 0.75rem 0; color: var(--pico-primary);">Response Format</h4>
+      <h4 style="margin: 0 0 0.75rem 0; color: var(--pico-primary);">{{ api_docs.quick_reference.response_format }}</h4>
       <div style="background: color-mix(in oklab, var(--pico-muted-border-color) 15%, transparent); padding: 1rem; border-radius: 8px; overflow-x: auto;">
-        <pre style="margin: 0; background: none; padding: 0; border: none;"><code>{
-  "matches": [
-    {
-      "match_id": 123456,
-      "duration_s": 1842,
-      "winning_team": 0
-    }
-  ],
-  "page": 1,
-  "per_page": 20,
-  "total": 100,
-  "total_pages": 5
-}</code></pre>
+        <pre style="margin: 0; background: none; padding: 0; border: none;"><code>{{ api_docs.quick_reference.response_example | tojson(indent=2) }}</code></pre>
       </div>
     </div>
   </div>
@@ -125,38 +100,19 @@
   <header>
     <h3>
       <span style="color: #ef4444; margin-right: 0.5rem;" aria-hidden="true">📚</span>
-      Usage Examples
+      {{ api_docs.usage_examples.title }}
     </h3>
   </header>
   
   <div style="display: grid; gap: 1.5rem;">
+    {% for example in api_docs.usage_examples.examples %}
     <div>
-      <h4 style="margin: 0 0 0.5rem 0;">JavaScript (Fetch)</h4>
+      <h4 style="margin: 0 0 0.5rem 0;">{{ example.title }}</h4>
       <div style="background: color-mix(in oklab, var(--pico-muted-border-color) 15%, transparent); padding: 1rem; border-radius: 8px; overflow-x: auto;">
-        <pre style="margin: 0; background: none; padding: 0; border: none;"><code>fetch('{{ request.url_root.rstrip('/') }}/db/matches/latest/paged?page=1&amp;per_page=10')
-  .then(response => response.json())
-  .then(data => console.log(data));</code></pre>
+        <pre style="margin: 0; background: none; padding: 0; border: none;"><code>{{ example.code.replace('$BASE_URL', request.url_root.rstrip('/')) }}</code></pre>
       </div>
     </div>
-    
-    <div>
-      <h4 style="margin: 0 0 0.5rem 0;">Python (Requests)</h4>
-      <div style="background: color-mix(in oklab, var(--pico-muted-border-color) 15%, transparent); padding: 1rem; border-radius: 8px; overflow-x: auto;">
-        <pre style="margin: 0; background: none; padding: 0; border: none;"><code>import requests
-
-response = requests.get('{{ request.url_root.rstrip('/') }}/db/users/123456789/stats')
-data = response.json()
-print(data)</code></pre>
-      </div>
-    </div>
-    
-    <div>
-      <h4 style="margin: 0 0 0.5rem 0;">cURL</h4>
-      <div style="background: color-mix(in oklab, var(--pico-muted-border-color) 15%, transparent); padding: 1rem; border-radius: 8px; overflow-x: auto;">
-        <pre style="margin: 0; background: none; padding: 0; border: none;"><code>curl -X GET "{{ request.url_root.rstrip('/') }}/db/search/suggest?q=Jones" \
-  -H "Accept: application/json"</code></pre>
-      </div>
-    </div>
+    {% endfor %}
   </div>
 </section>
 
@@ -165,15 +121,15 @@ print(data)</code></pre>
     <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
       <a href="{{ url_for('index') }}" class="chip-button bounce-on-click">
         <span aria-hidden="true">🏠</span>
-        Back to Home
+        {{ api_docs.footer.back_home }}
       </a>
       <a href="{{ url_for('community') }}" class="chip-button bounce-on-click">
         <span aria-hidden="true">🌟</span>
-        Community
+        {{ api_docs.footer.community }}
       </a>
       <a href="{{ url_for('help_page') }}" class="chip-button bounce-on-click">
         <span aria-hidden="true">❤️</span>
-        Contribute
+        {{ api_docs.footer.contribute }}
       </a>
     </div>
   </footer>
@@ -210,14 +166,16 @@ function toggleInteractiveApiDocs() {
   
   if (container.style.display === 'none') {
     container.style.display = 'block';
-    button.innerHTML = '<span aria-hidden="true">🙈</span> Hide Interactive Docs';
+    button.querySelector('[aria-hidden="true"]').textContent = '🙈';
+    button.querySelector('.button-label').textContent = button.dataset.hideLabel;
     
     if (!swaggerUILoaded) {
       loadSwaggerUI();
     }
   } else {
     container.style.display = 'none';
-    button.innerHTML = '<span aria-hidden="true">🚀</span> Show Interactive Docs';
+    button.querySelector('[aria-hidden="true"]').textContent = '🚀';
+    button.querySelector('.button-label').textContent = {{ api_docs.actions.show_docs | tojson }};
   }
 }
 

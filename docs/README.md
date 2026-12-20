@@ -14,6 +14,7 @@
 | [Team identity runbook](TEAM_IDENTITY.md) | Renames, acquisitions, and teams going independent: what to edit and what changes |
 | [Database API notes](db_api_schema.md) | `/db` endpoint behavior and response notes |
 | [OpenAPI specification](openapi_spec.json) | Machine-readable API contract served at `/api/openapi.json` |
+| [Text and label reference](TEXT_REFERENCE.md) | Pointers to user-visible copy and labels across the site |
 | [Bracket administration](match-entry/README.md) | Current bracket editor workflows, safeguards, and migration |
 | [Bracket data-shape notes](match-entry/data-shape.md) | Earlier design proposal; refer to the current bracket guide and implementation |
 | [Match-entry research](match-entry/options.md) | Historical research on speeding up match submission |

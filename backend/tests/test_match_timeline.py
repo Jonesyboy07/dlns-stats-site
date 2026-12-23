@@ -343,6 +343,27 @@ class MatchEventsRouteTests(unittest.TestCase):
                 os.environ[key] = value
         shutil.rmtree(self.tmpdir, ignore_errors=True)
 
+    def test_bans_use_schedule_sides_when_legacy_match_side_is_missing(self):
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute("INSERT INTO match_bans (match_id,ban_order,team,team_name,hero_id) VALUES (123,1,'team_a','A',11)")
+            conn.execute("INSERT INTO match_bans (match_id,ban_order,team,team_name,hero_id) VALUES (123,2,'team_b','B',12)")
+        schedule = {"series": [{"weeks": [{"games": [{"matches": [{"match_id": 123, "team_a_side": 1}]}]}]}]}
+        with mock.patch("backend.app.blueprints.db.matches._schedule_data", return_value=schedule):
+            response = self.client.get("/db/matches/123/bans")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([ban["side"] for ban in response.get_json()["bans"]], [1, 0])
+
+    def test_bans_fall_back_to_legacy_file_when_bracket_game_has_no_side(self):
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute("INSERT INTO match_bans (match_id,ban_order,team,team_name,hero_id) VALUES (123,1,'team_a','A',11)")
+        schedule = {"series": [{"weeks": [{"games": [{"matches": [{"match_id": 123}]}]}]}]}
+        legacy = self.tmpdir / "legacy.json"
+        legacy.write_text(json.dumps({"series": [{"weeks": [{"games": [{"matches": [{"match_id": 123, "team_a_side": 0}]}]}]}]}), encoding="utf-8")
+        with mock.patch("backend.app.blueprints.db.matches._schedule_data", return_value=schedule), \
+             mock.patch("backend.app.blueprints.db.matches._matches_json_path", return_value=legacy):
+            response = self.client.get("/db/matches/123/bans")
+        self.assertEqual([ban["side"] for ban in response.get_json()["bans"]], [0])
+
     def test_events_merge_sources_in_time_order(self):
         response = self.client.get("/db/matches/123/events")
 

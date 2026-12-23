@@ -4,7 +4,10 @@ import { fileURLToPath } from 'node:url';
 import { migrateText, scanInventory, setVerification, updateCatalog, updateContent } from './inventory.js';
 import { PreviewManager } from './preview-manager.js';
 import { isPreviewUrl as matchesPreviewUrl, isCdnAsset, removePrivateHeaders } from './network-policy.js';
-import { suggestedPage } from './page-hints.js';
+import { buildPageIndex } from './page-hints.js';
+import { disclosureHints } from './disclosure-hints.js';
+import { EditorCache, localPage } from './editor-cache.js';
+import { createPreviewNavigation } from './preview-navigation.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..', '..');
@@ -17,6 +20,10 @@ let previewToken = null;
 let inspectMode = false;
 let inspectRequestId = 0;
 let quitting = false;
+let highlightTarget = null;
+let cache;
+let pageIndex;
+let navigatePreview;
 
 const preview = new PreviewManager(root, (message) => {
   previewOrigin = null;
@@ -72,24 +79,8 @@ function setPreviewInspectMode(enabled) {
   });
 }
 
-async function loadPreview(url) {
-  const contents = previewView.webContents;
-  let onReady;
-  const ready = new Promise((resolve) => {
-    onReady = resolve;
-    contents.once('dom-ready', onReady);
-  });
-  const loading = contents.loadURL(url);
-  try {
-    await Promise.race([ready, loading]);
-  } finally {
-    contents.removeListener('dom-ready', onReady);
-  }
-  loading.catch((error) => {
-    if (!error.message.includes('ERR_ABORTED') && window && !window.isDestroyed()) {
-      window.webContents.send('preview-error', `Preview navigation failed: ${error.message}`);
-    }
-  });
+async function loadPreview(url, force = false) {
+  return navigatePreview(url, { force });
 }
 
 function installHandlers() {
@@ -101,9 +92,28 @@ function installHandlers() {
   });
   handle('inventory', () => {
     const result = scanInventory(root);
-    result.items = result.items.map((item) => ({ ...item, page: suggestedPage(item) }));
+    pageIndex = buildPageIndex(root, cache.examples());
+    result.items = result.items.map((item) => {
+      const indexed = pageIndex(item);
+      if (indexed.type !== 'catalog') return indexed;
+      const known = cache.state.pages[indexed.key]?.path;
+      const pages = [...new Set([known, ...(indexed.pages || [])].filter(Boolean))];
+      return { ...indexed, page: pages[0] || null, pages, hints: disclosureHints(indexed),
+        viewport: indexed.key === 'frontend_components.MatchHeader_Bans' ? 'desktop' : null,
+        exact: !indexed.text.includes('{{') };
+    });
     return result;
   });
+  handle('editor-state', () => ({ ...cache.state, cachePath: cache.filename }));
+  handle('remember-state', (patch) => {
+    if (!patch || typeof patch !== 'object' || Array.isArray(patch)) throw new Error('Invalid editor state.');
+    const state = {};
+    if (Object.hasOwn(patch, 'lastPath')) state.lastPath = localPage(patch.lastPath) || '/';
+    if (Object.hasOwn(patch, 'lastKey')) state.lastKey = typeof patch.lastKey === 'string' ? patch.lastKey : null;
+    if (Object.hasOwn(patch, 'queueActive')) state.queueActive = Boolean(patch.queueActive);
+    return cache.save(state);
+  });
+  handle('remember-page', (key, page) => cache.rememberPage(key, page));
   handle('update-text', (key, oldValue, newValue) => updateCatalog(root, key, oldValue, newValue));
   handle('update-content', (candidate, value) => updateContent(root, candidate, value));
   handle('migrate-text', (candidate, key, value, section) => migrateText(root, candidate, key, value, section));
@@ -126,7 +136,20 @@ function installHandlers() {
     const url = previewView.webContents.getURL();
     if (!isPreviewUrl(url)) throw new Error('The preview is not on a local site page.');
     await previewView.webContents.session.clearCache();
-    await loadPreview(url);
+    await loadPreview(url, true);
+  });
+  handle('highlight-preview', (target) => {
+    if (target !== null && (!target || typeof target.key !== 'string' || typeof target.text !== 'string' ||
+        target.text.length > 100000 || !Number.isSafeInteger(target.id) ||
+        (target.hints !== undefined && (!Array.isArray(target.hints) || target.hints.length > 10 ||
+          target.hints.some((hint) => !hint || typeof hint !== 'object' ||
+            Object.values(hint).some((value) => typeof value !== 'string' && (!Array.isArray(value) ||
+              value.some((entry) => typeof entry !== 'string')))))))) throw new Error('Invalid preview highlight.');
+    highlightTarget = target;
+    if (previewView && !previewView.webContents.isDestroyed()) {
+      previewView.webContents.setZoomFactor(target?.viewport === 'desktop' ? 0.75 : 1);
+    }
+    if (previewOrigin) previewView.webContents.send('preview-highlight', target);
   });
   handle('open-source', async (candidate) => {
     const current = scanInventory(root).items.find((item) =>
@@ -141,6 +164,7 @@ function installHandlers() {
   });
   handle('start-preview', async (requestedPath = '/') => {
     inspectMode = false;
+    highlightTarget = null;
     previewView.setVisible(false);
     previewOrigin = null;
     previewToken = null;
@@ -160,8 +184,9 @@ function installHandlers() {
     if (typeof requestedPath !== 'string') throw new Error('Enter a local path.');
     const url = new URL(requestedPath, previewOrigin);
     if (!isPreviewUrl(url.href)) throw new Error('Preview navigation must remain on the local site.');
-    await loadPreview(url.href);
-    return { path: url.pathname + url.search };
+    const loaded = await loadPreview(url.href);
+    const location = new URL(loaded);
+    return { path: location.pathname + location.search };
   });
   handle('inspect-mode', (enabled) => {
     if (typeof enabled !== 'boolean') throw new Error('Invalid inspect mode.');
@@ -173,6 +198,15 @@ function installHandlers() {
         event.senderFrame !== previewView.webContents.mainFrame ||
         typeof text !== 'string' || text.length > 2000) return;
     window.webContents.send('preview-text-picked', text);
+  });
+  ipcMain.on('preview-highlight-result', (event, result) => {
+    if (!previewView || event.sender !== previewView.webContents ||
+        event.senderFrame !== previewView.webContents.mainFrame || !result ||
+        !Number.isSafeInteger(result.id) || typeof result.key !== 'string' ||
+        !Number.isInteger(result.count)) return;
+    if (window && !window.isDestroyed()) window.webContents.send('preview-highlight-result', {
+      ...result, path: new URL(previewView.webContents.getURL()).pathname + new URL(previewView.webContents.getURL()).search,
+    });
   });
 }
 
@@ -216,10 +250,12 @@ async function createWindow() {
       preload: path.join(here, 'preview-preload.cjs'),
     },
   });
+  navigatePreview = createPreviewNavigation(previewView.webContents);
   previewView.setVisible(false);
   previewView.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   previewView.webContents.on('dom-ready', () => {
     previewView.webContents.send('inspect-mode', inspectMode);
+    if (highlightTarget) previewView.webContents.send('preview-highlight', highlightTarget);
   });
   previewView.webContents.on('will-navigate', (event, url) => {
     if (!isPreviewUrl(url)) event.preventDefault();
@@ -243,6 +279,8 @@ async function createWindow() {
 }
 
 app.whenReady().then(async () => {
+  const directory = process.env.DLNS_TEXT_EDITOR_CACHE || path.join(app.getPath('appData'), 'DLNS Text Editor');
+  cache = new EditorCache(directory, root);
   installHandlers();
   await createWindow();
 });

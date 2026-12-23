@@ -98,6 +98,23 @@ class PreviewGuardTests(unittest.TestCase):
             catalog.write_text("updated", encoding="utf-8")
             self.assertEqual(client.get("/").text, "updated")
 
+    def test_legacy_match_template_uses_read_only_match_data(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            database = directory / "sample.sqlite3"
+            with closing(sqlite3.connect(database)) as connection:
+                connection.executescript("CREATE TABLE matches(match_id INTEGER); CREATE TABLE players(match_id INTEGER,account_id INTEGER); CREATE TABLE users(account_id INTEGER,persona_name TEXT); INSERT INTO matches VALUES(42); INSERT INTO players VALUES(42,7); INSERT INTO users VALUES(7,'Example');")
+            (directory / "templates").mkdir()
+            (directory / "templates" / "match.html").write_text(
+                "{{ match.match_id if match else 'missing' }} {{ players[0].persona_name if players else '' }}", encoding="utf-8")
+            app = Flask(__name__, template_folder=str(directory / "templates"))
+            preview.add_template_preview(app, database)
+            preview.protect_app(app, "test-token")
+            headers = {"X-DLNS-Preview-Token": "test-token"}
+            client = app.test_client()
+            self.assertEqual(client.get("/__text-editor/template/match/42", headers=headers).text, "42 Example")
+            self.assertEqual(client.get("/__text-editor/template/match/0", headers=headers).text, "missing ")
+
 
 class PublicAssetsTests(unittest.TestCase):
     def test_extracts_only_image_and_font_links_from_the_site_cdn(self):

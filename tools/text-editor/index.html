@@ -13,11 +13,12 @@
       <p class="eyebrow">DLNS STATS</p>
       <h1>Text editor</h1>
       <p class="muted">Find site wording, move supported text into the catalog, and preview changes.</p>
+      <p id="cache-status" class="muted" aria-live="polite">Loading the editor cache...</p>
     </header>
     <div class="filters">
       <label for="search">Search text, key or file</label>
       <input id="search" type="search" placeholder="Search inventory">
-      <button id="verification-queue" class="secondary queue-button">Need verifying</button>
+      <button id="verification-queue" class="secondary queue-button">Verification queue</button>
       <div class="filter-row">
         <select id="filter" aria-label="Filter inventory">
           <option value="all">All text</option>
@@ -47,7 +48,8 @@
         <div class="actions">
           <button id="save" hidden>Save text</button>
           <button id="migrate" hidden>Save text</button>
-          <button id="accept" class="accept" hidden>Accept and next</button>
+          <button id="accept" class="accept" hidden>Verify and next</button>
+          <button id="example" class="secondary" hidden>Open example page</button>
           <button id="verify" class="secondary" hidden>Mark verified</button>
           <button id="open" class="secondary" hidden>Open source file</button>
         </div>

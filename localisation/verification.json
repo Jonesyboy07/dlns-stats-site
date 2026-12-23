@@ -1,10 +1,45 @@
 {
-  "verified": {},
+  "verified": {
+    "frontend_components.DLNS_Header_DLNS_Stats": "e94e68faaed02ad240db9b4f57274fd00661e7db2d4d31b43d971dad9fe80b1a",
+    "frontend_components.DLNS_Header_Main": "eb814be3ca3b78c0734c560518be2a03e8d8f6e7e26447224cc7c7b105e1193e",
+    "frontend_components.DLNS_Header_Main_2": "eb814be3ca3b78c0734c560518be2a03e8d8f6e7e26447224cc7c7b105e1193e",
+    "frontend_components.Header_DLNS_stats": "6e3e3e21d4072b308920bdf16cbf7719273e3ba0213d18d27d5bd62aff225c9f",
+    "frontend_components.Header_Search_audio": "2d83d99ca67a1a053220bff005ddb756b9ca059fda42dea9f4dbf9750b6cbfce",
+    "frontend_components.Header": "cf086bebb18884ffec1bd25a8c7858cc64088d3983b06c011411e1959426cffe",
+    "frontend_components.Header_2": "41cd5656ea029f1ec26eb5ef9232412283df8dcac518c9fc17d4a9718e3d5701",
+    "frontend_components.Header_Playback": "2db1db07062e4a013e4662a3eab15891bd2dcaffe689d97cf99a605bf6fe5b67",
+    "frontend_components.Header_Volume": "b10fb966d72063f534774c7c6b404f4decca76ac283093ae65fef78d07c1b75e",
+    "frontend_components.Header_Boost": "0d791a0a6f01100118b48ef924ee40b6911da8348f0e7bad36cf70b4df1c4a64",
+    "frontend_components.MatchHeader_Bans": "4d5469c7be3b51309773b4cbd829f6acf31651bdcd6e0c9949d9a3bbcebad524",
+    "frontend_components.MatchHeader_Watch_the_match_VOD": "3e65657cc13c2afea7de740e510e43a3b21049358bace6442c43ee5c52ccfa06",
+    "frontend_components.MatchHeader_Watch_the_match_VOD_2": "3e65657cc13c2afea7de740e510e43a3b21049358bace6442c43ee5c52ccfa06",
+    "frontend_components.MatchHeader_Amber": "a5cccbcead7dcd65375ec6ea6ec28e3cd59af94417bbbee3276764c5d60ae5e9",
+    "frontend_components.MatchHeader_Sapphire": "d142d3dd1dbb1367889d5cced0661154ed13225b860dafade85b0fb69725b557",
+    "frontend_components.MatchReplay_Position_trails_have_not_been_recorded_for_this_": "e61bcc4dc4422910ea534affde4dbcd47438c9d6fde06d819ad6d0d77ace991a",
+    "frontend_components.MatchReplay_Playback_position": "c12ff673ae9836ca0f4624dfc9911fff24dac0a1db10cfd46b137cafedb5c3f7",
+    "frontend_components.SettingsMenu_Settings": "74a883a037bc227f91891ab654a753d3a99f31ab06ae5b5d2b6e594a692b41f8",
+    "frontend_components.TimelineFeed_Event_filter": "4521e42b8d7eecf5d03a0c075e37a1f1624ce4db2c852dbd433ef0aed4d79122",
+    "frontend_components.TimelineFeed_killed_by": "96f93056988dd5fa0e397782e68dd868768afaee51aea121143e1a703f3b7e96",
+    "frontend_components.TimelineFeed_an_unknown_killer": "8b7be370f775188a32761bcb37cfd8b38f9a8c202131a9651ab236529cfd5247",
+    "frontend_components.TimelineFeed_destroyed": "9cff331d66997b557344e1a7cf1a6ddffc9690e18fd90faa2aefbb203f0e7cd9"
+  },
   "origins": {
-    "frontend_components_heroes.HeroPanels_Hidden_King": { "file": "frontend/src/components/heroes/HeroPanels.jsx", "line": 11 },
-    "frontend_components_heroes.HeroPanels_Archmother": { "file": "frontend/src/components/heroes/HeroPanels.jsx", "line": 11 },
-    "frontend_pages.BracketAdmin_Team_names_example": { "file": "frontend/src/pages/BracketAdmin.jsx", "line": 407 },
-    "frontend_pages.interviews_admin_Markdown_placeholder": { "file": "frontend/src/pages/interviews_admin.jsx", "line": 400 },
+    "frontend_components_heroes.HeroPanels_Hidden_King": {
+      "file": "frontend/src/components/heroes/HeroPanels.jsx",
+      "line": 11
+    },
+    "frontend_components_heroes.HeroPanels_Archmother": {
+      "file": "frontend/src/components/heroes/HeroPanels.jsx",
+      "line": 11
+    },
+    "frontend_pages.BracketAdmin_Team_names_example": {
+      "file": "frontend/src/pages/BracketAdmin.jsx",
+      "line": 407
+    },
+    "frontend_pages.interviews_admin_Markdown_placeholder": {
+      "file": "frontend/src/pages/interviews_admin.jsx",
+      "line": 400
+    },
     "frontend_components_stats.StatsFilterBar_All": {
       "file": "frontend/src/components/stats/StatsFilterBar.jsx",
       "line": 26

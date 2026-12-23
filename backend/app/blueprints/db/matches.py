@@ -28,6 +28,7 @@ from .core import (
     _item_catalog,
     _item_class_names,
     _items_raw,
+    _matches_json_path,
     _replay_download_base_url,
     _replay_index_path,
     _replay_index_write_lock,
@@ -606,8 +607,27 @@ def match_bans(match_id: int):  # type: ignore
             ).fetchall()
         except sqlite3.OperationalError:
             rows = []  # DB from before match_bans existed
+    legacy_side = None
+    if rows and all(row[4] not in (0, 1) for row in rows):
+        def scheduled_side(schedule):
+            for series in schedule.get("series", []):
+                for week in series.get("weeks", []):
+                    for game in week.get("games", []):
+                        for match in game.get("matches", []):
+                            if match.get("match_id") == match_id and match.get("team_a_side") in (0, 1):
+                                return match["team_a_side"]
+            return None
+        legacy_side = scheduled_side(_schedule_data())
+        if legacy_side is None:
+            try:
+                with _matches_json_path().open(encoding="utf-8-sig") as handle:
+                    legacy_side = scheduled_side(json.load(handle))
+            except (OSError, ValueError):
+                legacy_side = None
     bans = []
     for order, team, team_name, hero_id, team_a_side in rows:
+        if team_a_side not in (0, 1):
+            team_a_side = legacy_side
         side = None
         if team_a_side in (0, 1):
             side = int(team_a_side) if team == "team_a" else 1 - int(team_a_side)

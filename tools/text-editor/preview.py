@@ -24,6 +24,7 @@ DATA_FILES = (
     "help_config.json",
     "hero_meta.json",
     "hero_names.json",
+    "matches.json",
     "site_banner.json",
     "team_identities.json",
     "update.md",
@@ -214,6 +215,23 @@ def reload_catalog_on_change(app, directory, load_catalog):
             signature = current
 
 
+def add_template_preview(app, database):
+    from flask import render_template, request
+
+    @app.get("/__text-editor/template/match/<int:match_id>")
+    def template_match(match_id):
+        with closing(sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True)) as connection:
+            connection.row_factory = sqlite3.Row
+            match = connection.execute("SELECT * FROM matches WHERE match_id = ?", (match_id,)).fetchone()
+            players = connection.execute(
+                "SELECT p.*, u.persona_name FROM players p LEFT JOIN users u ON u.account_id = p.account_id WHERE p.match_id = ?",
+                (match_id,),
+            ).fetchall() if match else []
+        return render_template("match.html", match=dict(match) if match else None,
+                               players=[dict(player) for player in players],
+                               team_filter=request.args.get("team"), **{"N/A": "N/A"})
+
+
 def run(root, snapshot, token):
     prepare_snapshot(root, snapshot)
     build_frontend(root, snapshot)
@@ -247,6 +265,7 @@ def run(root, snapshot, token):
 
     app = create_app()
     reload_catalog_on_change(app, snapshot / "localisation" / "en", english_catalog)
+    add_template_preview(app, snapshot / "data" / "dlns.sqlite3")
     protect_app(app, token)
     server = make_server("127.0.0.1", 0, app, threaded=True)
     print("DLNS_PREVIEW_READY=" + json.dumps({

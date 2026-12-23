@@ -49,7 +49,7 @@ Vite serves the frontend on port 5173 and proxies backend requests to the Flask 
 
 ### Local text editor
 
-The desktop editor lets you search site text, select wording in an isolated preview, and review migrated text in the **Need verifying** queue. English catalog files are grouped under [`localisation/en/`](localisation/en/). After installing the backend and frontend dependencies above, install the editor once:
+The desktop editor lets you search site text, select wording in an isolated preview, and use the **Verification queue** to highlight migrated text in green and advance with **Verify and next**. English catalog files are grouped under [`localisation/en/`](localisation/en/). After installing the backend and frontend dependencies above, install the editor once:
 
 ```bash
 cd tools/text-editor

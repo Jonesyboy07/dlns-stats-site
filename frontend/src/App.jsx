@@ -39,6 +39,7 @@ const Updates = lazy(() => import("./pages/Updates"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const AnalyticsAdmin = lazy(() => import("./pages/AnalyticsAdmin"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const OverlayStudio = lazy(() => import("./pages/OverlayStudio"));
 
 /** The series page was retired; send old `/series/:id` links to the match. */
 function SeriesRedirect() {
@@ -163,6 +164,7 @@ function App() {
               />
               <Route path="/stats" element={<Stats />} />
               <Route path="/stats/" element={<Stats />} />
+              <Route path="/overlays" element={<OverlayStudio />} />
               <Route path="/teams" element={<TeamsList />} />
               <Route path="/team/:teamName" element={<TeamDetail />} />
               <Route path="/week" element={<WeekPage />} />
@@ -203,6 +205,7 @@ function App() {
                     to="/stats"
                     className="hover:text-white transition-colors"
                   >{__dlnsSiteText("frontend_other.App_Stats")}</Link>
+                  <Link to="/overlays" className="hover:text-white transition-colors">OBS overlays</Link>
                   <Link
                     to="/community"
                     className="hover:text-white transition-colors"

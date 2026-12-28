@@ -1,0 +1,256 @@
+.overlay-studio { --studio-accent: #b58aff; color: var(--color-primary); margin: 0 auto; max-width: 1200px; padding: 0 24px 60px; }
+.overlay-hero { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin: 12px 0 34px; }
+.overlay-kicker, .overlay-panel-heading > span { color: var(--studio-accent); font-size: 11px; font-weight: 700; letter-spacing: .14em; }
+.overlay-kicker i, .obs-top i { display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: var(--studio-accent); box-shadow: 0 0 12px var(--studio-accent); }
+.overlay-hero h1 { margin: 8px 0; font: 700 clamp(32px, 5vw, 55px)/1.05 "Valve Pulp", sans-serif; letter-spacing: -.025em; }
+.overlay-hero h1 span { color: var(--studio-accent); }
+.overlay-hero p { max-width: 560px; margin: 12px 0 0; color: var(--color-muted); line-height: 1.55; }
+.overlay-account { display: grid; gap: 5px; flex-shrink: 0; text-align: right; font-size: 13px; color: var(--color-muted); }
+.overlay-account a { color: var(--studio-accent); font-weight: 700; text-decoration: none; }
+.overlay-account a:hover, .overlay-export a:hover { text-decoration: underline; }
+.overlay-account strong { color: var(--color-primary); }
+.overlay-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px; }
+.overlay-modes button { display: flex; align-items: center; gap: 13px; min-width: 0; padding: 16px; border: 1px solid var(--color-border-light); border-radius: 13px; background: var(--color-card); color: var(--color-primary); text-align: left; cursor: pointer; }
+.overlay-modes button:hover, .overlay-modes button.selected { border-color: var(--studio-accent); }
+.overlay-modes button.selected { background: var(--color-accent-bg); }
+.overlay-modes b { flex: 0 0 40px; color: var(--studio-accent); font: 700 15px "Valve Pulp", sans-serif; white-space: nowrap; }
+.overlay-modes button span { flex: 1; min-width: 0; }
+.overlay-modes strong, .overlay-modes small { display: block; }
+.overlay-modes strong { font-size: 14px; }
+.overlay-modes small { color: var(--color-muted); font-size: 12px; margin-top: 3px; }
+.overlay-modes i { color: var(--studio-accent); font-style: normal; }
+.overlay-workspace { display: grid; grid-template-columns: minmax(280px, .78fr) minmax(0, 1.3fr); gap: 20px; align-items: start; }
+.overlay-controls, .overlay-preview-panel, .overlay-export, .overlay-presets { min-width: 0; padding: 22px; border: 1px solid var(--color-border-light); border-radius: 15px; background: var(--color-card); }
+.overlay-panel-heading { margin-bottom: 16px; }
+.overlay-panel-heading h2 { margin: 4px 0 0; font: 700 24px/1.1 "Valve Pulp", sans-serif; }
+.overlay-panel-heading small { display: block; color: var(--color-muted); font-size: 12px; margin-top: 8px; }
+.overlay-label, .overlay-picker label, .overlay-score-controls label { display: block; color: var(--color-secondary); font-size: 13px; font-weight: 600; margin: 14px 0; }
+.overlay-label small { color: var(--color-dim); font-weight: 400; margin-left: 4px; }
+.overlay-studio input:not([type="checkbox"]), .overlay-url input { width: 100%; min-width: 0; display: block; box-sizing: border-box; border: 1px solid var(--color-border-lighter); background: var(--color-input); color: var(--color-primary); padding: 9px 10px; border-radius: 7px; font: inherit; outline: none; }
+.overlay-label input, .overlay-picker input, .overlay-score-controls input { margin-top: 6px; }
+.overlay-studio input:focus { border-color: var(--studio-accent); }
+.overlay-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.overlay-picker { position: relative; min-width: 0; }
+.overlay-options { position: absolute; z-index: 4; top: calc(100% - 10px); left: 0; right: 0; max-height: 210px; overflow: auto; border: 1px solid var(--color-border-lighter); border-radius: 7px; background: var(--color-panel); box-shadow: 0 8px 24px #0008; padding: 4px; }
+.overlay-options > span, .overlay-options button { display: block; width: 100%; padding: 7px; color: var(--color-primary); font-size: 12px; text-align: left; }
+.overlay-options button { cursor: pointer; border: 0; background: transparent; border-radius: 4px; }
+.overlay-options button:hover { background: var(--color-accent-bg-strong); }
+.overlay-options button small { display: block; color: var(--color-muted); margin-top: 2px; }
+.overlay-fields, .overlay-style fieldset, .overlay-colors { border: 0; padding: 0; margin: 16px 0; }
+.overlay-fields legend, .overlay-style legend, .overlay-colors legend { color: var(--color-secondary); font-size: 13px; font-weight: 600; margin-bottom: 7px; }
+.overlay-switch { display: flex; align-items: center; gap: 8px; color: var(--color-secondary); font-size: 13px; cursor: pointer; margin: 8px 0; width: fit-content; }
+.overlay-switch input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.overlay-switch > span { display: inline-flex; width: 29px; height: 17px; border-radius: 12px; background: var(--color-input); border: 1px solid var(--color-border-lighter); padding: 2px; }
+.overlay-switch > span::after { content: ""; width: 11px; height: 11px; border-radius: 50%; background: var(--color-muted); }
+.overlay-switch input:checked + span { background: var(--color-accent-bg-strong); border-color: var(--studio-accent); }
+.overlay-switch input:checked + span::after { margin-left: auto; background: var(--studio-accent); }
+.overlay-switch input:focus-visible + span { outline: 2px solid var(--studio-accent); outline-offset: 2px; }
+.overlay-style { display: flex; gap: 20px; }
+.overlay-style fieldset { margin: 0; }
+.overlay-style fieldset > div { display: flex; gap: 4px; }
+.overlay-style button { color: var(--color-muted); border: 1px solid var(--color-border-light); background: transparent; border-radius: 6px; padding: 5px 9px; cursor: pointer; text-transform: capitalize; font-size: 12px; }
+.overlay-style button.active { color: var(--studio-accent); border-color: var(--studio-accent); }
+.overlay-colors > div { display: flex; gap: 8px; }
+.overlay-colors button { width: 24px; height: 24px; border-radius: 50%; background: var(--swatch); border: 3px solid var(--color-card); outline: 1px solid transparent; cursor: pointer; }
+.overlay-colors button.active { outline-color: var(--swatch); }
+.overlay-right { display: grid; gap: 20px; }
+.overlay-stage { min-height: 230px; display: grid; align-items: center; padding: 22px; border-radius: 9px; overflow: auto; background-color: #303342; background-image: conic-gradient(#373b4b 25%, transparent 0 50%, #373b4b 0 75%, transparent 0); background-size: 22px 22px; }
+.overlay-preview-note { margin-top: 12px; color: var(--color-muted); font-size: 12px; }
+.overlay-export p { color: var(--color-muted); font-size: 13px; line-height: 1.55; margin: 8px 0 13px; }
+.overlay-export p strong { color: var(--color-secondary); }
+.overlay-url { display: flex; gap: 6px; }
+.overlay-url input { flex: 1; }
+.overlay-url button, .overlay-export-actions button, .overlay-panel-heading button { border: 1px solid var(--studio-accent); border-radius: 7px; background: var(--color-accent-bg); color: var(--studio-accent); padding: 7px 12px; white-space: nowrap; font-weight: 700; cursor: pointer; font-size: 13px; }
+.overlay-url button:hover, .overlay-export-actions button:hover, .overlay-panel-heading button:hover { background: var(--color-accent-bg-strong); }
+.overlay-export-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.overlay-export-actions a { color: var(--studio-accent); font-size: 13px; text-decoration: none; }
+.overlay-export-actions span, .overlay-hint, .overlay-save small { color: var(--color-muted); font-size: 12px; }
+.overlay-save { display: flex; align-items: center; justify-content: space-between; }
+.overlay-export .overlay-notice { color: var(--color-success); }
+.overlay-export .overlay-error { color: var(--color-danger-text); }
+.overlay-export .overlay-expiry { color: var(--color-warning); border-left: 2px solid var(--color-warning); padding-left: 9px; }
+.overlay-export .overlay-expiry strong { color: var(--color-warning); }
+.overlay-score-controls { display: flex; justify-content: space-between; align-items: end; gap: 8px; }
+.overlay-score-controls label { flex: 1; }
+.overlay-score-controls button { align-self: end; margin-bottom: 15px; font-size: 12px; padding: 5px; color: var(--studio-accent); background: transparent; border: 0; cursor: pointer; white-space: nowrap; }
+.overlay-new-score { margin: 0 0 12px; padding: 5px 8px; border: 1px solid var(--color-border-light); border-radius: 6px; color: var(--studio-accent); background: transparent; cursor: pointer; font-size: 12px; }
+.overlay-presets .overlay-panel-heading { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; }
+.overlay-presets .overlay-panel-heading h2 { flex: 1 0 100%; order: -1; margin-bottom: 10px; }
+.overlay-preset { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--color-border); }
+.overlay-preset button { border: 0; background: transparent; color: var(--color-primary); cursor: pointer; text-align: left; }
+.overlay-preset button:hover { color: var(--studio-accent); }
+.overlay-preset small { display: block; color: var(--color-muted); margin-top: 2px; }
+
+body.overlay-display { background: transparent !important; color: #fff; margin: 0; overflow: hidden; }
+.obs-overlay-root { width: 100vw; height: 100vh; }
+.obs-graphic { --obs-accent: #b58aff; --obs-bg: #151722; --obs-text: #f6f5fc; --obs-muted: #a6a8bc; --obs-line: #ffffff24; --obs-radius: 13px; --obs-font-scale: 1; --obs-opacity: 1; width: 660px; max-width: 100%; box-sizing: border-box; border: 1px solid var(--obs-line); border-top: 3px solid var(--obs-accent); border-radius: var(--obs-radius); background: color-mix(in srgb, var(--obs-bg) calc(var(--obs-opacity) * 100%), transparent); color: var(--obs-text); font-family: "Valve Oracle", sans-serif; box-shadow: 0 10px 35px #0005; overflow: hidden; text-align: left; }
+.obs-graphic.obs-light { --obs-bg: #f2f2f8; --obs-text: #191b2a; --obs-muted: #565a72; --obs-line: #14172b26; }
+.obs-no-shadow { box-shadow: none; }
+.obs-text { box-sizing: border-box; width: 100%; padding: 8px 10px; color: #fff; font-family: "Valve Pulp", sans-serif; font-weight: 700; line-height: 1.15; white-space: pre-wrap; overflow-wrap: anywhere; text-shadow: 0 2px 8px #0008; }
+.obs-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 15px; border-bottom: 1px solid var(--obs-line); font-size: 11px; letter-spacing: .1em; white-space: nowrap; }
+.obs-top > span:first-child { color: var(--obs-accent); font-weight: 700; }
+.obs-top i { background: var(--obs-accent); box-shadow: none; width: 6px; height: 6px; margin-right: 5px; }
+.obs-top strong { overflow: hidden; text-overflow: ellipsis; font-size: 11px; }
+.obs-credit { color: var(--obs-muted); }
+.obs-matchup { display: grid; grid-template-columns: 1fr 34px 1fr; align-items: center; padding: 16px; gap: 8px; }
+.obs-team { min-width: 0; }
+.obs-team-title, .obs-player-heading { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.obs-team h2, .obs-player h2, .obs-score h2 { margin: 0; color: var(--obs-text); font: 700 calc(22px * var(--obs-font-scale))/1.1 "Valve Pulp", sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.obs-team-mark, .obs-avatar { flex: 0 0 34px; display: grid; width: 34px; height: 34px; place-items: center; border-radius: 8px; color: var(--obs-accent); background: color-mix(in srgb, var(--obs-accent) 15%, transparent); font: 700 18px "Valve Pulp", sans-serif; }
+.obs-vs { text-align: center; color: var(--obs-accent); font: 700 13px "Valve Pulp", sans-serif; }
+.obs-stats { display: flex; gap: 12px; margin-top: 13px; flex-wrap: wrap; }
+.obs-stat { min-width: 0; display: grid; gap: 4px; }
+.obs-stat > span { color: var(--obs-muted); font-size: 10px; white-space: nowrap; }
+.obs-stat > strong { color: var(--obs-text); font-size: 13px; white-space: nowrap; }
+.obs-form { display: inline-flex; gap: 3px; align-items: center; }
+.obs-form i { display: grid; place-items: center; width: 15px; height: 16px; border-radius: 3px; font-size: 9px; font-style: normal; }
+.obs-form .win { color: #72e9a3; background: #72e9a325; }
+.obs-form .loss { color: #ff838f; background: #ff838f25; }
+.obs-light .obs-form .win { color: #087b3a; } .obs-light .obs-form .loss { color: #ae2940; }
+.obs-empty { color: var(--obs-muted); font-size: 11px; font-weight: 400; }
+.obs-error { color: #ff838f; font-size: 11px; margin: 8px 0 0; }
+.obs-light .obs-error { color: #ae2940; }
+.obs-player { padding: 18px; }
+.obs-player-heading img { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; }
+.obs-eyebrow { display: block; margin-bottom: 3px; color: var(--obs-accent); font-size: 9px; font-weight: 700; letter-spacing: .08em; }
+.obs-score { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 18px; gap: 10px; text-align: center; }
+.obs-score h2 { white-space: normal; }
+.obs-score > div { display: flex; align-items: center; gap: 12px; color: var(--obs-accent); }
+.obs-score strong { font: 700 calc(45px * var(--obs-font-scale))/1 "Valve Pulp", sans-serif; min-width: 43px; }
+.obs-score > div span { color: var(--obs-muted); font-size: 26px; }
+.obs-score p { grid-column: 1/-1; color: var(--obs-muted); font-size: 10px; margin: 3px 0 0; }
+.obs-compact { width: 365px; }
+.obs-compact .obs-matchup { grid-template-columns: 1fr; gap: 10px; }
+.obs-compact .obs-vs { display: none; }
+.obs-compact .obs-team + .obs-vs + .obs-team { border-top: 1px solid var(--obs-line); padding-top: 10px; }
+.obs-compact .obs-stats { margin-top: 8px; }
+.obs-display-error { color: #ff838f; background: #161722; padding: 8px; width: fit-content; font: 13px sans-serif; }
+.obs-status { box-sizing: border-box; width: 660px; max-width: 100%; margin-top: 8px; padding: 14px 18px; border: 1px solid #ffbd6260; border-radius: 10px; background: #211d24; color: #ffcf8d; font: 13px/1.4 "Valve Oracle", sans-serif; }
+.obs-status-expired { margin-top: 0; padding: 22px; border-top: 3px solid #ffbd62; }
+.obs-status-expired > span { color: #ffbd62; font-size: 10px; letter-spacing: .1em; }
+.obs-status h1 { margin: 8px 0; color: #fff; font: 700 30px/1 "Valve Pulp", sans-serif; }
+.obs-status p { margin: 8px 0 14px; color: #ddd4cc; }
+.obs-status a { color: #ffbd62; text-decoration: underline; }
+.scene-canvas { position: relative; width: 100%; height: 100%; min-height: 0; overflow: hidden; }
+.scene-surface { position: absolute; inset: 0 auto auto 0; width: 1920px; height: 1080px; transform-origin: top left; }
+.scene-element { position: absolute; transform-origin: top left; }
+.scene-element .obs-graphic { width: 100%; }
+.scene-editable { cursor: move; touch-action: none; outline: 2px solid transparent; outline-offset: 5px; }
+.scene-editable:hover { outline-color: #b58aff80; }
+.scene-selected { outline-color: #b58aff !important; }
+.scene-editable.scene-hidden { filter: grayscale(1); opacity: .3 !important; }
+.scene-resize { position: absolute; right: -8px; bottom: -8px; width: 16px; height: 16px; border: 2px solid #fff; border-radius: 4px; background: #b58aff; cursor: nwse-resize; }
+.scene-grid { position: absolute; inset: 0; background-image: linear-gradient(#ffffff17 1px, transparent 1px), linear-gradient(90deg, #ffffff17 1px, transparent 1px); background-size: 48px 48px; pointer-events: none; }
+.scene-safe { position: absolute; inset: 54px 96px; border: 2px dashed #ffffff55; pointer-events: none; }
+.scene-empty { position: absolute; top: 45%; left: 0; right: 0; text-align: center; color: #b8b8c8; font: 28px "Valve Oracle", sans-serif; }
+.obs-data { padding: 16px; }
+.obs-data h2 { margin: 0; font: 700 calc(22px * var(--obs-font-scale))/1.1 "Valve Pulp", sans-serif; }
+.obs-data > .obs-empty { margin: 10px 0 0; }
+.obs-metrics { gap: 16px; }
+.obs-metrics .obs-stat > strong { font-size: 17px; }
+.obs-live { display: flex; align-items: center; gap: 13px; padding: 18px; }
+.obs-live-dot { flex: 0 0 14px; width: 14px; height: 14px; border-radius: 50%; background: #a6a8bc; }
+.obs-live-live { background: #72e9a3; box-shadow: 0 0 16px #72e9a3; }
+.obs-live-unavailable { background: #ffbd62; }
+.obs-live h2 { margin: 0; font: 700 calc(24px * var(--obs-font-scale))/1 "Valve Pulp", sans-serif; }
+.obs-live p, .obs-live small { margin: 5px 0 0; color: var(--obs-muted); font-size: 12px; }
+.obs-ticker { overflow: hidden; padding: 12px 0; }
+.obs-ticker-track { display: flex; width: max-content; gap: 0; white-space: nowrap; font-size: 20px; font-weight: 700; }
+.obs-ticker-track > span { display: block; padding: 0 16px; }
+.scene-motion:not(.scene-scroll) .obs-ticker-track span[aria-hidden] { display: none; }
+.scene-scroll .obs-ticker-track { animation: obs-scroll var(--motion-speed, 18s) linear infinite; }
+.scene-scroll .obs-text { white-space: nowrap; animation: obs-scroll-text var(--motion-speed, 18s) linear infinite; }
+.scene-pulse > .obs-graphic, .scene-pulse > .obs-text { animation: obs-pulse 2s ease-in-out infinite; }
+.scene-enter-fade { animation: obs-fade-in var(--motion-duration) ease var(--motion-delay) both; }
+.scene-enter-slide { animation: obs-slide-in var(--motion-duration) ease var(--motion-delay) both; }
+.scene-exit-fade { animation: obs-fade-out var(--motion-duration) ease var(--motion-delay) both; }
+.scene-exit-slide { animation: obs-slide-out var(--motion-duration) ease var(--motion-delay) both; }
+.scene-preview-fade, .scene-preview-exit-fade { animation: obs-fade-preview 2s ease both; }
+.scene-preview-slide, .scene-preview-exit-slide { animation: obs-slide-preview 2s ease both; }
+@keyframes obs-scroll { to { transform: translateX(-50%); } }
+@keyframes obs-scroll-text { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
+@keyframes obs-pulse { 50% { opacity: .55; } }
+@keyframes obs-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes obs-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes obs-slide-in { from { opacity: 0; transform: translateX(-35px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes obs-slide-out { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(35px); } }
+@keyframes obs-fade-preview { 0%, 100% { opacity: 1; } 25%, 75% { opacity: 0; } }
+@keyframes obs-slide-preview { 0%, 100% { transform: translateX(0); } 25%, 75% { transform: translateX(35px); opacity: .2; } }
+@media (prefers-reduced-motion: reduce) { .scene-motion, .obs-ticker-track, .obs-text { animation: none !important; transition: none !important; } }
+.scene-studio { max-width: 1500px; }
+.scene-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+.scene-toolbar > div:first-child { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.scene-toolbar > div:first-child > span { color: var(--studio-accent); font-size: 11px; font-weight: 700; letter-spacing: .08em; white-space: nowrap; }
+.scene-toolbar input { max-width: 260px; }
+.scene-toolbar-actions { display: flex; align-items: center; gap: 6px; }
+.scene-toolbar-actions button, .scene-layer-actions button, .scene-canvas-tools button, .scene-library button { color: var(--color-secondary); border: 1px solid var(--color-border-light); border-radius: 6px; background: var(--color-card); padding: 6px 9px; font-size: 12px; cursor: pointer; }
+.scene-toolbar-actions button:hover, .scene-layer-actions button:hover, .scene-canvas-tools button:hover, .scene-library button:hover { border-color: var(--studio-accent); }
+.scene-toolbar-actions button:disabled, .scene-layer-actions button:disabled { opacity: .4; cursor: default; }
+.scene-toolbar-actions .scene-primary { color: var(--studio-accent); border-color: var(--studio-accent); background: var(--color-accent-bg); font-weight: 700; }
+.scene-save-state { color: var(--color-muted); font-size: 12px; white-space: nowrap; }
+.scene-layout { display: grid; grid-template-columns: 210px minmax(0, 1fr) 265px; gap: 14px; align-items: start; }
+.scene-panel { min-width: 0; padding: 14px; border: 1px solid var(--color-border-light); border-radius: 12px; background: var(--color-card); }
+.scene-panel-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.scene-panel-title h2 { margin: 0; font: 700 20px "Valve Pulp", sans-serif; }
+.scene-panel-title small, .scene-muted { color: var(--color-muted); font-size: 11px; }
+.scene-add { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 12px; }
+.scene-add button { display: flex; align-items: center; gap: 4px; border: 1px solid var(--color-border-light); border-radius: 6px; background: transparent; color: var(--color-secondary); font-size: 10px; padding: 6px 4px; cursor: pointer; text-align: left; }
+.scene-add button b { color: var(--studio-accent); min-width: 15px; }
+.scene-add button:hover { border-color: var(--studio-accent); }
+.scene-layer-list { display: grid; gap: 4px; }
+.scene-layer-list > div { display: flex; align-items: center; border: 1px solid var(--color-border); border-radius: 6px; padding: 3px; gap: 2px; }
+.scene-layer-list > div.selected { border-color: var(--studio-accent); background: var(--color-accent-bg); }
+.scene-layer-list button { border: 0; background: transparent; color: var(--color-secondary); padding: 3px; cursor: pointer; font-size: 12px; }
+.scene-layer-list button:first-child { flex: 1; display: flex; align-items: center; gap: 5px; min-width: 0; text-align: left; }
+.scene-layer-list button:first-child span { color: var(--studio-accent); }
+.scene-layer-list strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
+.scene-layer-actions { display: flex; gap: 4px; margin: 10px 0; }
+.scene-layer-actions button { padding: 4px 6px; font-size: 10px; }
+.scene-center { min-width: 0; }
+.scene-canvas-tools { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-bottom: 8px; color: var(--color-muted); font-size: 11px; }
+.scene-canvas-tools > div { display: flex; gap: 4px; }
+.scene-canvas-tools button[aria-pressed="true"] { color: var(--studio-accent); border-color: var(--studio-accent); }
+.scene-editor-stage { position: relative; width: 100%; aspect-ratio: 16/9; overflow: hidden; border-radius: 10px; border: 1px solid var(--color-border-light); background-color: #303342; background-image: conic-gradient(#373b4b 25%, transparent 0 50%, #373b4b 0 75%, transparent 0); background-size: 22px 22px; }
+.scene-editor-stage > .scene-canvas { position: absolute; inset: 0; }
+.scene-drop-active { outline: 3px dashed var(--studio-accent); outline-offset: 3px; }
+.scene-motion-controls { margin-top: 12px; color: var(--color-secondary); font-size: 12px; }
+.scene-motion-controls summary { cursor: pointer; color: var(--studio-accent); font-weight: 700; }
+.scene-motion-presets { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.scene-motion-presets button { border: 1px solid var(--color-border-light); border-radius: 5px; background: transparent; color: var(--color-secondary); padding: 4px 6px; cursor: pointer; font-size: 10px; }
+.scene-motion-presets button:hover { border-color: var(--studio-accent); }
+.scene-preview-note { color: var(--color-muted); font-size: 11px; margin-top: 8px; }
+.scene-export { display: grid; gap: 8px; margin-top: 15px; padding: 12px; border: 1px solid var(--color-border-light); border-radius: 9px; background: var(--color-card); }
+.scene-export strong, .scene-export small { display: block; }
+.scene-export strong { font-size: 13px; }
+.scene-export small { color: var(--color-muted); margin-top: 3px; font-size: 11px; }
+.scene-export a { color: var(--studio-accent); font-size: 12px; }
+.scene-inspector-title { display: flex; justify-content: space-between; color: var(--color-secondary); margin-bottom: 8px; font-size: 12px; }
+.scene-inspector-title small { color: var(--color-muted); }
+.scene-position { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.scene-position label { color: var(--color-muted); font-size: 11px; }
+.scene-position input { margin-top: 4px; }
+.scene-range { display: block; margin: 10px 0; color: var(--color-secondary); font-size: 12px; }
+.scene-range > span { display: flex; align-items: center; gap: 7px; margin-top: 4px; }
+.scene-range input[type="range"] { appearance: auto; padding: 0; border: 0; background: transparent; accent-color: var(--studio-accent); }
+.scene-range output { min-width: 37px; color: var(--studio-accent); text-align: right; font-size: 11px; }
+.scene-divider { height: 1px; background: var(--color-border); margin: 12px 0; }
+.scene-subtitle { margin: 0 0 8px; color: var(--color-secondary); font-size: 12px; }
+.scene-panel textarea, .scene-panel select { width: 100%; box-sizing: border-box; display: block; margin-top: 5px; border: 1px solid var(--color-border-lighter); background: var(--color-input); color: var(--color-primary); border-radius: 6px; padding: 7px; font: inherit; resize: vertical; }
+.scene-panel input[type="color"] { width: 30px; height: 25px; padding: 2px; border-radius: 5px; }
+.scene-library { margin-top: 18px; border: 1px solid var(--color-border-light); border-radius: 10px; padding: 14px; background: var(--color-card); }
+.scene-library > div:first-child { display: flex; align-items: center; justify-content: space-between; }
+.scene-library h2 { margin: 0; font: 700 20px "Valve Pulp", sans-serif; }
+.scene-library p { color: var(--color-muted); font-size: 12px; }
+.scene-library > div:last-child { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.scene-library article { display: flex; border: 1px solid var(--color-border-light); border-radius: 6px; }
+.scene-library article button { border: 0; text-align: left; }
+.scene-library article small { display: block; color: var(--color-muted); font-size: 10px; margin-top: 3px; }
+.scene-public { display: grid; gap: 15px; }
+.scene-public > div:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.scene-public h2 { margin: 0; font: 700 24px "Valve Pulp", sans-serif; }
+.scene-public p, .scene-public small { color: var(--color-muted); font-size: 13px; }
+.scene-public a { color: var(--studio-accent); font-weight: 700; }
+@media (max-width: 1050px) { .scene-layout { grid-template-columns: 180px minmax(0, 1fr); } .scene-layout > aside:last-child { grid-column: 1/-1; } }
+@media (max-width: 650px) { .scene-layout { grid-template-columns: 1fr; } .scene-toolbar { flex-wrap: wrap; } .scene-toolbar-actions { flex-wrap: wrap; } .scene-add { grid-template-columns: repeat(4, 1fr); } .scene-layer-list { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 800px) { .overlay-workspace { grid-template-columns: 1fr; } .overlay-modes { grid-template-columns: 1fr; } .overlay-modes button { padding: 12px; } .overlay-hero { align-items: start; } .overlay-account { text-align: left; } }
+@media (max-width: 520px) { .overlay-studio { padding: 0 12px 40px; } .overlay-hero { flex-direction: column; gap: 13px; } .overlay-controls, .overlay-preview-panel, .overlay-export, .overlay-presets { padding: 14px; } .overlay-stage { padding: 10px; min-height: 200px; } .obs-team h2, .obs-player h2, .obs-score h2 { font-size: 17px; } .obs-top { padding: 8px; gap: 5px; } .obs-top strong { font-size: 9px; } .obs-matchup { padding: 10px; gap: 4px; } .obs-team-mark { width: 25px; height: 25px; flex-basis: 25px; } .obs-stats { gap: 7px; } .obs-form { gap: 2px; } .obs-form i { width: 12px; } .obs-stat > span { font-size: 9px; } }

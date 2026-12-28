@@ -103,7 +103,7 @@
     .prerender th { color: #9ca3af; font-weight: 600; }
   </style>
 </head>
-<body>
+<body{% if page == "overlay" %} class="overlay-display"{% endif %}>
   <div id="root">{{ prerender_html | safe }}</div>
   <script>
     window.__DLNS_HELP_CONFIG__ = {{ help_config | default({}, true) | tojson }};
@@ -132,6 +132,8 @@
     <script type="module" src="{{ url_for('static', filename='react-app/hero_detail.js') }}"></script>
   {% elif page == "stats" %}
     <script type="module" src="{{ url_for('static', filename='react-app/stats.js') }}"></script>
+  {% elif page == "overlay" %}
+    <script type="module" src="{{ url_for('static', filename='react-app/overlay.js') }}"></script>
   {% elif page == "items" %}
     <script type="module" src="{{ url_for('static', filename='react-app/items.js') }}"></script>
   {% elif page == "match_admin" %}

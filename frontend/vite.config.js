@@ -22,6 +22,7 @@ export default defineConfig({
         heroes: path.resolve(__dirname, 'src/entries/heroes.entry.jsx'),
         hero_detail: path.resolve(__dirname, 'src/entries/hero_detail.entry.jsx'),
         stats: path.resolve(__dirname, 'src/entries/stats.entry.jsx'),
+        overlay: path.resolve(__dirname, 'src/entries/overlay.entry.jsx'),
         items: path.resolve(__dirname, 'src/entries/items.entry.jsx'),
         match_admin: path.resolve(__dirname, 'src/entries/match_admin.entry.jsx'),
         bracket_admin: path.resolve(__dirname, 'src/entries/bracket_admin.entry.jsx'),
@@ -63,6 +64,10 @@ export default defineConfig({
         changeOrigin: true,
       },
       '/auth': {
+        target: 'http://127.0.0.1:5050',
+        changeOrigin: true,
+      },
+      '/api/overlays': {
         target: 'http://127.0.0.1:5050',
         changeOrigin: true,
       },

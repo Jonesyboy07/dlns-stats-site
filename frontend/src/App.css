@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./components/overlays/overlay.css";
 
 /* ── Valve Pulp ── */
 @font-face {

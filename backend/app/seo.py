@@ -85,6 +85,11 @@ _STATIC_PAGES: dict[str, tuple[str, str, str]] = {
         "trends across every DLNS event.",
         "website",
     ),
+    "/overlays": (
+        "OBS Overlay Studio — DLNS Stats",
+        "Create a free OBS overlay for Deadlock Night Shift: compare teams, spotlight a player, or show a series score.",
+        "website",
+    ),
     "/week": (
         "Night Shift Weekly Results & Standings — DLNS Stats",
         "Night Shift weekly brackets, series results, standings and hero picks for "
@@ -122,8 +127,8 @@ _STATIC_PAGES: dict[str, tuple[str, str, str]] = {
 
 # Admin tooling and search results are not useful landing pages. Keep them out of
 # the index while still letting crawlers follow their links.
-_NOINDEX_PATHS = {"/search"}
-_NOINDEX_PREFIXES = ("/admin", "/react-admin", "/interviews/upload")
+_NOINDEX_PATHS = {"/search", "/overlay", "/o"}
+_NOINDEX_PREFIXES = ("/admin", "/react-admin", "/interviews/upload", "/overlay/", "/o/")
 
 _NOT_FOUND_TITLES = {
     "match": "Match not found",

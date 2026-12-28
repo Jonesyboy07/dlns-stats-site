@@ -210,6 +210,10 @@ const STATIC_ROUTES = {
     description:
       __dlnsSiteText("frontend_utils.seo_League_wide_Deadlock_Night_Shift_statistics_records_aver"),
   },
+  "/overlays": {
+    title: "OBS Overlay Studio — DLNS Stats",
+    description: "Create a free OBS overlay for Deadlock Night Shift: compare teams, spotlight a player, or show a series score.",
+  },
   "/week": {
     title: __dlnsSiteText("frontend_utils.seo_Night_Shift_Weekly_Results_Standings"),
     description:
@@ -234,7 +238,7 @@ const STATIC_ROUTES = {
   },
 };
 
-const NOINDEX_ROUTES = [/^\/search$/, /^\/admin(\/|$)/, /^\/react-admin(\/|$)/];
+const NOINDEX_ROUTES = [/^\/search$/, /^\/admin(\/|$)/, /^\/react-admin(\/|$)/, /^\/overlay(\/|$)/, /^\/o(\/|$)/];
 
 const STATIC_CRUMBS = {
   "/matchlist": { name: "Match results", path: "/matchlist" },
@@ -243,6 +247,7 @@ const STATIC_CRUMBS = {
   "/heroes": { name: "Heroes", path: "/heroes" },
   "/items": { name: "Items", path: "/items" },
   "/stats/": { name: "League stats", path: "/stats/" },
+  "/overlays": { name: "OBS overlays", path: "/overlays" },
   "/week": { name: "Night Shift weeks", path: "/week" },
   "/help": { name: "Help", path: "/help" },
   "/community": { name: "Community", path: "/community" },

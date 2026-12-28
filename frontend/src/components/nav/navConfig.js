@@ -51,7 +51,7 @@ export const NAV = [
       },
       {
         srLabel: text.leaderboards,
-        items: [{ label: text.allStats, to: '/stats' }],
+        items: [{ label: text.allStats, to: '/stats' }, { label: text.overlays, to: '/overlays' }],
       },
     ],
     /* Mobile panel footer link. */

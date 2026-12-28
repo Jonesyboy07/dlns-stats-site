@@ -8,6 +8,7 @@ DLNS Stats is a Flask and React application for exploring Deadlock Night Shift m
 - JSON endpoints for matches, users, heroes, teams, and statistics.
 - Discord authentication and administrative tools.
 - Replay lookup, persistent replay URL caching, and a periodically refreshed replay index.
+- An [OBS overlay studio](docs/OVERLAYS.md) for team matchups, player spotlights, and manually controlled series scores.
 - OpenAPI documentation at `/api/docs` and `/api/openapi.json`.
 
 ## Requirements

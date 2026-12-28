@@ -88,6 +88,27 @@ def team_detail(team_name):
     return render_template('react.html', page='matchlist')
 
 
+@react_stats_bp.get('/overlays')
+def overlay_studio():
+    """Serve the public overlay builder."""
+    return render_template('react.html', page='matchlist')
+
+
+@react_stats_bp.get('/overlay')
+@react_stats_bp.get('/overlay/<token>')
+@react_stats_bp.get('/o')
+@react_stats_bp.get('/o/<token>')
+def overlay_display(token=None):
+    """Serve only the transparent overlay graphic, without site navigation."""
+    if token:
+        from .overlays import public_display_status
+
+        status = public_display_status(token)
+        if status:
+            return render_template('react.html', page='overlay'), status
+    return render_template('react.html', page='overlay')
+
+
 @react_stats_bp.get('/week')
 def week_index():
     """Serve the merged Night Shift week page, which opens the newest week."""

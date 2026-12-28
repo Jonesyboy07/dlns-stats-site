@@ -10,5 +10,6 @@
   {"module": "react_stats", "attr": "react_stats_bp"},
   {"module": "interviews", "attr": "interviews_bp"},
   {"module": "brackets", "attr": "brackets_bp"},
-  {"module": "analytics", "attr": "analytics_bp"}
+  {"module": "analytics", "attr": "analytics_bp"},
+  {"module": "overlays", "attr": "overlays_bp"}
 ]
